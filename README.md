@@ -5,6 +5,7 @@ PFw2 (PACFramework V2) is a set of rules, recommendations, data structures, and 
 ## Current Sources
 
 - `codex-skills/pfw2-development` - current source copy of the reusable Codex skill. Update this first when changing general PFw2 rules, then sync it to `C:\Users\OleksandrPupena\.codex\skills\pfw2-development`.
+- [PFw2_guide_UA.md](PFw2_guide_UA.md) - Ukrainian human-readable guide to PFw2 architecture and implementation rules.
 - `PFw2_changes_from_PACFramework_UA.md` - current Ukrainian summary of key PFw2 differences from classical PACFramework, if present in the working tree.
 - `cm/plcfn_uk.md` - PLC-level notes. Treat as a working/historical document until it is reconciled with the current one-task PFw2 implementation and the Codex skill.
 - `general/` - working notes for general mechanisms such as buffers and FSM.
