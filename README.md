@@ -4,9 +4,9 @@ PFw2 (PACFramework V2) is a set of rules, recommendations, data structures, and 
 
 ## Current Sources
 
-- `codex-skills/pfw2-development` - current source copy of the reusable Codex skill. Update this first when changing general PFw2 rules, then sync it to `C:\Users\OleksandrPupena\.codex\skills\pfw2-development`.
+- `codex-skills/pfw2-development` - current source copy of the reusable Codex skill. Update this first when changing general PFw2 rules, validate it, then install or sync it to the Codex skills directory (`$CODEX_HOME/skills` when configured, otherwise the platform's default Codex skills location).
 - [PFw2_guide_UA.md](PFw2_guide_UA.md) - Ukrainian human-readable guide to PFw2 architecture and implementation rules.
-- `PFw2_changes_from_PACFramework_UA.md` - current Ukrainian summary of key PFw2 differences from classical PACFramework, if present in the working tree.
+- `PFw2_changes_from_PACFramework_UA.md` - current Ukrainian summary of key PFw2 differences from classical PACFramework.
 - `cm/plcfn_uk.md` - PLC-level notes. Treat as a working/historical document until it is reconciled with the current one-task PFw2 implementation and the Codex skill.
 - `general/` - working notes for general mechanisms such as buffers and FSM.
 
@@ -16,8 +16,6 @@ PFw2 (PACFramework V2) is a set of rules, recommendations, data structures, and 
 
 In particular, documents that describe `LVL0`, channel maps, old `AIVARHMI`/`AIVARCFG` HMI models, `MODULES/CH`, or the old `TASK` model must not override the current PFw2 rules in `codex-skills/pfw2-development`.
 
-## Related Project
+## Using the Skill from Projects
 
-The active seed plant generation project references this repository from:
-
-`C:\san\Projects\simple energy насін завод\scripts\AGENTS.md`
+Projects that implement PFw2 should treat this repository as the source of reusable framework rules and keep project-specific facts in their own `AGENTS.md`, masterdata, generators, and exported PLC artifacts. Do not add local project paths, tag lists, equipment counts, or generated snapshots to the reusable skill.

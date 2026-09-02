@@ -120,7 +120,7 @@ TASKFN0 (TASKS[0]);
 | TQ    | UDINT                 |      | загальний час з початку 1-го циклу контролера (в секундах)   | M    |                         |
 | TQM   | UDINT                 |      | загальний час роботи ПЛК з моменту пуску (в хвилинах), потребує збереження в Retentive | M    |                         |
 | TQMS  | UDINT                 |      | мілісекундний лічильник, скидається при старті або після переповнення | M    |                         |
-| NOW   | ARRAY[0..5] of INT    |      | плинний час астрономічний час: <br />NOW[0] seconds<br />NOW[1] hour, <br />NOW[2] minute <br />NOW[3] month, <br />NOW[4] day; <br />NOW[5] year, | O    | виставляється з `PLCFN` |
+| NOW   | ARRAY[0..6] of INT    |      | плинний астрономічний час: <br />NOW[0] seconds<br />NOW[1] minutes, <br />NOW[2] hours<br />NOW[3] dayweek, <br />NOW[4] daymonth, <br />NOW[5] month, <br />NOW[6] year | O    | виставляється з `PLCFN` |
 | STA   | UINT                  |      | біти стану для всього ПЛК                                    | M    |                         |
 |       | ALM                   | 0    | =1, є хоча б одна тривога аварійного рівня                   |      |                         |
 |       | WRN                   | 1    | =1, є хоча б одна тривога попереджувального рівня            |      |                         |
