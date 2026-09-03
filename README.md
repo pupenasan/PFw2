@@ -10,6 +10,8 @@ PFw2 (PACFramework V2) is a set of rules, recommendations, data structures, and 
 - `cm/plcfn_uk.md` - PLC-level notes. Treat as a working/historical document until it is reconciled with the current one-task PFw2 implementation and the Codex skill.
 - `general/` - working notes for general mechanisms such as buffers and FSM.
 
+The PFw2 skill separates platform-independent framework rules from implementation examples. Platform references, such as the EcoStruxure Machine Expert example, demonstrate how PFw2 contracts can be represented in a particular environment; they do not define the PFw2 core.
+
 ## Legacy Material
 
 `legacy/early-pfw2-drafts` contains older PFw/PFw2 draft documents. They are kept for migration context and to explain why older scripts or structures were created, but they are not current PFw2 rules.

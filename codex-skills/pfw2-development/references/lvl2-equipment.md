@@ -12,7 +12,7 @@ Some PFw2 projects use one local FB instance per equipment type in `EQ_PLCx`, ca
 
 An LVL2 FB may expose the maximum set of possible LVL1 variables. If a concrete signal is absent, connect a same-type dummy variable such as `TMPL.DIVARDUMMY`.
 
-For a new or temporary LVL2 FB, do not copy IO signals from another type by analogy. Inspect the actual interface in `masterdata` or the PLCopen XML. If the type does not have `RUN2`, `CSTRT2`, or similar, do not invent it.
+For a new or temporary LVL2 FB, do not copy IO signals from another type by analogy. Inspect the actual interface in `masterdata` or the selected platform's native implementation artifact, such as PLCopen XML where applicable. If the type does not have `RUN2`, `CSTRT2`, or similar, do not invent it.
 
 ## Command Ownership
 
