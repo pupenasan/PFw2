@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<STExchangeFile>
+  <fileHeader company="PFw2" product="Control Expert V16.4" dateTime="date_and_time#2026-11-25-0:0:0" content="Structured source file" DTDVersion="41" />
+  <contentHeader name="PFw2" version="0.0.001" />
+  <program>
+    <identProgram name="PFw2_Main" type="section" task="MAST" />
+    <STSource>(* Знімок часу на поточний прохід MAST *)
+PLC.TQMS := PFW_CLOCK_MS;
+PFW_PLCFN(PLC := PLC, PLCHMI := PLCHMI);
+</STSource>
+  </program>
+  <dataBlock>
+    <variables name="PLC" typeName="PLC_CFG">
+      <comment>PFw2 main execution context</comment>
+    </variables>
+    <variables name="PLCHMI" typeName="PLC_HMI">
+      <comment>PFw2 external PLC interface</comment>
+    </variables>
+    <variables name="PFW_PLCFN" typeName="PLCFN">
+      <comment>PFw2 MAST service instance</comment>
+    </variables>
+    <variables name="PFW_CLOCK_MS" typeName="UDINT">
+      <comment>Millisecond time base; FAST task is the only writer</comment>
+    </variables>
+  </dataBlock>
+</STExchangeFile>

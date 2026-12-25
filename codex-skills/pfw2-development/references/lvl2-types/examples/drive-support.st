@@ -1,0 +1,167 @@
+﻿FUNCTION MachEngFN : UINT
+VAR_IN_OUT
+    CORE : MACHCORE;
+END_VAR
+VAR
+    dT1 : UDINT;
+    n : UINT;
+    STEP1_PREV : UINT;
+    i : UINT;
+    j : UINT;
+    isdbg : BOOL;
+END_VAR
+
+//функція для обробки автомату стану до n станів на базі переходів
+//0-й стан завжди вважати як стан ініціалізації
+n:=7;
+CORE.STA.P0 := FALSE;
+STEP1_PREV:= CORE.STEP1;
+
+//визначення часу між викликами функції по різниці між мілісікундним лічильником та часом який пройшов з попереднього виклику
+dT1 := SYS.PLCCFG.TQMS - CORE.T_PREV;
+//підрахунок часу стану та обмеження його по верхній межі діапазону
+CORE.T_STEP1 := CORE.T_STEP1 + dT1;
+
+IF CORE.STEP1>n THEN CORE.STEP1:=0; END_IF;
+//обробка переходів
+//чистка усіх переходів крім початкового
+IF (CORE.STEP1 = 0) THEN
+	FOR i:=1 TO n DO
+		FOR j:=1 TO n DO
+			CORE.TRANS[i,j]:=FALSE;
+		END_FOR
+	END_FOR
+END_IF;
+FOR i:=1 TO n DO
+	IF CORE.STEP1 = i THEN CONTINUE; END_IF;
+	IF CORE.TRANS[CORE.STEP1, i] THEN
+		CORE.STA.P0:=TRUE;
+		CORE.T_STEP1:=0;
+		CORE.STEP1:=i;
+		EXIT ;
+	END_IF
+END_FOR
+
+
+IF CORE.T_STEP1 > 16#7FFF_FFFF THEN
+    CORE.T_STEP1 := 16#7FFF_FFFF;
+END_IF;
+CORE.T_PREV := SYS.PLCCFG.TQMS;
+
+MachEngFN := STEP1_PREV;
+END_FUNCTION
+
+FUNCTION ReadyRmtCtrl : BOOL
+VAR_INPUT
+    RDY : DIVAR;
+    QYS : DIVAR;
+    RMT : DIVAR;
+END_VAR
+VAR
+    bRDY : BOOL;
+    bQYS : BOOL;
+    bRMT : BOOL;
+END_VAR
+
+bRDY := RDY.STA.V AND NOT RDY.STA.ALBAD OR RDY.STA.DUMMY OR NOT RDY.STA.ENBL;
+bQYS := QYS.STA.V AND NOT QYS.STA.ALBAD OR QYS.STA.DUMMY OR NOT QYS.STA.ENBL;
+bRMT := RMT.STA.V AND NOT RMT.STA.ALBAD OR RMT.STA.DUMMY OR NOT RMT.STA.ENBL;
+
+ReadyRmtCtrl := bRDY AND bQYS AND bRMT;
+END_FUNCTION
+
+FUNCTION PRESTART_CTRL : BOOL
+VAR_INPUT
+    CMD_START : BOOL;
+    CMD_STOP : BOOL;
+    TSP_MS : UDINT;
+END_VAR
+VAR_IN_OUT
+    STA : EQ_STA;
+    T_PRESTART : UDINT;
+END_VAR
+
+PRESTART_CTRL := FALSE;
+
+// AUTO: передпуск не потрібен, команда проходить напряму.
+IF NOT STA.MAN THEN
+	STA.PRESTART := FALSE;
+	T_PRESTART := 0;
+	PRESTART_CTRL := CMD_START;
+	RETURN;
+END_IF;
+
+// Умови скидання передпуску.
+IF CMD_STOP OR STA.BLCK OR NOT STA.RMTREADY THEN
+	STA.PRESTART := FALSE;
+	T_PRESTART := 0;
+	RETURN;
+END_IF;
+
+// Якщо вже працює, новий передпуск не запускаємо.
+IF STA.STRTD OR STA.STRTING THEN
+	STA.PRESTART := FALSE;
+	T_PRESTART := 0;
+	RETURN;
+END_IF;
+
+// Ручна команда START запускає передпускову витримку.
+// BELLMAN виставляється тільки тут, тобто на один цикл.
+IF CMD_START AND NOT STA.PRESTART THEN
+	STA.PRESTART := TRUE;
+	T_PRESTART := SYS.PLCCFG.TQMS;
+	SYS.PLCCFG.ALM1.BELLMAN := TRUE;
+END_IF;
+
+// Після витримки дозволяємо реальний запуск одним циклом.
+IF STA.PRESTART THEN
+	IF (SYS.PLCCFG.TQMS - T_PRESTART) >= TSP_MS THEN
+		PRESTART_CTRL := TRUE;
+		STA.PRESTART := FALSE;
+		T_PRESTART := 0;
+	END_IF;
+END_IF;
+END_FUNCTION
+
+FUNCTION EQ_ALM_MOTOR : BOOL
+VAR_INPUT
+    bRUN : BOOL;
+    bCSTRT : BOOL;
+    bSPDC : BOOL;
+    bLSA : BOOL;
+    T_NSTRT_SP_MS : UDINT;
+    T_NSTP_SP_MS : UDINT;
+    T_SPD_SP_MS : UDINT;
+END_VAR
+VAR_IN_OUT
+    C : MACHCORE;
+END_VAR
+
+IF C.STA.STRTD AND (C.T_STEP1 > T_SPD_SP_MS) AND NOT bSPDC THEN
+	C.ALM.SPD := TRUE;
+END_IF;
+
+IF C.STA.STRTING AND (C.T_STEP1 > T_NSTRT_SP_MS)  AND NOT bRUN THEN
+	C.ALM.NSTRT := TRUE;
+END_IF;
+
+IF C.STA.STRTD AND bCSTRT AND NOT bRUN THEN
+	C.ALM.USTP := TRUE;
+END_IF;
+
+IF (C.STA.STPD OR C.STA.STPING) AND (C.T_STEP1 > T_NSTP_SP_MS) AND bRUN THEN
+	C.ALM.NSTP := TRUE;
+END_IF;
+
+IF (C.STA.STRTING OR C.STA.STRTD) AND C.CMD.FLWBLCK THEN
+	C.ALM.FLWBLCK := TRUE;
+END_IF;
+
+IF (C.STA.STRTING OR C.STA.STRTD) AND bLSA THEN
+	C.ALM.LSAH := TRUE;
+END_IF;
+
+C.ALM.AL1 := C.ALM.SPD OR C.ALM.NSTRT OR C.ALM.NSTP OR C.ALM.USTP OR C.ALM.FLWBLCK OR C.ALM.LSAH;
+
+EQ_ALM_MOTOR := C.ALM.AL1;
+END_FUNCTION

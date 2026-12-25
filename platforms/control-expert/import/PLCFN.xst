@@ -1,0 +1,477 @@
+<?xml version='1.0' encoding='utf-8'?>
+<STExchangeFile>
+  <fileHeader company="PFw2" product="Control Expert V16.4" dateTime="date_and_time#2026-11-25-0:0:0" content="Structured source file" DTDVersion="41" />
+  <contentHeader name="PFw2" version="0.0.002" />
+  <DDTSource DDTName="PLC_STA" version="0.01" dateTime="dt#2026-11-25-00:00:00">
+    <structure>
+      <variables name="ALDIS" typeName="BOOL">
+        <comment>є хоча б одна відключена тривога</comment>
+      </variables>
+      <variables name="SMLALL" typeName="BOOL">
+        <comment>ознака загальної імітації; джерело задається програмою користувача</comment>
+      </variables>
+      <variables name="SCN1" typeName="BOOL">
+        <comment>перший виклик після ініціалізації екземпляра</comment>
+      </variables>
+    </structure>
+  </DDTSource>
+  <DDTSource DDTName="PLC_ALM1" version="0.01" dateTime="dt#2026-11-25-00:00:00">
+    <structure>
+      <variables name="NWALM" typeName="BOOL">
+        <comment>нова активація групи AL1</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="ALMNACK" typeName="BOOL">
+        <comment>є неквітовані аварії</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="NWWRN" typeName="BOOL">
+        <comment>нова активація групи AL2</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="WRNNACK" typeName="BOOL">
+        <comment>є неквітовані попередження</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="NWBAD" typeName="BOOL">
+        <comment>нова активація групи AL3</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="BADNACK" typeName="BOOL">
+        <comment>є неквітовані тривоги недостовірності</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="NWBLCK" typeName="BOOL">
+        <comment>поле нового блокування; у наведеному алгоритмі не обробляється</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="EMCYSTP" typeName="BOOL">
+        <comment>загальна ознака аварійного зупину</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="PLCERR" typeName="BOOL">
+        <comment>загальна помилка PLC; джерело діагностики задається проєктом</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="CONHIERR" typeName="BOOL">
+        <comment>помилка зв'язку з верхнім рівнем</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="BELLMAN" typeName="BOOL">
+        <comment>запит гудка перед ручним пуском</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="BELLPROCSTRT" typeName="BOOL">
+        <comment>запит гудка перед запуском процедури</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="BELLON" typeName="BOOL">
+        <comment>ознака активної звукової сигналізації від її обробника</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="BELLALM" typeName="BOOL">
+        <comment>запам’ятований запит сигналізації нової AL1</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="BELLBAD" typeName="BOOL">
+        <comment>запам’ятований запит сигналізації нової AL3</comment>
+        <value>FALSE</value>
+      </variables>
+    </structure>
+  </DDTSource>
+  <DDTSource DDTName="PLS" version="0.01" dateTime="dt#2026-11-25-00:00:00">
+    <structure>
+      <variables name="P100MS" typeName="BOOL">
+        <comment>100 мс</comment>
+      </variables>
+      <variables name="P200MS" typeName="BOOL">
+        <comment>200 мс</comment>
+      </variables>
+      <variables name="P500MS" typeName="BOOL">
+        <comment>500 мс</comment>
+      </variables>
+      <variables name="P1S" typeName="BOOL">
+        <comment>1 с</comment>
+      </variables>
+      <variables name="P2S" typeName="BOOL">
+        <comment>2 с</comment>
+      </variables>
+      <variables name="P5S" typeName="BOOL">
+        <comment>5 с</comment>
+      </variables>
+      <variables name="P10S" typeName="BOOL">
+        <comment>10 с</comment>
+      </variables>
+      <variables name="P60S" typeName="BOOL">
+        <comment>1 хв</comment>
+      </variables>
+      <variables name="M1S" typeName="BOOL">
+        <comment>меандр з періодом 1 с (0.5 с + 0.5 с)</comment>
+      </variables>
+      <variables name="M2S" typeName="BOOL">
+        <comment>меандр з періодом 2 с (1 с + 1 с)</comment>
+      </variables>
+      <variables name="b10" typeName="BOOL">
+        <comment>резерв; не формується</comment>
+      </variables>
+      <variables name="b11" typeName="BOOL">
+        <comment>резерв; не формується</comment>
+      </variables>
+      <variables name="NEWMIN" typeName="BOOL">
+        <comment>поле початку хвилини; у наведеному алгоритмі не формується</comment>
+      </variables>
+      <variables name="NEWHR" typeName="BOOL">
+        <comment>імпульс у першій хвилині години; див. 11.1</comment>
+      </variables>
+      <variables name="NEWDAY" typeName="BOOL">
+        <comment>імпульс у першій хвилині доби; див. 11.1</comment>
+      </variables>
+      <variables name="NEWSHIFT" typeName="BOOL">
+        <comment>поле початку виробничої зміни; у наведеному алгоритмі не формується</comment>
+      </variables>
+    </structure>
+  </DDTSource>
+  <DDTSource DDTName="PLC_CFG" version="0.01" dateTime="dt#2026-11-25-00:00:00">
+    <structure>
+      <variables name="STA" typeName="PLC_STA" />
+      <variables name="CMDPRG" typeName="UINT">
+        <comment>поле програмних команд; у наведеному PLCFN не обробляється</comment>
+      </variables>
+      <variables name="CMDHMI" typeName="UINT">
+        <comment>широкомовна команда поточного проходу</comment>
+        <value>0</value>
+      </variables>
+      <variables name="PRM1" typeName="UINT">
+        <comment>поле параметрів; у наведеному PLCFN не обробляється</comment>
+      </variables>
+      <variables name="PRM2" typeName="UINT">
+        <comment>поле параметрів; у наведеному PLCFN не обробляється</comment>
+      </variables>
+      <variables name="PLS" typeName="PLS" />
+      <variables name="ALM1" typeName="PLC_ALM1" />
+      <variables name="ALM2" typeName="INT">
+        <comment>у наведеному PLCFN не обробляється</comment>
+      </variables>
+      <variables name="TQ" typeName="UDINT">
+        <comment>секунди роботи від старту; обнуляється першим сканом</comment>
+      </variables>
+      <variables name="TQM" typeName="UDINT">
+        <comment>накопичувані хвилини роботи; збереження налаштовується окремо</comment>
+      </variables>
+      <variables name="NOW" typeName="ARRAY[0..3] OF UINT">
+        <comment>календарний час BCD: секунди, hhmm, mmdd, yyyy</comment>
+      </variables>
+      <variables name="CNTALM" typeName="UINT">
+        <comment>кількість обладнання з активною групою AL1</comment>
+      </variables>
+      <variables name="CNTWRN" typeName="UINT">
+        <comment>кількість обладнання з активною групою AL2</comment>
+      </variables>
+      <variables name="CNTBAD" typeName="UINT">
+        <comment>кількість обладнання з активною групою AL3</comment>
+      </variables>
+      <variables name="CNTFRC" typeName="UINT">
+        <comment>кількість обладнання з ознакою форсування</comment>
+      </variables>
+      <variables name="CNTMAN" typeName="UINT">
+        <comment>кількість обладнання в ручному режимі</comment>
+      </variables>
+      <variables name="CNTBLCK" typeName="UINT">
+        <comment>кількість заблокованого обладнання</comment>
+      </variables>
+      <variables name="TSK_LTIME" typeName="UINT">
+        <comment>поточний показник часу циклу задачі, мс</comment>
+      </variables>
+      <variables name="TSK_MAXTIME" typeName="UINT">
+        <comment>максимум часу циклу, мс; умови скидання див. 11.1</comment>
+      </variables>
+      <variables name="STA_PERM" typeName="DWORD">
+        <comment>упакований підсумок станів завершеного проходу</comment>
+      </variables>
+      <variables name="ALM1_PERM" typeName="WORD">
+        <comment>упакований підсумок тривог і запитів сигналізації</comment>
+      </variables>
+      <variables name="ALM2_PERM" typeName="WORD">
+        <comment>біти 0 і 1 — знімки BELLALM та BELLBAD</comment>
+      </variables>
+      <variables name="CNTALM_PERM" typeName="UINT">
+        <comment>знімок CNTALM перед очищенням</comment>
+        <value>0</value>
+      </variables>
+      <variables name="CNTWRN_PERM" typeName="UINT">
+        <comment>знімок CNTWRN перед очищенням</comment>
+        <value>0</value>
+      </variables>
+      <variables name="CNTBAD_PERM" typeName="UINT">
+        <comment>знімок CNTBAD перед очищенням</comment>
+        <value>0</value>
+      </variables>
+      <variables name="CNTFRC_PERM" typeName="UINT">
+        <comment>знімок CNTFRC перед очищенням</comment>
+        <value>0</value>
+      </variables>
+      <variables name="CNTMAN_PERM" typeName="UINT">
+        <comment>знімок CNTMAN перед очищенням</comment>
+        <value>0</value>
+      </variables>
+      <variables name="CNTBLCK_PERM" typeName="UINT">
+        <comment>знімок CNTBLCK перед очищенням</comment>
+      </variables>
+      <variables name="NOWns" typeName="UDINT">
+        <comment>дробова частина календарного часу; особливість обчислення див. 11.1</comment>
+      </variables>
+      <variables name="TQMS" typeName="UDINT">
+        <comment>часова основа в мс; циклічне переповнення UDINT</comment>
+      </variables>
+    </structure>
+  </DDTSource>
+  <DDTSource DDTName="PLC_HMI" version="0.01" dateTime="dt#2026-11-25-00:00:00">
+    <structure>
+      <variables name="STA" typeName="DWORD">
+        <comment>упакований стан із STA_PERM</comment>
+      </variables>
+      <variables name="ALM" typeName="WORD">
+        <comment>упаковані тривоги з ALM1_PERM</comment>
+      </variables>
+      <variables name="CMD" typeName="UINT">
+        <comment>команда клієнта; очищається після перенесення в CMDHMI</comment>
+      </variables>
+      <variables name="CNTALM" typeName="UINT">
+        <comment>кількість обладнання з активною групою AL1</comment>
+      </variables>
+      <variables name="CNTWRN" typeName="UINT">
+        <comment>кількість обладнання з активною групою AL2</comment>
+      </variables>
+      <variables name="CNTBAD" typeName="UINT">
+        <comment>кількість обладнання з активною групою AL3</comment>
+      </variables>
+      <variables name="CNTFRC" typeName="UINT">
+        <comment>кількість обладнання з ознакою форсування</comment>
+      </variables>
+      <variables name="CNTMAN" typeName="UINT">
+        <comment>кількість обладнання в ручному режимі</comment>
+      </variables>
+      <variables name="CNTBLCK" typeName="UINT">
+        <comment>кількість заблокованого обладнання</comment>
+      </variables>
+    </structure>
+  </DDTSource>
+  <FBSource nameOfFBType="PLCFN" version="0.02" dateTime="dt#2026-11-25-00:00:00">
+    <comment>PFw2 PLC services for Control Expert. Initial implementation; compiler and runtime validation pending.</comment>
+    <inOutParameters>
+      <variables name="PLC" typeName="PLC_CFG">
+        <attribute name="PositionPin" value="1" />
+      </variables>
+      <variables name="PLCHMI" typeName="PLC_HMI">
+        <attribute name="PositionPin" value="2" />
+      </variables>
+    </inOutParameters>
+    <privateLocalVariables>
+      <variables name="Initialized" typeName="BOOL" />
+      <variables name="PrevMS" typeName="UDINT" />
+      <variables name="DeltaMS" typeName="UDINT" />
+      <variables name="PhaseMS" typeName="UDINT" />
+      <variables name="NextPhaseMS" typeName="UDINT" />
+      <variables name="AddSeconds" typeName="UDINT" />
+      <variables name="AddMinutes" typeName="UDINT" />
+      <variables name="RtcNow" typeName="DT" />
+      <variables name="RtcWords" typeName="ARRAY[0..3] OF INT" />
+      <variables name="PrevHour" typeName="UINT" />
+      <variables name="PrevDay" typeName="UINT" />
+      <variables name="PrevYear" typeName="UINT" />
+    </privateLocalVariables>
+    <FBProgram name="Services">
+      <STSource>(* Перший виклик екземпляра *)
+PLC.STA.SCN1 := NOT Initialized;
+IF PLC.STA.SCN1 THEN
+    Initialized := TRUE;
+    PrevMS := PLC.TQMS;
+    PhaseMS := 0;
+    PLC.TQ := 0;
+    PLC.ALM1.BELLON := FALSE;
+    PLC.ALM1.BELLALM := FALSE;
+    PLC.ALM1.BELLBAD := FALSE;
+END_IF;
+
+(* Модульна різниця часових відміток *)
+IF PLC.TQMS &gt;= PrevMS THEN
+    DeltaMS := PLC.TQMS - PrevMS;
+ELSE
+    DeltaMS := (UDINT#4294967295 - PrevMS) + PLC.TQMS + UDINT#1;
+END_IF;
+PrevMS := PLC.TQMS;
+
+(* Періодичні імпульси від часової основи *)
+NextPhaseMS := PhaseMS + (DeltaMS MOD UDINT#60000);
+PLC.PLS.P100MS := (DeltaMS &gt;= UDINT#100) OR
+    ((NextPhaseMS / UDINT#100) &lt;&gt; (PhaseMS / UDINT#100));
+PLC.PLS.P200MS := (DeltaMS &gt;= UDINT#200) OR
+    ((NextPhaseMS / UDINT#200) &lt;&gt; (PhaseMS / UDINT#200));
+PLC.PLS.P500MS := (DeltaMS &gt;= UDINT#500) OR
+    ((NextPhaseMS / UDINT#500) &lt;&gt; (PhaseMS / UDINT#500));
+PLC.PLS.P1S := (DeltaMS &gt;= UDINT#1000) OR
+    ((NextPhaseMS / UDINT#1000) &lt;&gt; (PhaseMS / UDINT#1000));
+PLC.PLS.P2S := (DeltaMS &gt;= UDINT#2000) OR
+    ((NextPhaseMS / UDINT#2000) &lt;&gt; (PhaseMS / UDINT#2000));
+PLC.PLS.P5S := (DeltaMS &gt;= UDINT#5000) OR
+    ((NextPhaseMS / UDINT#5000) &lt;&gt; (PhaseMS / UDINT#5000));
+PLC.PLS.P10S := (DeltaMS &gt;= UDINT#10000) OR
+    ((NextPhaseMS / UDINT#10000) &lt;&gt; (PhaseMS / UDINT#10000));
+PLC.PLS.P60S := (DeltaMS &gt;= UDINT#60000) OR (NextPhaseMS &gt;= UDINT#60000);
+
+AddSeconds := DeltaMS / UDINT#1000
+    + ((PhaseMS MOD UDINT#1000) + (DeltaMS MOD UDINT#1000)) / UDINT#1000;
+AddMinutes := DeltaMS / UDINT#60000 + NextPhaseMS / UDINT#60000;
+
+(* Насичення лічильників без переповнення *)
+IF PLC.TQ &gt;= UDINT#2147483647 THEN
+    PLC.TQ := UDINT#2147483647;
+ELSIF AddSeconds &gt;= (UDINT#2147483647 - PLC.TQ) THEN
+    PLC.TQ := UDINT#2147483647;
+ELSE
+    PLC.TQ := PLC.TQ + AddSeconds;
+END_IF;
+IF PLC.TQM &gt;= UDINT#2147483647 THEN
+    PLC.TQM := UDINT#2147483647;
+ELSIF AddMinutes &gt;= (UDINT#2147483647 - PLC.TQM) THEN
+    PLC.TQM := UDINT#2147483647;
+ELSE
+    PLC.TQM := PLC.TQM + AddMinutes;
+END_IF;
+PhaseMS := NextPhaseMS MOD UDINT#60000;
+PLC.PLS.M1S := (PhaseMS MOD UDINT#1000) &gt;= UDINT#500;
+PLC.PLS.M2S := (PhaseMS MOD UDINT#2000) &gt;= UDINT#1000;
+PLC.PLS.b10 := FALSE;
+PLC.PLS.b11 := FALSE;
+PLC.PLS.NEWMIN := FALSE;
+PLC.PLS.NEWSHIFT := FALSE;
+
+(* Календарний час: SS00, HHMM, MMDD, YYYY -&gt; SS, HHMM, MMDD, YYYY *)
+RRTC_DT(OUT =&gt; RtcNow);
+RtcWords := DT_TO_ARINT(RtcNow);
+PLC.NOW[0] := WORD_TO_UINT(SHR(INT_TO_WORD(RtcWords[0]), 8));
+PLC.NOW[1] := INT_TO_UINT(RtcWords[1]);
+PLC.NOW[2] := INT_TO_UINT(RtcWords[2]);
+PLC.NOW[3] := INT_TO_UINT(RtcWords[3]);
+(* Календарний адаптер має роздільність 1 с *)
+PLC.NOWns := 0;
+PLC.PLS.NEWHR := NOT PLC.STA.SCN1 AND
+    (((PLC.NOW[1] AND UINT#16#FF00) &lt;&gt; PrevHour)
+    OR (PLC.NOW[2] &lt;&gt; PrevDay) OR (PLC.NOW[3] &lt;&gt; PrevYear));
+PLC.PLS.NEWDAY := NOT PLC.STA.SCN1 AND
+    ((PLC.NOW[2] &lt;&gt; PrevDay) OR (PLC.NOW[3] &lt;&gt; PrevYear));
+PrevHour := PLC.NOW[1] AND UINT#16#FF00;
+PrevDay := PLC.NOW[2];
+PrevYear := PLC.NOW[3];
+
+(* Показники останнього завершеного MAST та системного максимуму *)
+PLC.TSK_LTIME := INT_TO_UINT(%SW30);
+PLC.TSK_MAXTIME := INT_TO_UINT(%SW31);
+
+(* Публікація попереднього завершеного обходу *)
+PLC.STA_PERM := DWORD#0;
+PLC.STA_PERM.2 := PLC.CNTBLCK &gt; 0;
+PLC.STA_PERM.3 := PLC.STA.ALDIS;
+PLC.STA_PERM.7 := PLC.CNTFRC &gt; 0;
+PLC.STA_PERM.8 := PLC.STA.SMLALL;
+PLC.STA_PERM.9 := PLC.CNTMAN &gt; 0;
+PLC.ALM1_PERM := WORD#0;
+PLC.ALM1_PERM.0 := PLC.CNTALM &gt; 0;
+PLC.ALM1_PERM.1 := PLC.ALM1.NWALM;
+PLC.ALM1_PERM.2 := PLC.ALM1.ALMNACK;
+PLC.ALM1_PERM.3 := PLC.CNTWRN &gt; 0;
+PLC.ALM1_PERM.4 := PLC.ALM1.NWWRN;
+PLC.ALM1_PERM.5 := PLC.ALM1.WRNNACK;
+PLC.ALM1_PERM.6 := PLC.CNTBAD &gt; 0;
+PLC.ALM1_PERM.7 := PLC.ALM1.NWBAD;
+PLC.ALM1_PERM.8 := PLC.ALM1.BADNACK;
+PLC.ALM1_PERM.9 := PLC.ALM1.EMCYSTP;
+PLC.ALM1_PERM.10 := PLC.ALM1.BELLMAN;
+PLC.ALM1_PERM.11 := PLC.ALM1.BELLPROCSTRT;
+PLC.ALM1_PERM.12 := PLC.ALM1.BELLON;
+PLC.ALM1_PERM.13 := FALSE;
+PLC.ALM1_PERM.14 := PLC.ALM1.PLCERR;
+PLC.ALM1_PERM.15 := PLC.ALM1.CONHIERR;
+PLC.ALM2_PERM := 0;
+PLC.ALM2_PERM.0 := PLC.ALM1.BELLALM;
+PLC.ALM2_PERM.1 := PLC.ALM1.BELLBAD;
+PLCHMI.STA := PLC.STA_PERM;
+PLCHMI.ALM := PLC.ALM1_PERM;
+
+(* Запам'ятовані запити звукової сигналізації *)
+IF PLC.ALM1.NWALM THEN
+    PLC.ALM1.BELLALM := TRUE;
+END_IF;
+IF PLC.ALM1.NWBAD THEN
+    PLC.ALM1.BELLBAD := TRUE;
+END_IF;
+(* Збережено порядок прикладу: тут команда попереднього виклику *)
+IF (PLC.CMDHMI = UINT#16#0001) OR (PLC.CMDHMI = UINT#16#7007) THEN
+    PLC.ALM1.BELLALM := FALSE;
+    PLC.ALM1.BELLBAD := FALSE;
+END_IF;
+
+(* Знімки лічильників *)
+PLC.CNTALM_PERM := PLC.CNTALM;
+PLCHMI.CNTALM := PLC.CNTALM;
+PLC.CNTWRN_PERM := PLC.CNTWRN;
+PLCHMI.CNTWRN := PLC.CNTWRN;
+PLC.CNTBAD_PERM := PLC.CNTBAD;
+PLCHMI.CNTBAD := PLC.CNTBAD;
+PLC.CNTFRC_PERM := PLC.CNTFRC;
+PLCHMI.CNTFRC := PLC.CNTFRC;
+PLC.CNTMAN_PERM := PLC.CNTMAN;
+PLCHMI.CNTMAN := PLC.CNTMAN;
+PLC.CNTBLCK_PERM := PLC.CNTBLCK;
+PLCHMI.CNTBLCK := PLC.CNTBLCK;
+
+(* Очищення накопичувачів наступного обходу *)
+PLC.STA.ALDIS := FALSE;
+PLC.STA.SMLALL := FALSE;
+PLC.ALM1.NWALM := FALSE;
+PLC.ALM1.ALMNACK := FALSE;
+PLC.ALM1.NWWRN := FALSE;
+PLC.ALM1.WRNNACK := FALSE;
+PLC.ALM1.NWBAD := FALSE;
+PLC.ALM1.BADNACK := FALSE;
+PLC.ALM1.EMCYSTP := FALSE;
+PLC.ALM1.PLCERR := FALSE;
+PLC.ALM1.CONHIERR := FALSE;
+PLC.ALM1.BELLMAN := FALSE;
+PLC.ALM1.BELLPROCSTRT := FALSE;
+PLC.ALM1.BELLON := FALSE;
+PLC.CNTALM := 0;
+PLC.CNTWRN := 0;
+PLC.CNTBAD := 0;
+PLC.CNTFRC := 0;
+PLC.CNTMAN := 0;
+PLC.CNTBLCK := 0;
+
+(* Доставлення нової команди споживачам після PLCFN *)
+PLC.CMDHMI := PLCHMI.CMD;
+PLCHMI.CMD := 0;
+</STSource>
+    </FBProgram>
+  </FBSource>
+  <program>
+    <identProgram name="PFw2_Main" type="section" task="MAST" />
+    <STSource>(* Знімок часу на поточний прохід MAST *)
+PLC.TQMS := PFW_CLOCK_MS;
+PFW_PLCFN(PLC := PLC, PLCHMI := PLCHMI);
+</STSource>
+  </program>
+  <dataBlock>
+    <variables name="PLC" typeName="PLC_CFG">
+      <comment>PFw2 main execution context</comment>
+    </variables>
+    <variables name="PLCHMI" typeName="PLC_HMI">
+      <comment>PFw2 external PLC interface</comment>
+    </variables>
+    <variables name="PFW_PLCFN" typeName="PLCFN">
+      <comment>PFw2 MAST service instance</comment>
+    </variables>
+    <variables name="PFW_CLOCK_MS" typeName="UDINT">
+      <comment>Millisecond time base; FAST task is the only writer</comment>
+    </variables>
+  </dataBlock>
+</STExchangeFile>

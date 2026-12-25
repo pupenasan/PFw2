@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DDTExchangeFile>
+  <fileHeader company="PFw2" product="Control Expert V16.4" dateTime="date_and_time#2026-11-25-0:0:0" content="Derived Data Type source file" DTDVersion="41" />
+  <contentHeader name="PFw2" version="0.0.001" />
+  <DDTSource DDTName="PLC_ALM1" version="0.01" dateTime="dt#2026-11-25-00:00:00">
+    <structure>
+      <variables name="NWALM" typeName="BOOL">
+        <comment>нова активація групи AL1</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="ALMNACK" typeName="BOOL">
+        <comment>є неквітовані аварії</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="NWWRN" typeName="BOOL">
+        <comment>нова активація групи AL2</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="WRNNACK" typeName="BOOL">
+        <comment>є неквітовані попередження</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="NWBAD" typeName="BOOL">
+        <comment>нова активація групи AL3</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="BADNACK" typeName="BOOL">
+        <comment>є неквітовані тривоги недостовірності</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="NWBLCK" typeName="BOOL">
+        <comment>поле нового блокування; у наведеному алгоритмі не обробляється</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="EMCYSTP" typeName="BOOL">
+        <comment>загальна ознака аварійного зупину</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="PLCERR" typeName="BOOL">
+        <comment>загальна помилка PLC; джерело діагностики задається проєктом</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="CONHIERR" typeName="BOOL">
+        <comment>помилка зв'язку з верхнім рівнем</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="BELLMAN" typeName="BOOL">
+        <comment>запит гудка перед ручним пуском</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="BELLPROCSTRT" typeName="BOOL">
+        <comment>запит гудка перед запуском процедури</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="BELLON" typeName="BOOL">
+        <comment>ознака активної звукової сигналізації від її обробника</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="BELLALM" typeName="BOOL">
+        <comment>запам’ятований запит сигналізації нової AL1</comment>
+        <value>FALSE</value>
+      </variables>
+      <variables name="BELLBAD" typeName="BOOL">
+        <comment>запам’ятований запит сигналізації нової AL3</comment>
+        <value>FALSE</value>
+      </variables>
+    </structure>
+  </DDTSource>
+</DDTExchangeFile>

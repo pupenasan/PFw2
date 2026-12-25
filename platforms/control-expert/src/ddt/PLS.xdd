@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DDTExchangeFile>
+  <fileHeader company="PFw2" product="Control Expert V16.4" dateTime="date_and_time#2026-11-25-0:0:0" content="Derived Data Type source file" DTDVersion="41" />
+  <contentHeader name="PFw2" version="0.0.001" />
+  <DDTSource DDTName="PLS" version="0.01" dateTime="dt#2026-11-25-00:00:00">
+    <structure>
+      <variables name="P100MS" typeName="BOOL">
+        <comment>100 мс</comment>
+      </variables>
+      <variables name="P200MS" typeName="BOOL">
+        <comment>200 мс</comment>
+      </variables>
+      <variables name="P500MS" typeName="BOOL">
+        <comment>500 мс</comment>
+      </variables>
+      <variables name="P1S" typeName="BOOL">
+        <comment>1 с</comment>
+      </variables>
+      <variables name="P2S" typeName="BOOL">
+        <comment>2 с</comment>
+      </variables>
+      <variables name="P5S" typeName="BOOL">
+        <comment>5 с</comment>
+      </variables>
+      <variables name="P10S" typeName="BOOL">
+        <comment>10 с</comment>
+      </variables>
+      <variables name="P60S" typeName="BOOL">
+        <comment>1 хв</comment>
+      </variables>
+      <variables name="M1S" typeName="BOOL">
+        <comment>меандр з періодом 1 с (0.5 с + 0.5 с)</comment>
+      </variables>
+      <variables name="M2S" typeName="BOOL">
+        <comment>меандр з періодом 2 с (1 с + 1 с)</comment>
+      </variables>
+      <variables name="b10" typeName="BOOL">
+        <comment>резерв; не формується</comment>
+      </variables>
+      <variables name="b11" typeName="BOOL">
+        <comment>резерв; не формується</comment>
+      </variables>
+      <variables name="NEWMIN" typeName="BOOL">
+        <comment>поле початку хвилини; у наведеному алгоритмі не формується</comment>
+      </variables>
+      <variables name="NEWHR" typeName="BOOL">
+        <comment>імпульс у першій хвилині години; див. 11.1</comment>
+      </variables>
+      <variables name="NEWDAY" typeName="BOOL">
+        <comment>імпульс у першій хвилині доби; див. 11.1</comment>
+      </variables>
+      <variables name="NEWSHIFT" typeName="BOOL">
+        <comment>поле початку виробничої зміни; у наведеному алгоритмі не формується</comment>
+      </variables>
+    </structure>
+  </DDTSource>
+</DDTExchangeFile>

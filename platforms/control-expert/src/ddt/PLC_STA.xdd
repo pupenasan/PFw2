@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DDTExchangeFile>
+  <fileHeader company="PFw2" product="Control Expert V16.4" dateTime="date_and_time#2026-11-25-0:0:0" content="Derived Data Type source file" DTDVersion="41" />
+  <contentHeader name="PFw2" version="0.0.001" />
+  <DDTSource DDTName="PLC_STA" version="0.01" dateTime="dt#2026-11-25-00:00:00">
+    <structure>
+      <variables name="ALDIS" typeName="BOOL">
+        <comment>є хоча б одна відключена тривога</comment>
+      </variables>
+      <variables name="SMLALL" typeName="BOOL">
+        <comment>ознака загальної імітації; джерело задається програмою користувача</comment>
+      </variables>
+      <variables name="SCN1" typeName="BOOL">
+        <comment>перший виклик після ініціалізації екземпляра</comment>
+      </variables>
+    </structure>
+  </DDTSource>
+</DDTExchangeFile>

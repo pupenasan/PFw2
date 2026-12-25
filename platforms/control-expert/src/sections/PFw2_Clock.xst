@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<STExchangeFile>
+  <fileHeader company="PFw2" product="Control Expert V16.4" dateTime="date_and_time#2026-11-25-0:0:0" content="Structured source file" DTDVersion="41" />
+  <contentHeader name="PFw2" version="0.0.002" />
+  <program>
+    <identProgram name="PFw2_Clock" type="section" task="FAST" />
+    <STSource>(* FAST must be configured for a 5 ms period. Only writer of PFW_CLOCK_MS. *)
+IF PFW_CLOCK_MS &gt;= UDINT#4294967291 THEN
+    PFW_CLOCK_MS := PFW_CLOCK_MS - UDINT#4294967291;
+ELSE
+    PFW_CLOCK_MS := PFW_CLOCK_MS + UDINT#5;
+END_IF;
+</STSource>
+  </program>
+  <dataBlock>
+    <variables name="PFW_CLOCK_MS" typeName="UDINT" />
+  </dataBlock>
+</STExchangeFile>

@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DDTExchangeFile>
+  <fileHeader company="PFw2" product="Control Expert V16.4" dateTime="date_and_time#2026-11-25-0:0:0" content="Derived Data Type source file" DTDVersion="41" />
+  <contentHeader name="PFw2" version="0.0.001" />
+  <DDTSource DDTName="PLC_HMI" version="0.01" dateTime="dt#2026-11-25-00:00:00">
+    <structure>
+      <variables name="STA" typeName="DWORD">
+        <comment>упакований стан із STA_PERM</comment>
+      </variables>
+      <variables name="ALM" typeName="WORD">
+        <comment>упаковані тривоги з ALM1_PERM</comment>
+      </variables>
+      <variables name="CMD" typeName="UINT">
+        <comment>команда клієнта; очищається після перенесення в CMDHMI</comment>
+      </variables>
+      <variables name="CNTALM" typeName="UINT">
+        <comment>кількість обладнання з активною групою AL1</comment>
+      </variables>
+      <variables name="CNTWRN" typeName="UINT">
+        <comment>кількість обладнання з активною групою AL2</comment>
+      </variables>
+      <variables name="CNTBAD" typeName="UINT">
+        <comment>кількість обладнання з активною групою AL3</comment>
+      </variables>
+      <variables name="CNTFRC" typeName="UINT">
+        <comment>кількість обладнання з ознакою форсування</comment>
+      </variables>
+      <variables name="CNTMAN" typeName="UINT">
+        <comment>кількість обладнання в ручному режимі</comment>
+      </variables>
+      <variables name="CNTBLCK" typeName="UINT">
+        <comment>кількість заблокованого обладнання</comment>
+      </variables>
+    </structure>
+  </DDTSource>
+</DDTExchangeFile>

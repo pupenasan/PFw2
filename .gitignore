@@ -4,3 +4,15 @@
 *.doc
 *.rar
 *.lnk
+
+# Local authoring context, discussions, and machine-specific skill connections
+/AGENTS.md
+/.local/
+/.agents/
+/.codex/
+
+# Generated Python caches and local project material outside the public package
+__pycache__/
+*.pyc
+/MasterdataExmpl.url
+/tests/control-expert/plcfn_agent/PFw2.STA

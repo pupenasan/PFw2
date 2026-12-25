@@ -1,0 +1,202 @@
+<?xml version='1.0' encoding='utf-8'?>
+<FBExchangeFile>
+  <fileHeader company="PFw2" product="Control Expert V16.4" dateTime="date_and_time#2026-11-25-0:0:0" content="Function Block source file" DTDVersion="41" />
+  <contentHeader name="PFw2" version="0.0.002" />
+  <FBSource nameOfFBType="PLCFN" version="0.02" dateTime="dt#2026-11-25-00:00:00">
+    <comment>PFw2 PLC services for Control Expert. Initial implementation; compiler and runtime validation pending.</comment>
+    <inOutParameters>
+      <variables name="PLC" typeName="PLC_CFG">
+        <attribute name="PositionPin" value="1" />
+      </variables>
+      <variables name="PLCHMI" typeName="PLC_HMI">
+        <attribute name="PositionPin" value="2" />
+      </variables>
+    </inOutParameters>
+    <privateLocalVariables>
+      <variables name="Initialized" typeName="BOOL" />
+      <variables name="PrevMS" typeName="UDINT" />
+      <variables name="DeltaMS" typeName="UDINT" />
+      <variables name="PhaseMS" typeName="UDINT" />
+      <variables name="NextPhaseMS" typeName="UDINT" />
+      <variables name="AddSeconds" typeName="UDINT" />
+      <variables name="AddMinutes" typeName="UDINT" />
+      <variables name="RtcNow" typeName="DT" />
+      <variables name="RtcWords" typeName="ARRAY[0..3] OF INT" />
+      <variables name="PrevHour" typeName="UINT" />
+      <variables name="PrevDay" typeName="UINT" />
+      <variables name="PrevYear" typeName="UINT" />
+    </privateLocalVariables>
+    <FBProgram name="Services">
+      <STSource>(* Перший виклик екземпляра *)
+PLC.STA.SCN1 := NOT Initialized;
+IF PLC.STA.SCN1 THEN
+    Initialized := TRUE;
+    PrevMS := PLC.TQMS;
+    PhaseMS := 0;
+    PLC.TQ := 0;
+    PLC.ALM1.BELLON := FALSE;
+    PLC.ALM1.BELLALM := FALSE;
+    PLC.ALM1.BELLBAD := FALSE;
+END_IF;
+
+(* Модульна різниця часових відміток *)
+IF PLC.TQMS &gt;= PrevMS THEN
+    DeltaMS := PLC.TQMS - PrevMS;
+ELSE
+    DeltaMS := (UDINT#4294967295 - PrevMS) + PLC.TQMS + UDINT#1;
+END_IF;
+PrevMS := PLC.TQMS;
+
+(* Періодичні імпульси від часової основи *)
+NextPhaseMS := PhaseMS + (DeltaMS MOD UDINT#60000);
+PLC.PLS.P100MS := (DeltaMS &gt;= UDINT#100) OR
+    ((NextPhaseMS / UDINT#100) &lt;&gt; (PhaseMS / UDINT#100));
+PLC.PLS.P200MS := (DeltaMS &gt;= UDINT#200) OR
+    ((NextPhaseMS / UDINT#200) &lt;&gt; (PhaseMS / UDINT#200));
+PLC.PLS.P500MS := (DeltaMS &gt;= UDINT#500) OR
+    ((NextPhaseMS / UDINT#500) &lt;&gt; (PhaseMS / UDINT#500));
+PLC.PLS.P1S := (DeltaMS &gt;= UDINT#1000) OR
+    ((NextPhaseMS / UDINT#1000) &lt;&gt; (PhaseMS / UDINT#1000));
+PLC.PLS.P2S := (DeltaMS &gt;= UDINT#2000) OR
+    ((NextPhaseMS / UDINT#2000) &lt;&gt; (PhaseMS / UDINT#2000));
+PLC.PLS.P5S := (DeltaMS &gt;= UDINT#5000) OR
+    ((NextPhaseMS / UDINT#5000) &lt;&gt; (PhaseMS / UDINT#5000));
+PLC.PLS.P10S := (DeltaMS &gt;= UDINT#10000) OR
+    ((NextPhaseMS / UDINT#10000) &lt;&gt; (PhaseMS / UDINT#10000));
+PLC.PLS.P60S := (DeltaMS &gt;= UDINT#60000) OR (NextPhaseMS &gt;= UDINT#60000);
+
+AddSeconds := DeltaMS / UDINT#1000
+    + ((PhaseMS MOD UDINT#1000) + (DeltaMS MOD UDINT#1000)) / UDINT#1000;
+AddMinutes := DeltaMS / UDINT#60000 + NextPhaseMS / UDINT#60000;
+
+(* Насичення лічильників без переповнення *)
+IF PLC.TQ &gt;= UDINT#2147483647 THEN
+    PLC.TQ := UDINT#2147483647;
+ELSIF AddSeconds &gt;= (UDINT#2147483647 - PLC.TQ) THEN
+    PLC.TQ := UDINT#2147483647;
+ELSE
+    PLC.TQ := PLC.TQ + AddSeconds;
+END_IF;
+IF PLC.TQM &gt;= UDINT#2147483647 THEN
+    PLC.TQM := UDINT#2147483647;
+ELSIF AddMinutes &gt;= (UDINT#2147483647 - PLC.TQM) THEN
+    PLC.TQM := UDINT#2147483647;
+ELSE
+    PLC.TQM := PLC.TQM + AddMinutes;
+END_IF;
+PhaseMS := NextPhaseMS MOD UDINT#60000;
+PLC.PLS.M1S := (PhaseMS MOD UDINT#1000) &gt;= UDINT#500;
+PLC.PLS.M2S := (PhaseMS MOD UDINT#2000) &gt;= UDINT#1000;
+PLC.PLS.b10 := FALSE;
+PLC.PLS.b11 := FALSE;
+PLC.PLS.NEWMIN := FALSE;
+PLC.PLS.NEWSHIFT := FALSE;
+
+(* Календарний час: SS00, HHMM, MMDD, YYYY -&gt; SS, HHMM, MMDD, YYYY *)
+RRTC_DT(OUT =&gt; RtcNow);
+RtcWords := DT_TO_ARINT(RtcNow);
+PLC.NOW[0] := WORD_TO_UINT(SHR(INT_TO_WORD(RtcWords[0]), 8));
+PLC.NOW[1] := INT_TO_UINT(RtcWords[1]);
+PLC.NOW[2] := INT_TO_UINT(RtcWords[2]);
+PLC.NOW[3] := INT_TO_UINT(RtcWords[3]);
+(* Календарний адаптер має роздільність 1 с *)
+PLC.NOWns := 0;
+PLC.PLS.NEWHR := NOT PLC.STA.SCN1 AND
+    (((PLC.NOW[1] AND UINT#16#FF00) &lt;&gt; PrevHour)
+    OR (PLC.NOW[2] &lt;&gt; PrevDay) OR (PLC.NOW[3] &lt;&gt; PrevYear));
+PLC.PLS.NEWDAY := NOT PLC.STA.SCN1 AND
+    ((PLC.NOW[2] &lt;&gt; PrevDay) OR (PLC.NOW[3] &lt;&gt; PrevYear));
+PrevHour := PLC.NOW[1] AND UINT#16#FF00;
+PrevDay := PLC.NOW[2];
+PrevYear := PLC.NOW[3];
+
+(* Показники останнього завершеного MAST та системного максимуму *)
+PLC.TSK_LTIME := INT_TO_UINT(%SW30);
+PLC.TSK_MAXTIME := INT_TO_UINT(%SW31);
+
+(* Публікація попереднього завершеного обходу *)
+PLC.STA_PERM := DWORD#0;
+PLC.STA_PERM.2 := PLC.CNTBLCK &gt; 0;
+PLC.STA_PERM.3 := PLC.STA.ALDIS;
+PLC.STA_PERM.7 := PLC.CNTFRC &gt; 0;
+PLC.STA_PERM.8 := PLC.STA.SMLALL;
+PLC.STA_PERM.9 := PLC.CNTMAN &gt; 0;
+PLC.ALM1_PERM := WORD#0;
+PLC.ALM1_PERM.0 := PLC.CNTALM &gt; 0;
+PLC.ALM1_PERM.1 := PLC.ALM1.NWALM;
+PLC.ALM1_PERM.2 := PLC.ALM1.ALMNACK;
+PLC.ALM1_PERM.3 := PLC.CNTWRN &gt; 0;
+PLC.ALM1_PERM.4 := PLC.ALM1.NWWRN;
+PLC.ALM1_PERM.5 := PLC.ALM1.WRNNACK;
+PLC.ALM1_PERM.6 := PLC.CNTBAD &gt; 0;
+PLC.ALM1_PERM.7 := PLC.ALM1.NWBAD;
+PLC.ALM1_PERM.8 := PLC.ALM1.BADNACK;
+PLC.ALM1_PERM.9 := PLC.ALM1.EMCYSTP;
+PLC.ALM1_PERM.10 := PLC.ALM1.BELLMAN;
+PLC.ALM1_PERM.11 := PLC.ALM1.BELLPROCSTRT;
+PLC.ALM1_PERM.12 := PLC.ALM1.BELLON;
+PLC.ALM1_PERM.13 := FALSE;
+PLC.ALM1_PERM.14 := PLC.ALM1.PLCERR;
+PLC.ALM1_PERM.15 := PLC.ALM1.CONHIERR;
+PLC.ALM2_PERM := 0;
+PLC.ALM2_PERM.0 := PLC.ALM1.BELLALM;
+PLC.ALM2_PERM.1 := PLC.ALM1.BELLBAD;
+PLCHMI.STA := PLC.STA_PERM;
+PLCHMI.ALM := PLC.ALM1_PERM;
+
+(* Запам'ятовані запити звукової сигналізації *)
+IF PLC.ALM1.NWALM THEN
+    PLC.ALM1.BELLALM := TRUE;
+END_IF;
+IF PLC.ALM1.NWBAD THEN
+    PLC.ALM1.BELLBAD := TRUE;
+END_IF;
+(* Збережено порядок прикладу: тут команда попереднього виклику *)
+IF (PLC.CMDHMI = UINT#16#0001) OR (PLC.CMDHMI = UINT#16#7007) THEN
+    PLC.ALM1.BELLALM := FALSE;
+    PLC.ALM1.BELLBAD := FALSE;
+END_IF;
+
+(* Знімки лічильників *)
+PLC.CNTALM_PERM := PLC.CNTALM;
+PLCHMI.CNTALM := PLC.CNTALM;
+PLC.CNTWRN_PERM := PLC.CNTWRN;
+PLCHMI.CNTWRN := PLC.CNTWRN;
+PLC.CNTBAD_PERM := PLC.CNTBAD;
+PLCHMI.CNTBAD := PLC.CNTBAD;
+PLC.CNTFRC_PERM := PLC.CNTFRC;
+PLCHMI.CNTFRC := PLC.CNTFRC;
+PLC.CNTMAN_PERM := PLC.CNTMAN;
+PLCHMI.CNTMAN := PLC.CNTMAN;
+PLC.CNTBLCK_PERM := PLC.CNTBLCK;
+PLCHMI.CNTBLCK := PLC.CNTBLCK;
+
+(* Очищення накопичувачів наступного обходу *)
+PLC.STA.ALDIS := FALSE;
+PLC.STA.SMLALL := FALSE;
+PLC.ALM1.NWALM := FALSE;
+PLC.ALM1.ALMNACK := FALSE;
+PLC.ALM1.NWWRN := FALSE;
+PLC.ALM1.WRNNACK := FALSE;
+PLC.ALM1.NWBAD := FALSE;
+PLC.ALM1.BADNACK := FALSE;
+PLC.ALM1.EMCYSTP := FALSE;
+PLC.ALM1.PLCERR := FALSE;
+PLC.ALM1.CONHIERR := FALSE;
+PLC.ALM1.BELLMAN := FALSE;
+PLC.ALM1.BELLPROCSTRT := FALSE;
+PLC.ALM1.BELLON := FALSE;
+PLC.CNTALM := 0;
+PLC.CNTWRN := 0;
+PLC.CNTBAD := 0;
+PLC.CNTFRC := 0;
+PLC.CNTMAN := 0;
+PLC.CNTBLCK := 0;
+
+(* Доставлення нової команди споживачам після PLCFN *)
+PLC.CMDHMI := PLCHMI.CMD;
+PLCHMI.CMD := 0;
+</STSource>
+    </FBProgram>
+  </FBSource>
+</FBExchangeFile>

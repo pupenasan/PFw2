@@ -1,10 +1,24 @@
 # Simulation
 
+## Mirrored interface
+
+Prefer a separate simulator with the same parameter names, types and directions as the main equipment handler: identity, object data, external representation and LVL1 signal interfaces. Pass the same object/signal instances. A main FB and a simulator function may differ in implementation form, return value and private working memory. Generate both call mappings from the same masterdata where supported; update them together when the type interface changes.
+
+The main handler continues executing control, readiness checks, alarms and its state machine. The simulator models equipment response through feedback/input signals derived from control outputs, parameters and elapsed time. It does not replace the controller or force its operating state, clear alarms or acknowledge commands to manufacture success. A mirrored signature does not authorize writing all fields passed through EQCFG/EQHMI.
+
+For a drive, the main handler owns CSTRT while the simulator derives RUN, optionally with start/stop delay or failure scenarios. Keep per-object simulator memory isolated; do not use private LVL1/main-handler memory as arbitrary simulator storage. Reading an explicitly documented output-signal timing interface is a separate permitted dependency.
+
+Document call order, data availability, forcing priority, entry/exit behavior, initial conditions, dummy handling and how simulation prevents physical I/O overwrites or real output actuation. A simulator-before-inputs-before-equipment sequence may use the previous cycle's output. These are recommendations, not evidence that every existing simulator already meets them.
+
+One reviewed drive FB/function pair has mirrored ID/EQCFG/EQHMI and RMT/LRUN/QYS/CSTRT/RUN/RDY parameters, immediate RUN := CSTRT, and SML on all those signals including CSTRT. Treat immediate response and all-signal marking as example-specific choices, not universal requirements. Detailed human guidance is in the documentation repository's cm/lvl2_uk.md; validation procedures are in tests/lvl2_uk.md. This reference remains self-contained.
+
 LVL2 simulation functions should simulate equipment behavior from commands, feedback signals, position, and time, not from the internal state of the main equipment state machine when enough external information is available.
 
 `STA.SML` marks a simulated signal. Usually set it on simulated feedback/input variables such as `SOPN`, `SCLS`, `RUN`, `RDY`, or `POS`, not on command outputs such as `COPN`, `CCLS`, or `CSTRT` unless the output channel itself is being simulated.
 
 ## Movement and Position
+
+Use elapsed time between simulator calls for dynamic models. Task cycle duration is valid only when the simulator runs every cycle of that same task; conditional/slower execution needs per-object elapsed-time tracking. Pulse-based integration is an alternative only with explicit quantization and missed-pulse assumptions. Neither method establishes physical fidelity without validation.
 
 For simple LVL2 simulations of movement/position, avoid using `SYS.PLCCFG.TSK_LTIME` as an integration time when it gives unstable simulation scaling.
 

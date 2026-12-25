@@ -1,0 +1,34 @@
+{
+  "endpoint": "opc.tcp://SERVER_HOST:49152/OPCUAServerExpert",
+  "application_uri": "urn:pfw2:plcfn-test-client",
+  "test_code": 0,
+  "timeout_s": 15,
+  "request_timeout_s": 3,
+  "poll_s": 0.05,
+  "security": {
+    "policy": "Basic256Sha256",
+    "client_certificate": "client.der",
+    "client_key": "client-key.pem",
+    "server_certificate": "server.der"
+  },
+  "auth": {
+    "type": "anonymous"
+  },
+  "nodes": {
+    "CTRL.REQ_ID": "ns=2;s=REPLACE_CTRL_REQ_ID",
+    "CTRL.CMD": "ns=2;s=REPLACE_CTRL_CMD",
+    "CTRL.TEST_CODE": "ns=2;s=REPLACE_CTRL_TEST_CODE",
+    "REPORT.REVISION": "ns=2;s=REPLACE_REPORT_REVISION",
+    "REPORT.ACK_ID": "ns=2;s=REPLACE_REPORT_ACK_ID",
+    "REPORT.REQ_ERROR": "ns=2;s=REPLACE_REPORT_REQ_ERROR",
+    "REPORT.RUN_ID": "ns=2;s=REPLACE_REPORT_RUN_ID",
+    "REPORT.TEST_ID": "ns=2;s=REPLACE_REPORT_TEST_ID",
+    "REPORT.STATE": "ns=2;s=REPLACE_REPORT_STATE",
+    "REPORT.STEP": "ns=2;s=REPLACE_REPORT_STEP1",
+    "REPORT.ERROR_ID": "ns=2;s=REPLACE_REPORT_ERROR_ID",
+    "REPORT.EXPECTED": "ns=2;s=REPLACE_REPORT_EXPECTED",
+    "REPORT.ACTUAL": "ns=2;s=REPLACE_REPORT_ACTUAL",
+    "REPORT.CHECKS": "ns=2;s=REPLACE_REPORT_CHECKS",
+    "REPORT.SEQUENCE_ERRORS": "ns=2;s=REPLACE_REPORT_SEQUENCE_ERRORS"
+  }
+}

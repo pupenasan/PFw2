@@ -1,0 +1,210 @@
+<?xml version='1.0' encoding='utf-8'?>
+<STExchangeFile>
+  <fileHeader company="PFw2" product="Control Expert V16.4" dateTime="date_and_time#2026-11-25-0:0:0" content="Structured source file" DTDVersion="41" />
+  <contentHeader name="PFw2_TEST_AGENT" version="0.0.001" />
+  <DDTSource DDTName="TEST_AGENT_CTRL" version="0.01" dateTime="dt#2026-11-25-00:00:00">
+    <structure>
+      <variables name="REQ_ID" typeName="UDINT" />
+      <variables name="CMD" typeName="UINT" />
+      <variables name="TEST_CODE" typeName="UINT" />
+    </structure>
+  </DDTSource>
+  <DDTSource DDTName="TEST_AGENT_REPORT" version="0.01" dateTime="dt#2026-11-25-00:00:00">
+    <structure>
+      <variables name="REVISION" typeName="UDINT" />
+      <variables name="ACK_ID" typeName="UDINT" />
+      <variables name="REQ_ERROR" typeName="UINT" />
+      <variables name="RUN_ID" typeName="UDINT" />
+      <variables name="TEST_ID" typeName="UINT" />
+      <variables name="STATE" typeName="UINT" />
+      <variables name="STEP1" typeName="UINT" />
+      <variables name="ERROR_ID" typeName="UINT" />
+      <variables name="EXPECTED" typeName="UINT" />
+      <variables name="ACTUAL" typeName="UINT" />
+      <variables name="CHECKS" typeName="UINT" />
+      <variables name="SEQUENCE_ERRORS" typeName="UDINT" />
+    </structure>
+  </DDTSource>
+  <DDTSource DDTName="TEST_AGENT_DATA" version="0.01" dateTime="dt#2026-11-25-00:00:00">
+    <structure>
+      <variables name="CTRL" typeName="TEST_AGENT_CTRL" />
+      <variables name="REPORT" typeName="TEST_AGENT_REPORT" />
+    </structure>
+  </DDTSource>
+  <FBSource nameOfFBType="PLCFN_TEST_AGENT" version="0.01" dateTime="dt#2026-11-25-00:00:00">
+    <comment>PFw2 test agent. Initial command transport test; build/runtime validation pending.</comment>
+    <inputParameters>
+      <variables name="ENABLE" typeName="BOOL">
+        <attribute name="PositionPin" value="1" />
+      </variables>
+      <variables name="PHASE" typeName="UINT">
+        <attribute name="PositionPin" value="2" />
+      </variables>
+    </inputParameters>
+    <inOutParameters>
+      <variables name="PLC" typeName="PLC_CFG">
+        <attribute name="PositionPin" value="3" />
+      </variables>
+      <variables name="HMI" typeName="PLC_HMI">
+        <attribute name="PositionPin" value="4" />
+      </variables>
+      <variables name="CTRL" typeName="TEST_AGENT_CTRL">
+        <attribute name="PositionPin" value="5" />
+      </variables>
+      <variables name="REPORT" typeName="TEST_AGENT_REPORT">
+        <attribute name="PositionPin" value="6" />
+      </variables>
+    </inOutParameters>
+    <privateLocalVariables>
+      <variables name="NextPhase" typeName="UINT" />
+      <variables name="ExpectedPhase" typeName="UINT" />
+      <variables name="PhaseOK" typeName="BOOL" />
+      <variables name="SequenceFault" typeName="BOOL" />
+      <variables name="Code" typeName="UINT" />
+    </privateLocalVariables>
+    <FBProgram name="Control">
+      <STSource>(* PHASE: 0 = BEGIN, 1 = END. Publish must execute last. *)
+IF REPORT.REVISION &gt;= 16#FFFF_FFFE THEN
+    REPORT.REVISION := 0;
+END_IF;
+REPORT.REVISION := REPORT.REVISION + 1;
+
+ExpectedPhase := NextPhase;
+SequenceFault := (PHASE &gt; 1) OR (PHASE &lt;&gt; ExpectedPhase);
+PhaseOK := NOT SequenceFault;
+IF PHASE = 0 THEN
+    NextPhase := 1;
+ELSE
+    NextPhase := 0;
+END_IF;
+IF SequenceFault THEN
+    IF REPORT.SEQUENCE_ERRORS = 16#FFFF_FFFF THEN
+        REPORT.SEQUENCE_ERRORS := 0;
+    ELSE
+        REPORT.SEQUENCE_ERRORS := REPORT.SEQUENCE_ERRORS + 1;
+    END_IF;
+    IF REPORT.STATE = 1 THEN
+        REPORT.STATE := 3;
+        REPORT.ERROR_ID := 20;
+        REPORT.EXPECTED := ExpectedPhase;
+        REPORT.ACTUAL := PHASE;
+    END_IF;
+END_IF;
+
+(* Requests are accepted/rejected only at BEGIN. CMD=1: start test 1. *)
+IF (PHASE = 0) AND (CTRL.REQ_ID &lt;&gt; REPORT.ACK_ID) THEN
+    REPORT.ACK_ID := CTRL.REQ_ID;
+    REPORT.REQ_ERROR := 0;
+    IF REPORT.STATE = 1 THEN
+        REPORT.REQ_ERROR := 1; (* Already running; request rejected. *)
+    ELSIF CTRL.CMD &lt;&gt; 1 THEN
+        REPORT.REQ_ERROR := 2;
+    ELSIF NOT ENABLE OR NOT PhaseOK THEN
+        REPORT.REQ_ERROR := 3;
+    ELSIF (CTRL.TEST_CODE = 0) OR (CTRL.TEST_CODE = 16#0001)
+        OR (CTRL.TEST_CODE = 16#7007) THEN
+        REPORT.REQ_ERROR := 4; (* No neutral code configured. *)
+    ELSE
+        Code := CTRL.TEST_CODE;
+        REPORT.RUN_ID := CTRL.REQ_ID;
+        REPORT.TEST_ID := 1;
+        REPORT.STATE := 1;
+        REPORT.STEP1 := 1;
+        REPORT.ERROR_ID := 0;
+        REPORT.EXPECTED := 0;
+        REPORT.ACTUAL := 0;
+        REPORT.CHECKS := 0;
+    END_IF;
+END_IF;
+IF (REPORT.STATE = 1) AND NOT ENABLE THEN
+    REPORT.STATE := 3;
+    REPORT.ERROR_ID := 21; (* Disabled during test; no rollback writes. *)
+END_IF;
+</STSource>
+    </FBProgram>
+    <FBProgram name="Test_Command">
+      <STSource>(* Test 1: command transport. No equipment command handler is tested. *)
+IF ENABLE AND PhaseOK AND (REPORT.STATE = 1) AND (REPORT.TEST_ID = 1) THEN
+    CASE REPORT.STEP1 OF
+    1:
+        IF PHASE = 0 THEN
+            IF HMI.CMD &lt;&gt; 0 THEN
+                REPORT.STATE := 3;
+                REPORT.ERROR_ID := 10;
+                REPORT.ACTUAL := HMI.CMD;
+            ELSIF PLC.CMDHMI &lt;&gt; 0 THEN
+                REPORT.STATE := 3;
+                REPORT.ERROR_ID := 11;
+                REPORT.ACTUAL := PLC.CMDHMI;
+            ELSE
+                HMI.CMD := Code;
+                REPORT.STEP1 := 2;
+            END_IF;
+        END_IF;
+    2:
+        IF PHASE = 1 THEN
+            IF HMI.CMD &lt;&gt; 0 THEN
+                REPORT.STATE := 3;
+                REPORT.ERROR_ID := 12;
+                REPORT.ACTUAL := HMI.CMD;
+            ELSIF PLC.CMDHMI &lt;&gt; Code THEN
+                REPORT.STATE := 3;
+                REPORT.ERROR_ID := 13;
+                REPORT.EXPECTED := Code;
+                REPORT.ACTUAL := PLC.CMDHMI;
+            ELSE
+                REPORT.CHECKS := REPORT.CHECKS + 2;
+                REPORT.STEP1 := 3;
+            END_IF;
+        END_IF;
+    3:
+        IF PHASE = 0 THEN
+            IF HMI.CMD &lt;&gt; 0 THEN
+                REPORT.STATE := 3;
+                REPORT.ERROR_ID := 14;
+                REPORT.ACTUAL := HMI.CMD;
+            ELSIF PLC.CMDHMI &lt;&gt; Code THEN
+                REPORT.STATE := 3;
+                REPORT.ERROR_ID := 15;
+                REPORT.EXPECTED := Code;
+                REPORT.ACTUAL := PLC.CMDHMI;
+            ELSE
+                REPORT.CHECKS := REPORT.CHECKS + 2;
+                REPORT.STEP1 := 4;
+            END_IF;
+        END_IF;
+    4:
+        IF PHASE = 1 THEN
+            IF HMI.CMD &lt;&gt; 0 THEN
+                REPORT.STATE := 3;
+                REPORT.ERROR_ID := 16;
+                REPORT.ACTUAL := HMI.CMD;
+            ELSIF PLC.CMDHMI &lt;&gt; 0 THEN
+                REPORT.STATE := 3;
+                REPORT.ERROR_ID := 17;
+                REPORT.ACTUAL := PLC.CMDHMI;
+            ELSE
+                REPORT.CHECKS := REPORT.CHECKS + 2;
+                REPORT.STATE := 2;
+                REPORT.STEP1 := 5;
+            END_IF;
+        END_IF;
+    END_CASE;
+END_IF;
+</STSource>
+    </FBProgram>
+    <FBProgram name="Publish">
+      <STSource>(* Must remain the last section. Even REVISION marks a completed update. *)
+REPORT.REVISION := REPORT.REVISION + 1;
+</STSource>
+    </FBProgram>
+  </FBSource>
+  <dataBlock>
+    <variables name="PFW_TEST_AGENT" typeName="PLCFN_TEST_AGENT">
+      <comment>Call same instance at BEGIN and END of MAST</comment>
+    </variables>
+    <variables name="PFWTEST" typeName="TEST_AGENT_DATA">
+      <comment>OPC: write CTRL only; read REPORT</comment>
+    </variables>
+  </dataBlock>
+</STExchangeFile>

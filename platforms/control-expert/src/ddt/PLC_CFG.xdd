@@ -1,0 +1,99 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DDTExchangeFile>
+  <fileHeader company="PFw2" product="Control Expert V16.4" dateTime="date_and_time#2026-11-25-0:0:0" content="Derived Data Type source file" DTDVersion="41" />
+  <contentHeader name="PFw2" version="0.0.001" />
+  <DDTSource DDTName="PLC_CFG" version="0.01" dateTime="dt#2026-11-25-00:00:00">
+    <structure>
+      <variables name="STA" typeName="PLC_STA" />
+      <variables name="CMDPRG" typeName="UINT">
+        <comment>поле програмних команд; у наведеному PLCFN не обробляється</comment>
+      </variables>
+      <variables name="CMDHMI" typeName="UINT">
+        <comment>широкомовна команда поточного проходу</comment>
+        <value>0</value>
+      </variables>
+      <variables name="PRM1" typeName="UINT">
+        <comment>поле параметрів; у наведеному PLCFN не обробляється</comment>
+      </variables>
+      <variables name="PRM2" typeName="UINT">
+        <comment>поле параметрів; у наведеному PLCFN не обробляється</comment>
+      </variables>
+      <variables name="PLS" typeName="PLS" />
+      <variables name="ALM1" typeName="PLC_ALM1" />
+      <variables name="ALM2" typeName="INT">
+        <comment>у наведеному PLCFN не обробляється</comment>
+      </variables>
+      <variables name="TQ" typeName="UDINT">
+        <comment>секунди роботи від старту; обнуляється першим сканом</comment>
+      </variables>
+      <variables name="TQM" typeName="UDINT">
+        <comment>накопичувані хвилини роботи; збереження налаштовується окремо</comment>
+      </variables>
+      <variables name="NOW" typeName="ARRAY[0..3] OF UINT">
+        <comment>календарний час BCD: секунди, hhmm, mmdd, yyyy</comment>
+      </variables>
+      <variables name="CNTALM" typeName="UINT">
+        <comment>кількість обладнання з активною групою AL1</comment>
+      </variables>
+      <variables name="CNTWRN" typeName="UINT">
+        <comment>кількість обладнання з активною групою AL2</comment>
+      </variables>
+      <variables name="CNTBAD" typeName="UINT">
+        <comment>кількість обладнання з активною групою AL3</comment>
+      </variables>
+      <variables name="CNTFRC" typeName="UINT">
+        <comment>кількість обладнання з ознакою форсування</comment>
+      </variables>
+      <variables name="CNTMAN" typeName="UINT">
+        <comment>кількість обладнання в ручному режимі</comment>
+      </variables>
+      <variables name="CNTBLCK" typeName="UINT">
+        <comment>кількість заблокованого обладнання</comment>
+      </variables>
+      <variables name="TSK_LTIME" typeName="UINT">
+        <comment>поточний показник часу циклу задачі, мс</comment>
+      </variables>
+      <variables name="TSK_MAXTIME" typeName="UINT">
+        <comment>максимум часу циклу, мс; умови скидання див. 11.1</comment>
+      </variables>
+      <variables name="STA_PERM" typeName="DWORD">
+        <comment>упакований підсумок станів завершеного проходу</comment>
+      </variables>
+      <variables name="ALM1_PERM" typeName="WORD">
+        <comment>упакований підсумок тривог і запитів сигналізації</comment>
+      </variables>
+      <variables name="ALM2_PERM" typeName="WORD">
+        <comment>біти 0 і 1 — знімки BELLALM та BELLBAD</comment>
+      </variables>
+      <variables name="CNTALM_PERM" typeName="UINT">
+        <comment>знімок CNTALM перед очищенням</comment>
+        <value>0</value>
+      </variables>
+      <variables name="CNTWRN_PERM" typeName="UINT">
+        <comment>знімок CNTWRN перед очищенням</comment>
+        <value>0</value>
+      </variables>
+      <variables name="CNTBAD_PERM" typeName="UINT">
+        <comment>знімок CNTBAD перед очищенням</comment>
+        <value>0</value>
+      </variables>
+      <variables name="CNTFRC_PERM" typeName="UINT">
+        <comment>знімок CNTFRC перед очищенням</comment>
+        <value>0</value>
+      </variables>
+      <variables name="CNTMAN_PERM" typeName="UINT">
+        <comment>знімок CNTMAN перед очищенням</comment>
+        <value>0</value>
+      </variables>
+      <variables name="CNTBLCK_PERM" typeName="UINT">
+        <comment>знімок CNTBLCK перед очищенням</comment>
+      </variables>
+      <variables name="NOWns" typeName="UDINT">
+        <comment>дробова частина календарного часу; особливість обчислення див. 11.1</comment>
+      </variables>
+      <variables name="TQMS" typeName="UDINT">
+        <comment>часова основа в мс; циклічне переповнення UDINT</comment>
+      </variables>
+    </structure>
+  </DDTSource>
+</DDTExchangeFile>

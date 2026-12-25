@@ -4,6 +4,10 @@ PFw2 inherits the purpose and core engineering ideas of PACFramework while chang
 
 ## Purpose
 
+Device is an accepted separate model of hardware configuration and interfaces, without an additional LVL. CM classification, historical LVL0 analogies and mappings to ISA/AML are discussion only, not working architecture rules; see [device-model.md](device-model.md).
+
+For the separate Device view of hardware types, installed instances, interfaces and signal bindings, read [device-model.md](device-model.md). It complements the Equipment role hierarchy and platform/HAL view. A separate named data type per device type is the intended design rule, not a claim that every current mapping already implements it. Detailed addressing and masterdata mapping remain under development.
+
 PFw2 is a reusable application framework for PLC/PAC-based control systems and their SCADA/HMI, diagnostic, and integration layers. It is intended to:
 
 - reduce repetitive engineering and human error;
@@ -15,13 +19,45 @@ PFw2 is a reusable application framework for PLC/PAC-based control systems and t
 
 The framework is a set of architectural rules, data contracts, and reusable behavior. A platform library or generated project is one implementation of the framework, not the framework itself.
 
+When comparing versions, state the LVL2 package boundary explicitly: PACFramework v1 platform libraries shipped typical drive and valve handlers alongside common mechanisms. PFw2 does not include a ready-made catalog of concrete LVL2 types as a mandatory framework component. Applications implement the required types using common construction and interaction principles; an additional library may supply reusable implementations. Type patterns and checked project examples are not that ready-made library. The human comparison is maintained in `CHANGELOG_UA.md` and `PFw2_changes_from_PACFramework_UA.md` in the documentation repository.
+
 ## Object and Context Model
+
+### Functional model and ontology direction
+
+A general functional model is a further development direction: connect PFw functions, program elements, data and interfaces using multiple levels of detail. Distinguish data flows, commands, calls and ownership. The focused platform abstraction model remains a view of platform dependence, not the complete functional model.
+
+The documentation repository is also intended as the conceptual foundation for a possible PFw ontology, potentially represented in OWL. Keep concepts distinct from their implementations; give definitions, scope, named relationships, examples and maturity status. A program element implementing a function, an equipment object having a technological role, and a signal being represented by a variable are different relationships. Do not claim an implemented OWL ontology or invent agreed OWL classes/properties from this direction alone.
+
+For the dedicated Equipment hierarchy description, agreed scope and proposed intermediate levels, read [equipment-hierarchy.md](equipment-hierarchy.md).
+
+### Working concept: related models and program elements
+
+PFw retains ISA-88 CM semantics for CM LVL2 equipment (including composite/nested CM) and CM LVL1 technological variables, without own procedural control. Only CM LVL0 was removed. Aggregation alone does not create an EM or another LVL; see [equipment-hierarchy.md](equipment-hierarchy.md).
+
+The **Equipment model** denotes the entire hierarchical equipment role model. Its scope is not limited to LVL2 equipment objects. The exact levels, their names, and relationship rules remain to be elaborated; this terminology does not establish implemented higher-level objects.
+
+Present the complete Equipment hierarchy starting at **Enterprise** to explain the equipment's overall context. **Work Center is the highest equipment-model level within PFw's scope**; higher levels provide its context in the complete hierarchy. These are boundaries of the working concept, not evidence that corresponding program objects are implemented. Intermediate levels and their names still require elaboration; do not invent a mandatory chain of levels.
+
+The working concept dated 2026-11-23 distinguishes the equipment role model, the procedural model, and the platform abstraction model (Ukrainian: «Модель абстрагування від платформи»; diagram caption: «Межа платформної залежності PFw»). The scope remains provisional. Program elements implement functions and interfaces in the context of these related models; do not assume a one-to-one mapping between program elements and model objects. A valve may implement equipment behavior and exchange interfaces while being used by a procedural phase, without becoming a procedural object itself.
+
+The platform abstraction model focuses on controller/runtime capabilities, the HAL boundary and its interfaces, and the PFw functional elements consuming these capabilities. It is not a complete functional decomposition of PFw. HAL is a boundary concept, not a separate model or necessarily a single module. Show PLC services (`PLCFN` with `PLC_CFG` and related adapters) and signal processing (`VARS` with LVL1 functions and I/O mappings) only as relevant to platform interaction: time, execution cycle, I/O, diagnostics, and system services. `VARS` alone is data storage, not the whole signal-processing function. Exact boundary placement still requires elaboration; do not claim the current implementation already has a fully isolated HAL.
+
+Information semantics and exchange interfaces belong in the descriptions of their program elements. Distinguish data meaning from its transport. A separate framework-wide information or exchange model is not introduced at this stage; introduce an additional view only when a concrete need is established.
+
+Functional elements denote responsibilities within an implementation (for example control, signal processing, diagnostics, parameterization, and exchange), not necessarily separate FBs. A function can use several program elements or a shared service. Exact program-element boundaries remain open.
+
+For this working role model, leaf objects are signals with an assigned technological role. A type such as `DIVAR` alone does not assign that role. Role assignment is distinct from current enablement and must not be inferred solely from `STA.ENBL`. A role-bearing signal need not have an intermediate LVL2 parent if its role belongs directly to a higher equipment object. Reserve variables can remain in the PLC variable registry and service views without a synthetic equipment parent or duplicated instances. Their contribution to PLC diagnostics requires a separate rule.
+
+These are conceptual working decisions, not claims about implemented behavior or instructions to refactor code. The current implementation remains the evidence for runtime behavior. The human-readable working concept is maintained in `general/models_working_UA.md` in the PFw2 documentation repository; this summary is self-contained so the skill does not require that repository at runtime.
 
 Represent the controlled system as coherent objects with data and behavior, not as a flat tag collection. An object should expose the context needed to use it correctly, including relevant value, state, mode, command result, quality, alarm, blocking, simulation, forcing, and diagnostic information.
 
 Process raw data as close as practical to the controlled equipment. PLC-side objects should turn signals into meaningful equipment state and diagnostics so SCADA/HMI, historians, MES/MOM, and other consumers do not have to reconstruct essential control semantics independently.
 
 Structured context improves situational awareness. A displayed value without quality, operating state, limits, or equipment context can be technically current but operationally misleading.
+
+For the refined PLC-only HAL scope, inventory and diagram rules, read [platform-abstraction.md](platform-abstraction.md). Include software-generated timing and first-cycle services. TQMS is functionally part of PLCFN even when implemented separately. Mapping and conversions are implementation operations; field-device profiles are outside this view.
 
 ## Functional Hierarchy and Ownership
 
@@ -30,6 +66,8 @@ Use a functional hierarchy inspired by ISA-88/ISA-95 equipment concepts, adapted
 ```text
 physical I/O -> LVL1 signal processing -> LVL2 equipment -> higher control/procedure layers when needed
 ```
+
+Figure 1. I/O, signal processing, equipment and higher control interaction
 
 LVL1 normalizes signals and isolates equipment logic from physical I/O details. LVL2 combines signals into an equipment object and owns its technological behavior. Higher layers coordinate equipment rather than taking over private LVL1 or LVL2 implementation state.
 

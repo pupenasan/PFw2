@@ -1,0 +1,25 @@
+(* Saturating milliseconds/counters: contract ceiling 2,000,000,000. *)
+FUNCTION EX_ADD : UDINT
+VAR_INPUT A : UDINT; B : UDINT; END_VAR
+IF A >= 2000000000 THEN
+    EX_ADD := 2000000000;
+ELSIF B >= (2000000000 - A) THEN
+    EX_ADD := 2000000000;
+ELSE
+    EX_ADD := A + B;
+END_IF;
+END_FUNCTION
+
+(* Direct state selection; does not use TRANS or MachEngFN. *)
+FUNCTION EX_STATE : BOOL
+VAR_IN_OUT C : MACHCORE; END_VAR
+VAR_INPUT NEXT : UINT; DT_MS : UDINT; END_VAR
+C.STA.P0 := C.STEP1 <> NEXT;
+IF C.STA.P0 THEN
+    C.STEP1 := NEXT;
+    C.T_STEP1 := 0;
+ELSE
+    C.T_STEP1 := EX_ADD(A := C.T_STEP1, B := DT_MS);
+END_IF;
+EX_STATE := C.STA.P0;
+END_FUNCTION
