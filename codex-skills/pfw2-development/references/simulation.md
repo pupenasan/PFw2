@@ -42,3 +42,11 @@ Do not use flashers/markers that stay true for many cycles, such as `M1S`, for s
 ## Alarm Time Margin
 
 A reaction/movement alarm can use a margin in the alarm condition, for example `1.5 * T_MOV_MS`. Do not modify the physical movement setpoint itself only to create alarm margin.
+
+## Demonstration plant T1/T2 and D1/D2
+
+Use [portable ST](plant.st) for the standalone process model. Create smValve, smLevelCyl1 and smTankT before smObject1. Keep one persistent instance per device, map pins by name and preserve SEL(FALSE, a, b) = a. Reset with INIT for one call without advancing time, then step once per 100 ms. Keep simulated I/O isolated from physical outputs.
+
+Keep the historical cndSEL_Vdoz_T1_T2 spelling. FALSE selects T1. Doser discharge does not enter the tank balance. Level spans 0..10000 for 0..10 cubic metres, temperature is in hundredths of a degree Celsius and heating demand spans 0..10000. Compile and test each port against tests/simulation/plant_uk.md in the companion repository. See examples/simulation/README.md for assumptions.
+
+The authoritative source is examples/simulation/plant.st in PFw2. Edit it there and run codex-skills/package-pfw2.ps1 before distribution. The bundled ST is a generated copy. Use it when working from an installed package alone.
