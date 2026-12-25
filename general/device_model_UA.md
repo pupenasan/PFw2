@@ -1,6 +1,10 @@
-[PFw2](../README.md) > [Моделі та програмні елементи](models_working_UA.md)
+[PFw2](../README_UA.md) > [Моделі та програмні елементи](models_working_UA.md)
 
 # Модель апаратної конфігурації та інтерфейсів (Device)
+
+[English](device_model_EN.md) | [Українська](device_model_UA.md)
+
+
 
 ## Призначення
 

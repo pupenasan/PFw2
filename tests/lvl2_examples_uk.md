@@ -1,4 +1,8 @@
-﻿# Перевірки прикладів DRV, VLVD і VLVA
+# Перевірки прикладів DRV, VLVD і VLVA
+
+[English](lvl2_examples_en.md) | [Українська](lvl2_examples_uk.md)
+
+
 
 ## Умови й статус
 

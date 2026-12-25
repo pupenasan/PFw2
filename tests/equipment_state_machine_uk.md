@@ -1,4 +1,8 @@
-﻿# Перевірки автоматів станів обладнання
+# Перевірки автоматів станів обладнання
+
+[English](equipment_state_machine_en.md) | [Українська](equipment_state_machine_uk.md)
+
+
 
 ## Мета й умови
 

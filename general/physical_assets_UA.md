@@ -1,6 +1,10 @@
-[PFw2](../README.md) > [Моделі та програмні елементи](models_working_UA.md)
+[PFw2](../README_UA.md) > [Моделі та програмні елементи](models_working_UA.md)
 
 # Фізичні активи (Physical Asset) та їхні зв'язки з PFw2
+
+[English](physical_assets_EN.md) | [Українська](physical_assets_UA.md)
+
+
 
 ## Призначення та межі
 

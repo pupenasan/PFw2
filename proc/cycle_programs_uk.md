@@ -1,6 +1,10 @@
-[PFw2](../README.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
+[PFw2](../README_UA.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
 
 # Програми циклічного оброблення процедур і маршрутів
+
+[English](cycle_programs_en.md) | [Українська](cycle_programs_uk.md)
+
+
 
 ## Призначення та використання
 

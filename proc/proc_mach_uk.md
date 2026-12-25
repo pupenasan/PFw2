@@ -1,6 +1,10 @@
-[PFw2](../README.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
+[PFw2](../README_UA.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
 
 # PROC_MACH — рушій життєвого циклу фази
+
+[English](proc_mach_en.md) | [Українська](proc_mach_uk.md)
+
+
 
 ## Призначення та використання
 

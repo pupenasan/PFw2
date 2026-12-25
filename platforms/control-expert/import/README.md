@@ -1,5 +1,9 @@
 # Імпорт PLCFN у Control Expert
 
+[English](README_EN.md) | [Українська](README.md)
+
+
+
 - [PLCFN.xst](PLCFN.xst) — п'ять DDT, DFB `PLCFN` версії 0.02 з алгоритмом, `PLC`, `PLCHMI`, екземпляр `PFW_PLCFN`, лічильник `PFW_CLOCK_MS` та секція `PFw2_Main` у MAST.
 - [PLCFN_FAST.xst](PLCFN_FAST.xst) — секція `PFw2_Clock` для FAST із приростом часової основи на 5 мс і явним циклічним переповненням UDINT.
 

@@ -1,6 +1,10 @@
-[PFw2](../README.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
+[PFw2](../README_UA.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
 
 # PATH_TO_HMI — зовнішній стан шляху
+
+[English](path_to_hmi_en.md) | [Українська](path_to_hmi_uk.md)
+
+
 
 ## Призначення та використання
 

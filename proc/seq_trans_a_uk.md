@@ -1,6 +1,10 @@
-[PFw2](../README.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
+[PFw2](../README_UA.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
 
 # SEQ_TRANS_A — простий перехід послідовності
+
+[English](seq_trans_a_en.md) | [Українська](seq_trans_a_uk.md)
+
+
 
 ## Призначення та використання
 

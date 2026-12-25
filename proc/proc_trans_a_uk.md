@@ -1,6 +1,10 @@
-[PFw2](../README.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
+[PFw2](../README_UA.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
 
 # PROC_TRANS_A — перехід кроку фази
+
+[English](proc_trans_a_en.md) | [Українська](proc_trans_a_uk.md)
+
+
 
 ## Призначення та використання
 

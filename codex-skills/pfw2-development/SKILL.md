@@ -13,6 +13,8 @@ PFw2 is platform-independent. Treat PLC programming environments, controller fam
 
 ## Public Package Boundary
 
+Maintain Ukrainian and English versions of public human-readable documentation as paired files with reciprocal language links. When changing a document, update both versions with the same semantics, decision status and verification limits. Do not translate technical identifiers or executable example code; historical material retains its status in both languages. This rule concerns human documentation, not a requirement to duplicate this agent-readable skill package.
+
 Every figure, diagram and table in descriptions must have a visible caption containing a number and a meaningful title, including SVG, Mermaid and text diagrams. Image alt text or a title inside an SVG does not replace the document caption. Keep the full kind-and-number designation unique within each document; cross-document numbering is unnecessary. Diagrams may share figure numbering or have their own sequence. Place table captions before tables and figure/diagram captions after their content. Recheck numbering and in-text references when adding or moving material. The human authoring rule is also recorded in the documentation repository's README.
 
 Component descriptions must be understandable without prior knowledge of masterdata. Explain object data, relationships and interfaces directly. Masterdata format, maintenance and generation belong to a separate contract; do not present them as an already familiar prerequisite or substitute for an object contract.

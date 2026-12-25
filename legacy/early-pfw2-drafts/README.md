@@ -1,5 +1,10 @@
 # Early PFw2 Drafts
 
+[English](README.md) | [Українська](README_UA.md)
+
+
+
+
 This folder contains old PFw/PFw2 draft documentation moved out of the active documentation path.
 
 Use these files only as historical or migration context, for example when translating old scripts or explaining old generated structures. Do not treat them as current PFw2 rules.
@@ -14,4 +19,4 @@ Known obsolete themes in these drafts:
 
 Current reusable rules live in:
 
-`..\..\codex-skills\pfw2-development`
+[PFw2 development skill](../../codex-skills/pfw2-development/SKILL.md)

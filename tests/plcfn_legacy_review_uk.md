@@ -1,5 +1,9 @@
 # Огляд тестів PLCFN першої версії PACFramework
 
+[English](plcfn_legacy_review_en.md) | [Українська](plcfn_legacy_review_uk.md)
+
+
+
 ## Висновок і межі перевірки
 
 Огляд від 2026-11-25 охоплює старі описи PLCFN, текстові експорти й доступний вміст проєктних архівів для Unity Pro, MachineStruxure, TIA Portal та PLCnext. Це перевірка тестових матеріалів, а не повторне виконання тестів на цих платформах.

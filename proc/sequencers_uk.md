@@ -1,6 +1,10 @@
-[PFw2](../README.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
+[PFw2](../README_UA.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
 
 # Секвенсери маршруту — запуск і зупинка обладнання
+
+[English](sequencers_en.md) | [Українська](sequencers_uk.md)
+
+
 
 ## Призначення та використання
 

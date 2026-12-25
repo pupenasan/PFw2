@@ -1,6 +1,10 @@
-[PFw2](../README.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
+[PFw2](../README_UA.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
 
 # PATH_AGGREQ_CORE — внесок CM до стану шляху
+
+[English](path_aggreq_core_en.md) | [Українська](path_aggreq_core_uk.md)
+
+
 
 ## Призначення та використання
 

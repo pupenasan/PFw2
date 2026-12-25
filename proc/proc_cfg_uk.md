@@ -1,6 +1,10 @@
-[PFw2](../README.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
+[PFw2](../README_UA.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
 
 # PROC_CFG — внутрішні дані фази
+
+[English](proc_cfg_en.md) | [Українська](proc_cfg_uk.md)
+
+
 
 ## Призначення та використання
 

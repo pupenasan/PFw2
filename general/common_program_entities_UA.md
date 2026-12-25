@@ -1,5 +1,9 @@
 # Спільні програмні сутності PFw2
 
+[English](common_program_entities_EN.md) | [Українська](common_program_entities_UA.md)
+
+
+
 **Статус: робочий перелік від 23 листопада 2026 року.**
 
 ## Призначення

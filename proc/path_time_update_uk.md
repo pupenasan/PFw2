@@ -1,6 +1,10 @@
-[PFw2](../README.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
+[PFw2](../README_UA.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
 
 # PATH_TIME_UPDATE — час кроків моделі потоку
+
+[English](path_time_update_en.md) | [Українська](path_time_update_uk.md)
+
+
 
 ## Призначення та використання
 

@@ -1,6 +1,10 @@
-[PFw2](../README.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
+[PFw2](../README_UA.md) > [Процедурне керування](README.md) > [Перелік сутностей](program_entities_uk.md)
 
 # PATH_AGGR_INIT — початок оброблення шляху
+
+[English](path_aggr_init_en.md) | [Українська](path_aggr_init_uk.md)
+
+
 
 ## Призначення та використання
 
