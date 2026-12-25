@@ -45,6 +45,8 @@ A reaction/movement alarm can use a margin in the alarm condition, for example `
 
 ## Demonstration plant T1/T2 and D1/D2
 
+Use the same preparation plant throughout requirements, equipment modeling, masterdata, implementation, simulation, verification and maintenance. The companion repository's lifecycle/example_uk.md describes the process. Reuse lifecycle/media/preparation-unit-pid-compact-labels.svg by relative link. Match signals by equipment and role, without treating P&ID labels or simulator pins as mandatory tag names. INIT empties both dosers. Fill them before the full standby condition. Keep sequence reset separate from model reset.
+
 Use [portable ST](plant.st) for the standalone process model. Create smValve, smLevelCyl1 and smTankT before smObject1. Keep one persistent instance per device, map pins by name and preserve SEL(FALSE, a, b) = a. Reset with INIT for one call without advancing time, then step once per 100 ms. Keep simulated I/O isolated from physical outputs.
 
 Keep the historical cndSEL_Vdoz_T1_T2 spelling. FALSE selects T1. Doser discharge does not enter the tank balance. Level spans 0..10000 for 0..10 cubic metres, temperature is in hundredths of a degree Celsius and heating demand spans 0..10000. Compile and test each port against tests/simulation/plant_uk.md in the companion repository. See examples/simulation/README.md for assumptions.
