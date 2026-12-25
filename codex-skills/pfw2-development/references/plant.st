@@ -213,3 +213,96 @@ stLSL_D2 := smD2.LSL;
 stOPN_Vdoz_T1 := smVdoz_T1_T2.stCLS;
 stOPN_Vdoz_T2 := smVdoz_T1_T2.stOPN;
 END_FUNCTION_BLOCK
+
+(* Optional simulation interface. Call smOutputs before smInputs.
+   The embedded plant replaces the standalone smObject1 call. *)
+FUNCTION_BLOCK smOutputs
+VAR_INPUT
+    INIT : BOOL;
+    DQ : ARRAY[1..11] OF BOOL;
+    AQ : ARRAY[0..1] OF INT;
+END_VAR
+VAR_OUTPUT
+    RawDI : ARRAY[0..19] OF BOOL;
+    RawAI : ARRAY[0..3] OF INT;
+END_VAR
+VAR
+    Plant : smObject1;
+END_VAR
+
+Plant(INIT := INIT,
+    cmdOPN_Vnabor_T1 := DQ[1],
+    cmdOPN_Vsliv_T1 := DQ[2],
+    cmdOPN_Vnabor_T2 := DQ[3],
+    cmdOPN_Vsliv_T2 := DQ[4],
+    cmdOPN_Vnabor_D1 := DQ[5],
+    cmdOPN_Vnabor_D2 := DQ[6],
+    cmdOPN_Vsliv_D1 := DQ[7],
+    cmdOPN_Vsliv_D2 := DQ[8],
+    cndSEL_Vdoz_T1_T2 := DQ[9],
+    cmdON_MixerT1 := DQ[10],
+    cmdON_MixerT2 := DQ[11],
+    cmdPOS_Vnagrev_T1 := AQ[0],
+    cmdPOS_Vnagrev_T2 := AQ[1]);
+
+RawDI[0] := Plant.stOPN_Vnabor_T1;
+RawDI[1] := Plant.stOPN_Vnabor_T2;
+RawDI[2] := Plant.stOPN_Vsliv_T1;
+RawDI[3] := Plant.stOPN_Vsliv_T2;
+RawDI[4] := Plant.stCLS_Vnabor_T1;
+RawDI[5] := Plant.stCLS_Vnabor_T2;
+RawDI[6] := Plant.stCLS_Vsliv_T1;
+RawDI[7] := Plant.stCLS_Vsliv_T2;
+RawDI[8] := Plant.stCLS_Vnabor_D1;
+RawDI[9] := Plant.stCLS_Vnabor_D2;
+RawDI[10] := Plant.stCLS_Vsliv_D1;
+RawDI[11] := Plant.stCLS_Vsliv_D2;
+RawDI[12] := Plant.stLSH_D1;
+RawDI[13] := Plant.stLSL_D1;
+RawDI[14] := Plant.stLSH_D2;
+RawDI[15] := Plant.stLSL_D2;
+RawDI[16] := Plant.stOPN_Vdoz_T1;
+RawDI[17] := Plant.stOPN_Vdoz_T2;
+RawDI[18] := Plant.stON_MixerT1;
+RawDI[19] := Plant.stON_MixerT2;
+RawAI[0] := Plant.stLE_T1;
+RawAI[1] := Plant.stLE_T2;
+RawAI[2] := Plant.stTE_T1;
+RawAI[3] := Plant.stTE_T2;
+END_FUNCTION_BLOCK
+
+FUNCTION_BLOCK smInputs
+VAR_INPUT
+    INIT : BOOL;
+    RawDI : ARRAY[0..19] OF BOOL;
+    RawAI : ARRAY[0..3] OF INT;
+END_VAR
+VAR_IN_OUT
+    DIFRC : ARRAY[0..19] OF BOOL;
+    AIFRC : ARRAY[0..3] OF BOOL;
+    DI : ARRAY[0..19] OF BOOL;
+    AI : ARRAY[0..3] OF INT;
+END_VAR
+VAR
+    idx : INT;
+END_VAR
+
+(* HMI writes the effective value only while its force flag is set.
+   A forced input holds its last value until edited or released. *)
+FOR idx := 0 TO 19 DO
+    IF INIT THEN
+        DIFRC[idx] := FALSE;
+    END_IF;
+    IF NOT DIFRC[idx] THEN
+        DI[idx] := RawDI[idx];
+    END_IF;
+END_FOR;
+FOR idx := 0 TO 3 DO
+    IF INIT THEN
+        AIFRC[idx] := FALSE;
+    END_IF;
+    IF NOT AIFRC[idx] THEN
+        AI[idx] := RawAI[idx];
+    END_IF;
+END_FOR;
+END_FUNCTION_BLOCK
