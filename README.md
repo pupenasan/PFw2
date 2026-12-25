@@ -1,5 +1,7 @@
 # PFw2
 
+[English](README.md) | [Українська](README_UA.md)
+
 PFw2 (PACFramework V2) is a set of rules, recommendations, data structures, and software components for developing PLC/PAC application software. In this repository the current machine-readable PFw2 rules are maintained as a Codex skill.
 
 ## Current Sources
