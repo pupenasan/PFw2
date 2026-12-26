@@ -13,7 +13,7 @@ When several developers work on the system, it is desirable to maintain masterda
 
 This section defines the composition of spreadsheets, record content, and field requirements. Automatic generation is a separate data application tool and is not a mandatory part of the framework. Google Sheets or XLSX can present these tables; the method of calculating the value does not replace its content in the contract.
 
-**Status: The contract is being formed gradually.** The list below is agreed upon as the current composition and may be supplemented. Currently, the mandatory fields of the tables `eqtype`, `eq`, `eqio`, `devtp`, `devs` and the agreed part of the fields `tag` have been completed; fields of other tables and detailed rules of connections are still being worked out. The presence of a table in the list does not mean that all its records or software implementations have already been prepared. Hardware tables are used to represent hardware, procedural tables are used for applications with appropriate control.
+**Status: the contract is being developed incrementally.** The base fields and documented rules for `eqtype`, `eq`, `eqio`, `devtp`, `devs` and `tag` have been agreed; the inventory may be extended. Fields of the procedural tables `phtype`, `ph` and `phio` are deferred. Universal representation of hierarchy and shared use has not yet been established. A listed table does not establish that all its records or software implementations are ready. Hardware tables represent hardware; procedural tables apply to applications using the corresponding control.
 
 ## List of tables-sheets
 
@@ -28,12 +28,12 @@ Table 1. The current composition of masterdata tables.
 | [`eqtype`](eqtype_en.md) | Types of equipment | Three mandatory fields have been agreed upon |
 | [`eq`](eq_en.md) | Specific objects equipment | Four mandatory fields have been agreed; additional ones are listed separately |
 | [`eqio`](eqio_en.md) | Interfaces of types equipment | Four mandatory fields; `EQTNAME` is obtained automatically |
-| [`tag`](tag_en.md) | Specific technological variables and their bindings | Agreed `TAGNAME`, `TAGDESCR` and communication through `EQNAME`, `ITEMNAME`; hardware fields are matched |
+| [`tag`](tag_en.md) | Specific technological variables and their bindings | Fields, hardware and equipment-interface bindings agreed; `SCALE` and `CHSTA` are optional |
 | [`devtp`](devtp_en.md) | Types of hardware devices and modules | Mandatory `DEVTNAME`, `DEVTDESCR`; additional `DEVPLCTYPE`, `DICNT`, `DQCNT`, `AICNT`, `AQCNT` |
 | [`devs`](devs_en.md) | Specific hardware devices and modules | Four mandatory fields; position and addressing are additional |
-| `phtype` | Types of equipment phases | They agree |
-| `ph` | Specimens of equipment phases | They agree |
-| `phio` | Interfaces of types of equipment phases | They agree |
+| `phtype` | Equipment phase types | Fields deferred |
+| `ph` | Equipment phase instances | Fields deferred |
+| `phio` | Equipment phase type interfaces | Fields deferred |
 
 This list does not prohibit additional project sheets. Representation of ownership of equipment, sharing, parameters, paths, routes and recipes requires further approval; separate mandatory tables for them have not yet been established here.
 
@@ -79,3 +79,5 @@ Distinguish project definitions and settings from current states, commands, step
 
 
 An example of counting unique hardware points and warning about shared bindings is given in [descriptions of Google Sheets budget formulas](channel_budget_sheets_en.md).
+
+The agreed rules are applied in the [initial demonstration plant masterdata](../examples/masterdata/README_EN.md). Its description includes a rule sufficiency review, sources, project-specific decisions and explicit readiness limits.

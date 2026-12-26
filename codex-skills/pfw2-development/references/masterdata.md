@@ -10,6 +10,10 @@ The human-readable contract is `masterdata/README.md` in the PFw2 documentation 
 
 ## Current agreed table inventory
 
+The base field set and documented binding/budget rules for eqtype, eq, eqio, devtp, devs and tag have been agreed. Phase-sheet fields (phtype/ph/phio) are deferred; do not present the earlier proposed phase-field set as approved. Universal hierarchy/shared-use columns remain unspecified.
+
+The first tank/doser demonstration dataset is documented in examples/masterdata/README.md, with an initial data/formula snapshot in examples/masterdata/data.json. It includes an audit of rule sufficiency and project-specific choices: hierarchy/use links on an auxiliary worksheet, provisional signal interfaces and a hardware prototype derived from the old educational example. These choices are not universal schema extensions or verified PLC implementation. The current simulator does not cover the two mixer speed-setpoint outputs. Follow the example's readiness limits and reconcile later cloud edits with the snapshot.
+
 The tag, devs and eq worksheets may each include an optional field for development and commissioning marks, such as pending checks, completed checks or open remarks. The project developer chooses its name, format and values; no universal column name is prescribed. These are work-progress annotations, not runtime object status or signal quality, and do not expand the mandatory field set. This rule does not finalize other pending source-example columns.
 
 In this contract, a tag is the symbolic designation/identifier of an LVL1 technological variable (TAGNAME), not the object itself. The tag worksheet record contains that variable's project description, designation, purpose, links and settings. Reserve LVL1 variables also have tags before a technological role is assigned. Distinguish this designation from an eqio type-interface role, a hardware address, and broader external SCADA/exchange usage. Human explanation: cm/lvl1_uk.md and masterdata/README.md. The tag field contract remains under discussion.

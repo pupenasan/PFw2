@@ -1,0 +1,1463 @@
+{
+  "status": "working_initial_example",
+  "spreadsheet_url": "https://docs.google.com/spreadsheets/d/1fZHMFGRi8OCMXQcwpQgeUOq84O2mZyQGyKAb2d3qy8s/edit",
+  "sheets": {
+    "eqtype": [
+      [
+        "EQTID",
+        "EQTNAME",
+        "EQTDESCR",
+        "DOC"
+      ],
+      [
+        "PREPCELL",
+        "Технологічна комірка приготування",
+        "Координація двох Unit зі спільним агрегатом; загальне процедурне представлення опрацьовується",
+        ""
+      ],
+      [
+        "TANKUNIT",
+        "Апарат приготування партії",
+        "Локальні механізми, рівень і температура, окремий рецепт, використання спільного агрегату",
+        ""
+      ],
+      [
+        "DOSEEM",
+        "Спільний агрегат дозування",
+        "Два складені CM мірних ємностей; виконання допоміжної роботи із заданою кількістю доз і узгодженням ресурсу",
+        ""
+      ],
+      [
+        "DOSECM",
+        "Мірна ємність із базовим керуванням",
+        "Два клапани, верхній і нижній рівні, стани наповнення/спорожнення та факт завершеної порції; без власного рецептурного завдання N порцій",
+        ""
+      ],
+      [
+        "VLV2LS",
+        "Двопозиційний клапан із двома підтвердженнями",
+        "Керування позицією та її контроль; технологічний зміст позицій задається для екземпляра",
+        ""
+      ],
+      [
+        "VLV1LS",
+        "Двопозиційний клапан із підтвердженням закриття",
+        "Лише один кінцевик; поведінка за відсутності підтвердження відкриття потребує означення",
+        ""
+      ],
+      [
+        "VLVHEAT",
+        "Клапан нагрівання",
+        "Завдання відкриття 0–100%, зворотний зв'язок положення не заданий",
+        ""
+      ],
+      [
+        "MIXDRV",
+        "Привід мішалки",
+        "Однакове призначення; склад сигналів і режими ще уточнюються",
+        ""
+      ]
+    ],
+    "eq": [
+      [
+        "EQID",
+        "EQNAME",
+        "EQDESCR",
+        "EQTNAME",
+        "DOC"
+      ],
+      [
+        "PREP",
+        "PREP",
+        "Установка приготування",
+        "Технологічна комірка приготування",
+        ""
+      ],
+      [
+        "T1",
+        "T1",
+        "Танк 1 з локальною обв'язкою",
+        "Апарат приготування партії",
+        ""
+      ],
+      [
+        "T2",
+        "T2",
+        "Танк 2 з локальною обв'язкою",
+        "Апарат приготування партії",
+        ""
+      ],
+      [
+        "EMDozators",
+        "EMDozators",
+        "Спільна установка дозування",
+        "Спільний агрегат дозування",
+        ""
+      ],
+      [
+        "D1",
+        "D1",
+        "Мірна ємність компонента 1 з обв'язкою",
+        "Мірна ємність із базовим керуванням",
+        ""
+      ],
+      [
+        "D2",
+        "D2",
+        "Мірна ємність компонента 2 з обв'язкою",
+        "Мірна ємність із базовим керуванням",
+        ""
+      ],
+      [
+        "T1_VSLD",
+        "T1_VSLD",
+        "Клапан набору основи в T1",
+        "Двопозиційний клапан із двома підтвердженнями",
+        ""
+      ],
+      [
+        "T1_VSUNL",
+        "T1_VSUNL",
+        "Клапан зливу T1",
+        "Двопозиційний клапан із двома підтвердженнями",
+        ""
+      ],
+      [
+        "T1_VRHEA",
+        "T1_VRHEA",
+        "Клапан нагрівання T1",
+        "Клапан нагрівання",
+        ""
+      ],
+      [
+        "T1_SCMIX",
+        "T1_SCMIX",
+        "Привід мішалки T1",
+        "Привід мішалки",
+        ""
+      ],
+      [
+        "T2_VSLD",
+        "T2_VSLD",
+        "Клапан набору основи в T2",
+        "Двопозиційний клапан із двома підтвердженнями",
+        ""
+      ],
+      [
+        "T2_VSUNL",
+        "T2_VSUNL",
+        "Клапан зливу T2",
+        "Двопозиційний клапан із двома підтвердженнями",
+        ""
+      ],
+      [
+        "T2_VRHEA",
+        "T2_VRHEA",
+        "Клапан нагрівання T2",
+        "Клапан нагрівання",
+        ""
+      ],
+      [
+        "T2_SCMIX",
+        "T2_SCMIX",
+        "Привід мішалки T2",
+        "Привід мішалки",
+        ""
+      ],
+      [
+        "D1_VSLD",
+        "D1_VSLD",
+        "Клапан набору D1",
+        "Двопозиційний клапан із підтвердженням закриття",
+        ""
+      ],
+      [
+        "D1_VSUNL",
+        "D1_VSUNL",
+        "Клапан зливу D1",
+        "Двопозиційний клапан із підтвердженням закриття",
+        ""
+      ],
+      [
+        "D2_VSLD",
+        "D2_VSLD",
+        "Клапан набору D2",
+        "Двопозиційний клапан із підтвердженням закриття",
+        ""
+      ],
+      [
+        "D2_VSUNL",
+        "D2_VSUNL",
+        "Клапан зливу D2",
+        "Двопозиційний клапан із підтвердженням закриття",
+        ""
+      ],
+      [
+        "P1_VST1T2",
+        "P1_VST1T2",
+        "Спільний клапан вибору танка",
+        "Двопозиційний клапан із двома підтвердженнями",
+        ""
+      ]
+    ],
+    "eqio": [
+      [
+        "EQTID",
+        "IOPROP",
+        "IOTYPE",
+        "IODESCR",
+        "EQTNAME"
+      ],
+      [
+        "TANKUNIT",
+        "LT1",
+        "AIVAR",
+        "Рівень продукту, 0–100 %",
+        "=XLOOKUP(A2;eqtype!$A$2:$A$200;eqtype!$B$2:$B$200)"
+      ],
+      [
+        "TANKUNIT",
+        "TT1",
+        "AIVAR",
+        "Температура продукту, 0–100 °C",
+        "=XLOOKUP(A3;eqtype!$A$2:$A$200;eqtype!$B$2:$B$200)"
+      ],
+      [
+        "DOSECM",
+        "LSH",
+        "DIVAR",
+        "Верхній рівень: 1 — досягнуто",
+        "=XLOOKUP(A4;eqtype!$A$2:$A$200;eqtype!$B$2:$B$200)"
+      ],
+      [
+        "DOSECM",
+        "LSL",
+        "DIVAR",
+        "Нижній рівень: 1 — рідина вище нижньої позначки",
+        "=XLOOKUP(A5;eqtype!$A$2:$A$200;eqtype!$B$2:$B$200)"
+      ],
+      [
+        "VLV2LS",
+        "SCLS",
+        "DIVAR",
+        "Підтвердження закритого положення: 1 — закритий; для перемикального клапана — на T1",
+        "=XLOOKUP(A6;eqtype!$A$2:$A$200;eqtype!$B$2:$B$200)"
+      ],
+      [
+        "VLV2LS",
+        "SOPN",
+        "DIVAR",
+        "Підтвердження відкритого положення: 1 — відкритий; для перемикального клапана — на T2",
+        "=XLOOKUP(A7;eqtype!$A$2:$A$200;eqtype!$B$2:$B$200)"
+      ],
+      [
+        "VLV2LS",
+        "COPN",
+        "DQVAR",
+        "Утримувана команда: 1 — відкрити, 0 — закрити; для перемикального клапана 1 — на T2",
+        "=XLOOKUP(A8;eqtype!$A$2:$A$200;eqtype!$B$2:$B$200)"
+      ],
+      [
+        "VLV1LS",
+        "SCLS",
+        "DIVAR",
+        "Підтвердження закритого положення: 1 — закритий; відсутність не підтверджує повне відкриття",
+        "=XLOOKUP(A9;eqtype!$A$2:$A$200;eqtype!$B$2:$B$200)"
+      ],
+      [
+        "VLV1LS",
+        "COPN",
+        "DQVAR",
+        "Утримувана команда: 1 — відкрити, 0 — закрити",
+        "=XLOOKUP(A10;eqtype!$A$2:$A$200;eqtype!$B$2:$B$200)"
+      ],
+      [
+        "VLVHEAT",
+        "CPOS",
+        "AQVAR",
+        "Завдання відкриття клапана, 0–100 %",
+        "=XLOOKUP(A11;eqtype!$A$2:$A$200;eqtype!$B$2:$B$200)"
+      ],
+      [
+        "MIXDRV",
+        "RUN",
+        "DIVAR",
+        "Підтвердження роботи: 1 — працює",
+        "=XLOOKUP(A12;eqtype!$A$2:$A$200;eqtype!$B$2:$B$200)"
+      ],
+      [
+        "MIXDRV",
+        "CSTRT",
+        "DQVAR",
+        "Утримувана команда: 1 — пуск, 0 — зупинка",
+        "=XLOOKUP(A13;eqtype!$A$2:$A$200;eqtype!$B$2:$B$200)"
+      ],
+      [
+        "MIXDRV",
+        "CSPD",
+        "AQVAR",
+        "Завдання швидкості, 0–100 %; адаптація до поточного імітатора ще потрібна",
+        "=XLOOKUP(A14;eqtype!$A$2:$A$200;eqtype!$B$2:$B$200)"
+      ]
+    ],
+    "devtp": [
+      [
+        "DEVTNAME",
+        "DEVTDESCR",
+        "DEVPLCTYPE",
+        "DICNT",
+        "DQCNT",
+        "AICNT",
+        "AQCNT"
+      ],
+      [
+        "DMM32",
+        "Навчальний змішаний дискретний модуль, 16 DI + 16 DQ",
+        "",
+        16,
+        16,
+        0,
+        0
+      ],
+      [
+        "AMM600",
+        "Навчальний змішаний аналоговий модуль, 4 AI + 2 AQ",
+        "",
+        0,
+        0,
+        4,
+        2
+      ]
+    ],
+    "devs": [
+      [
+        "STN",
+        "DEVNAME",
+        "MODNAME",
+        "MODTYPE",
+        "MODPOS",
+        "DIFREE",
+        "DQFREE",
+        "AIFREE",
+        "AQFREE"
+      ],
+      [
+        "PLC1",
+        "R0",
+        "R0_DMM32_1",
+        "DMM32",
+        1,
+        "=IF(XLOOKUP($D2;devtp!$A$2:$A$200;devtp!$D$2:$D$200)=\"\";\"\";XLOOKUP($D2;devtp!$A$2:$A$200;devtp!$D$2:$D$200)-COUNTUNIQUEIFS(INDIRECT(\"tag!J2:J200\");INDIRECT(\"tag!L2:L200\");$A2;INDIRECT(\"tag!I2:I200\");$C2;INDIRECT(\"tag!K2:K200\");\"DI\";INDIRECT(\"tag!J2:J200\");\"<>\"))",
+        "=IF(XLOOKUP($D2;devtp!$A$2:$A$200;devtp!$E$2:$E$200)=\"\";\"\";XLOOKUP($D2;devtp!$A$2:$A$200;devtp!$E$2:$E$200)-COUNTUNIQUEIFS(INDIRECT(\"tag!J2:J200\");INDIRECT(\"tag!L2:L200\");$A2;INDIRECT(\"tag!I2:I200\");$C2;INDIRECT(\"tag!K2:K200\");\"DQ\";INDIRECT(\"tag!J2:J200\");\"<>\"))",
+        "=IF(XLOOKUP($D2;devtp!$A$2:$A$200;devtp!$F$2:$F$200)=\"\";\"\";XLOOKUP($D2;devtp!$A$2:$A$200;devtp!$F$2:$F$200)-COUNTUNIQUEIFS(INDIRECT(\"tag!J2:J200\");INDIRECT(\"tag!L2:L200\");$A2;INDIRECT(\"tag!I2:I200\");$C2;INDIRECT(\"tag!K2:K200\");\"AI\";INDIRECT(\"tag!J2:J200\");\"<>\"))",
+        "=IF(XLOOKUP($D2;devtp!$A$2:$A$200;devtp!$G$2:$G$200)=\"\";\"\";XLOOKUP($D2;devtp!$A$2:$A$200;devtp!$G$2:$G$200)-COUNTUNIQUEIFS(INDIRECT(\"tag!J2:J200\");INDIRECT(\"tag!L2:L200\");$A2;INDIRECT(\"tag!I2:I200\");$C2;INDIRECT(\"tag!K2:K200\");\"AQ\";INDIRECT(\"tag!J2:J200\");\"<>\"))"
+      ],
+      [
+        "PLC1",
+        "R0",
+        "R0_AMM600_2",
+        "AMM600",
+        2,
+        "=IF(XLOOKUP($D3;devtp!$A$2:$A$200;devtp!$D$2:$D$200)=\"\";\"\";XLOOKUP($D3;devtp!$A$2:$A$200;devtp!$D$2:$D$200)-COUNTUNIQUEIFS(INDIRECT(\"tag!J2:J200\");INDIRECT(\"tag!L2:L200\");$A3;INDIRECT(\"tag!I2:I200\");$C3;INDIRECT(\"tag!K2:K200\");\"DI\";INDIRECT(\"tag!J2:J200\");\"<>\"))",
+        "=IF(XLOOKUP($D3;devtp!$A$2:$A$200;devtp!$E$2:$E$200)=\"\";\"\";XLOOKUP($D3;devtp!$A$2:$A$200;devtp!$E$2:$E$200)-COUNTUNIQUEIFS(INDIRECT(\"tag!J2:J200\");INDIRECT(\"tag!L2:L200\");$A3;INDIRECT(\"tag!I2:I200\");$C3;INDIRECT(\"tag!K2:K200\");\"DQ\";INDIRECT(\"tag!J2:J200\");\"<>\"))",
+        "=IF(XLOOKUP($D3;devtp!$A$2:$A$200;devtp!$F$2:$F$200)=\"\";\"\";XLOOKUP($D3;devtp!$A$2:$A$200;devtp!$F$2:$F$200)-COUNTUNIQUEIFS(INDIRECT(\"tag!J2:J200\");INDIRECT(\"tag!L2:L200\");$A3;INDIRECT(\"tag!I2:I200\");$C3;INDIRECT(\"tag!K2:K200\");\"AI\";INDIRECT(\"tag!J2:J200\");\"<>\"))",
+        "=IF(XLOOKUP($D3;devtp!$A$2:$A$200;devtp!$G$2:$G$200)=\"\";\"\";XLOOKUP($D3;devtp!$A$2:$A$200;devtp!$G$2:$G$200)-COUNTUNIQUEIFS(INDIRECT(\"tag!J2:J200\");INDIRECT(\"tag!L2:L200\");$A3;INDIRECT(\"tag!I2:I200\");$C3;INDIRECT(\"tag!K2:K200\");\"AQ\";INDIRECT(\"tag!J2:J200\");\"<>\"))"
+      ],
+      [
+        "PLC1",
+        "R0",
+        "R0_DMM32_3",
+        "DMM32",
+        3,
+        "=IF(XLOOKUP($D4;devtp!$A$2:$A$200;devtp!$D$2:$D$200)=\"\";\"\";XLOOKUP($D4;devtp!$A$2:$A$200;devtp!$D$2:$D$200)-COUNTUNIQUEIFS(INDIRECT(\"tag!J2:J200\");INDIRECT(\"tag!L2:L200\");$A4;INDIRECT(\"tag!I2:I200\");$C4;INDIRECT(\"tag!K2:K200\");\"DI\";INDIRECT(\"tag!J2:J200\");\"<>\"))",
+        "=IF(XLOOKUP($D4;devtp!$A$2:$A$200;devtp!$E$2:$E$200)=\"\";\"\";XLOOKUP($D4;devtp!$A$2:$A$200;devtp!$E$2:$E$200)-COUNTUNIQUEIFS(INDIRECT(\"tag!J2:J200\");INDIRECT(\"tag!L2:L200\");$A4;INDIRECT(\"tag!I2:I200\");$C4;INDIRECT(\"tag!K2:K200\");\"DQ\";INDIRECT(\"tag!J2:J200\");\"<>\"))",
+        "=IF(XLOOKUP($D4;devtp!$A$2:$A$200;devtp!$F$2:$F$200)=\"\";\"\";XLOOKUP($D4;devtp!$A$2:$A$200;devtp!$F$2:$F$200)-COUNTUNIQUEIFS(INDIRECT(\"tag!J2:J200\");INDIRECT(\"tag!L2:L200\");$A4;INDIRECT(\"tag!I2:I200\");$C4;INDIRECT(\"tag!K2:K200\");\"AI\";INDIRECT(\"tag!J2:J200\");\"<>\"))",
+        "=IF(XLOOKUP($D4;devtp!$A$2:$A$200;devtp!$G$2:$G$200)=\"\";\"\";XLOOKUP($D4;devtp!$A$2:$A$200;devtp!$G$2:$G$200)-COUNTUNIQUEIFS(INDIRECT(\"tag!J2:J200\");INDIRECT(\"tag!L2:L200\");$A4;INDIRECT(\"tag!I2:I200\");$C4;INDIRECT(\"tag!K2:K200\");\"AQ\";INDIRECT(\"tag!J2:J200\");\"<>\"))"
+      ],
+      [
+        "PLC1",
+        "R0",
+        "R0_AMM600_4",
+        "AMM600",
+        4,
+        "=IF(XLOOKUP($D5;devtp!$A$2:$A$200;devtp!$D$2:$D$200)=\"\";\"\";XLOOKUP($D5;devtp!$A$2:$A$200;devtp!$D$2:$D$200)-COUNTUNIQUEIFS(INDIRECT(\"tag!J2:J200\");INDIRECT(\"tag!L2:L200\");$A5;INDIRECT(\"tag!I2:I200\");$C5;INDIRECT(\"tag!K2:K200\");\"DI\";INDIRECT(\"tag!J2:J200\");\"<>\"))",
+        "=IF(XLOOKUP($D5;devtp!$A$2:$A$200;devtp!$E$2:$E$200)=\"\";\"\";XLOOKUP($D5;devtp!$A$2:$A$200;devtp!$E$2:$E$200)-COUNTUNIQUEIFS(INDIRECT(\"tag!J2:J200\");INDIRECT(\"tag!L2:L200\");$A5;INDIRECT(\"tag!I2:I200\");$C5;INDIRECT(\"tag!K2:K200\");\"DQ\";INDIRECT(\"tag!J2:J200\");\"<>\"))",
+        "=IF(XLOOKUP($D5;devtp!$A$2:$A$200;devtp!$F$2:$F$200)=\"\";\"\";XLOOKUP($D5;devtp!$A$2:$A$200;devtp!$F$2:$F$200)-COUNTUNIQUEIFS(INDIRECT(\"tag!J2:J200\");INDIRECT(\"tag!L2:L200\");$A5;INDIRECT(\"tag!I2:I200\");$C5;INDIRECT(\"tag!K2:K200\");\"AI\";INDIRECT(\"tag!J2:J200\");\"<>\"))",
+        "=IF(XLOOKUP($D5;devtp!$A$2:$A$200;devtp!$G$2:$G$200)=\"\";\"\";XLOOKUP($D5;devtp!$A$2:$A$200;devtp!$G$2:$G$200)-COUNTUNIQUEIFS(INDIRECT(\"tag!J2:J200\");INDIRECT(\"tag!L2:L200\");$A5;INDIRECT(\"tag!I2:I200\");$C5;INDIRECT(\"tag!K2:K200\");\"AQ\";INDIRECT(\"tag!J2:J200\");\"<>\"))"
+      ]
+    ],
+    "tag": [
+      [
+        "TAGNAME",
+        "TAGDESCR",
+        "EQNAME",
+        "ITEMNAME",
+        "EQID",
+        "EQDESCR",
+        "EQTNAME",
+        "ITEMDESCR",
+        "MODNAME",
+        "CHNAME",
+        "CHTYPE",
+        "STN",
+        "DEVNAME",
+        "SCALE"
+      ],
+      [
+        "=C2&\"_\"&D2",
+        "Танк 1 з локальною обв'язкою — Рівень продукту, 0–100 %",
+        "T1",
+        "LT1",
+        "=XLOOKUP(C2;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C2;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C2;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G2;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D2);1)",
+        "R0_AMM600_2",
+        "AI0",
+        "AI",
+        "=XLOOKUP(I2;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I2;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        "(0..10000)(0..100)"
+      ],
+      [
+        "=C3&\"_\"&D3",
+        "Танк 1 з локальною обв'язкою — Температура продукту, 0–100 °C",
+        "T1",
+        "TT1",
+        "=XLOOKUP(C3;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C3;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C3;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G3;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D3);1)",
+        "R0_AMM600_2",
+        "AI2",
+        "AI",
+        "=XLOOKUP(I3;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I3;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        "(0..10000)(0..100)"
+      ],
+      [
+        "=C4&\"_\"&D4",
+        "Танк 2 з локальною обв'язкою — Рівень продукту, 0–100 %",
+        "T2",
+        "LT1",
+        "=XLOOKUP(C4;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C4;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C4;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G4;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D4);1)",
+        "R0_AMM600_2",
+        "AI1",
+        "AI",
+        "=XLOOKUP(I4;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I4;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        "(0..10000)(0..100)"
+      ],
+      [
+        "=C5&\"_\"&D5",
+        "Танк 2 з локальною обв'язкою — Температура продукту, 0–100 °C",
+        "T2",
+        "TT1",
+        "=XLOOKUP(C5;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C5;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C5;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G5;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D5);1)",
+        "R0_AMM600_2",
+        "AI3",
+        "AI",
+        "=XLOOKUP(I5;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I5;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        "(0..10000)(0..100)"
+      ],
+      [
+        "=C6&\"_\"&D6",
+        "Мірна ємність компонента 1 з обв'язкою — Верхній рівень: 1 — досягнуто",
+        "D1",
+        "LSH",
+        "=XLOOKUP(C6;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C6;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C6;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G6;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D6);1)",
+        "R0_DMM32_1",
+        "DI12",
+        "DI",
+        "=XLOOKUP(I6;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I6;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C7&\"_\"&D7",
+        "Мірна ємність компонента 1 з обв'язкою — Нижній рівень: 1 — рідина вище нижньої позначки",
+        "D1",
+        "LSL",
+        "=XLOOKUP(C7;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C7;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C7;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G7;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D7);1)",
+        "R0_DMM32_1",
+        "DI13",
+        "DI",
+        "=XLOOKUP(I7;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I7;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C8&\"_\"&D8",
+        "Мірна ємність компонента 2 з обв'язкою — Верхній рівень: 1 — досягнуто",
+        "D2",
+        "LSH",
+        "=XLOOKUP(C8;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C8;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C8;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G8;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D8);1)",
+        "R0_DMM32_1",
+        "DI14",
+        "DI",
+        "=XLOOKUP(I8;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I8;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C9&\"_\"&D9",
+        "Мірна ємність компонента 2 з обв'язкою — Нижній рівень: 1 — рідина вище нижньої позначки",
+        "D2",
+        "LSL",
+        "=XLOOKUP(C9;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C9;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C9;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G9;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D9);1)",
+        "R0_DMM32_1",
+        "DI15",
+        "DI",
+        "=XLOOKUP(I9;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I9;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C10&\"_\"&D10",
+        "Клапан набору основи в T1 — Утримувана команда: 1 — відкрити, 0 — закрити; для перемикального клапана 1 — на T2",
+        "T1_VSLD",
+        "COPN",
+        "=XLOOKUP(C10;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C10;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C10;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G10;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D10);1)",
+        "R0_DMM32_1",
+        "DQ1",
+        "DQ",
+        "=XLOOKUP(I10;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I10;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C11&\"_\"&D11",
+        "Клапан набору основи в T1 — Підтвердження закритого положення: 1 — закритий; для перемикального клапана — на T1",
+        "T1_VSLD",
+        "SCLS",
+        "=XLOOKUP(C11;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C11;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C11;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G11;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D11);1)",
+        "R0_DMM32_1",
+        "DI4",
+        "DI",
+        "=XLOOKUP(I11;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I11;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C12&\"_\"&D12",
+        "Клапан набору основи в T1 — Підтвердження відкритого положення: 1 — відкритий; для перемикального клапана — на T2",
+        "T1_VSLD",
+        "SOPN",
+        "=XLOOKUP(C12;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C12;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C12;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G12;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D12);1)",
+        "R0_DMM32_1",
+        "DI0",
+        "DI",
+        "=XLOOKUP(I12;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I12;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C13&\"_\"&D13",
+        "Клапан зливу T1 — Утримувана команда: 1 — відкрити, 0 — закрити; для перемикального клапана 1 — на T2",
+        "T1_VSUNL",
+        "COPN",
+        "=XLOOKUP(C13;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C13;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C13;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G13;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D13);1)",
+        "R0_DMM32_1",
+        "DQ2",
+        "DQ",
+        "=XLOOKUP(I13;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I13;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C14&\"_\"&D14",
+        "Клапан зливу T1 — Підтвердження закритого положення: 1 — закритий; для перемикального клапана — на T1",
+        "T1_VSUNL",
+        "SCLS",
+        "=XLOOKUP(C14;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C14;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C14;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G14;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D14);1)",
+        "R0_DMM32_1",
+        "DI6",
+        "DI",
+        "=XLOOKUP(I14;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I14;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C15&\"_\"&D15",
+        "Клапан зливу T1 — Підтвердження відкритого положення: 1 — відкритий; для перемикального клапана — на T2",
+        "T1_VSUNL",
+        "SOPN",
+        "=XLOOKUP(C15;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C15;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C15;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G15;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D15);1)",
+        "R0_DMM32_1",
+        "DI2",
+        "DI",
+        "=XLOOKUP(I15;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I15;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C16&\"_\"&D16",
+        "Клапан нагрівання T1 — Завдання відкриття клапана, 0–100 %",
+        "T1_VRHEA",
+        "CPOS",
+        "=XLOOKUP(C16;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C16;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C16;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G16;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D16);1)",
+        "R0_AMM600_2",
+        "AQ0",
+        "AQ",
+        "=XLOOKUP(I16;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I16;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        "(0..10000)(0..100)"
+      ],
+      [
+        "=C17&\"_\"&D17",
+        "Привід мішалки T1 — Завдання швидкості, 0–100 %; адаптація до поточного імітатора ще потрібна",
+        "T1_SCMIX",
+        "CSPD",
+        "=XLOOKUP(C17;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C17;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C17;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G17;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D17);1)",
+        "R0_AMM600_4",
+        "AQ0",
+        "AQ",
+        "=XLOOKUP(I17;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I17;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        "(0..10000)(0..100)"
+      ],
+      [
+        "=C18&\"_\"&D18",
+        "Привід мішалки T1 — Утримувана команда: 1 — пуск, 0 — зупинка",
+        "T1_SCMIX",
+        "CSTRT",
+        "=XLOOKUP(C18;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C18;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C18;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G18;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D18);1)",
+        "R0_DMM32_1",
+        "DQ10",
+        "DQ",
+        "=XLOOKUP(I18;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I18;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C19&\"_\"&D19",
+        "Привід мішалки T1 — Підтвердження роботи: 1 — працює",
+        "T1_SCMIX",
+        "RUN",
+        "=XLOOKUP(C19;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C19;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C19;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G19;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D19);1)",
+        "R0_DMM32_3",
+        "DI2",
+        "DI",
+        "=XLOOKUP(I19;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I19;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C20&\"_\"&D20",
+        "Клапан набору основи в T2 — Утримувана команда: 1 — відкрити, 0 — закрити; для перемикального клапана 1 — на T2",
+        "T2_VSLD",
+        "COPN",
+        "=XLOOKUP(C20;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C20;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C20;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G20;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D20);1)",
+        "R0_DMM32_1",
+        "DQ3",
+        "DQ",
+        "=XLOOKUP(I20;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I20;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C21&\"_\"&D21",
+        "Клапан набору основи в T2 — Підтвердження закритого положення: 1 — закритий; для перемикального клапана — на T1",
+        "T2_VSLD",
+        "SCLS",
+        "=XLOOKUP(C21;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C21;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C21;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G21;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D21);1)",
+        "R0_DMM32_1",
+        "DI5",
+        "DI",
+        "=XLOOKUP(I21;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I21;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C22&\"_\"&D22",
+        "Клапан набору основи в T2 — Підтвердження відкритого положення: 1 — відкритий; для перемикального клапана — на T2",
+        "T2_VSLD",
+        "SOPN",
+        "=XLOOKUP(C22;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C22;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C22;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G22;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D22);1)",
+        "R0_DMM32_1",
+        "DI1",
+        "DI",
+        "=XLOOKUP(I22;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I22;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C23&\"_\"&D23",
+        "Клапан зливу T2 — Утримувана команда: 1 — відкрити, 0 — закрити; для перемикального клапана 1 — на T2",
+        "T2_VSUNL",
+        "COPN",
+        "=XLOOKUP(C23;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C23;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C23;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G23;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D23);1)",
+        "R0_DMM32_1",
+        "DQ4",
+        "DQ",
+        "=XLOOKUP(I23;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I23;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C24&\"_\"&D24",
+        "Клапан зливу T2 — Підтвердження закритого положення: 1 — закритий; для перемикального клапана — на T1",
+        "T2_VSUNL",
+        "SCLS",
+        "=XLOOKUP(C24;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C24;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C24;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G24;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D24);1)",
+        "R0_DMM32_1",
+        "DI7",
+        "DI",
+        "=XLOOKUP(I24;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I24;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C25&\"_\"&D25",
+        "Клапан зливу T2 — Підтвердження відкритого положення: 1 — відкритий; для перемикального клапана — на T2",
+        "T2_VSUNL",
+        "SOPN",
+        "=XLOOKUP(C25;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C25;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C25;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G25;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D25);1)",
+        "R0_DMM32_1",
+        "DI3",
+        "DI",
+        "=XLOOKUP(I25;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I25;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C26&\"_\"&D26",
+        "Клапан нагрівання T2 — Завдання відкриття клапана, 0–100 %",
+        "T2_VRHEA",
+        "CPOS",
+        "=XLOOKUP(C26;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C26;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C26;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G26;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D26);1)",
+        "R0_AMM600_2",
+        "AQ1",
+        "AQ",
+        "=XLOOKUP(I26;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I26;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        "(0..10000)(0..100)"
+      ],
+      [
+        "=C27&\"_\"&D27",
+        "Привід мішалки T2 — Завдання швидкості, 0–100 %; адаптація до поточного імітатора ще потрібна",
+        "T2_SCMIX",
+        "CSPD",
+        "=XLOOKUP(C27;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C27;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C27;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G27;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D27);1)",
+        "R0_AMM600_4",
+        "AQ1",
+        "AQ",
+        "=XLOOKUP(I27;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I27;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        "(0..10000)(0..100)"
+      ],
+      [
+        "=C28&\"_\"&D28",
+        "Привід мішалки T2 — Утримувана команда: 1 — пуск, 0 — зупинка",
+        "T2_SCMIX",
+        "CSTRT",
+        "=XLOOKUP(C28;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C28;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C28;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G28;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D28);1)",
+        "R0_DMM32_1",
+        "DQ11",
+        "DQ",
+        "=XLOOKUP(I28;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I28;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C29&\"_\"&D29",
+        "Привід мішалки T2 — Підтвердження роботи: 1 — працює",
+        "T2_SCMIX",
+        "RUN",
+        "=XLOOKUP(C29;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C29;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C29;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G29;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D29);1)",
+        "R0_DMM32_3",
+        "DI3",
+        "DI",
+        "=XLOOKUP(I29;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I29;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C30&\"_\"&D30",
+        "Клапан набору D1 — Утримувана команда: 1 — відкрити, 0 — закрити",
+        "D1_VSLD",
+        "COPN",
+        "=XLOOKUP(C30;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C30;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C30;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G30;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D30);1)",
+        "R0_DMM32_1",
+        "DQ5",
+        "DQ",
+        "=XLOOKUP(I30;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I30;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C31&\"_\"&D31",
+        "Клапан набору D1 — Підтвердження закритого положення: 1 — закритий; відсутність не підтверджує повне відкриття",
+        "D1_VSLD",
+        "SCLS",
+        "=XLOOKUP(C31;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C31;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C31;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G31;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D31);1)",
+        "R0_DMM32_1",
+        "DI8",
+        "DI",
+        "=XLOOKUP(I31;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I31;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C32&\"_\"&D32",
+        "Клапан зливу D1 — Утримувана команда: 1 — відкрити, 0 — закрити",
+        "D1_VSUNL",
+        "COPN",
+        "=XLOOKUP(C32;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C32;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C32;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G32;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D32);1)",
+        "R0_DMM32_1",
+        "DQ7",
+        "DQ",
+        "=XLOOKUP(I32;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I32;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C33&\"_\"&D33",
+        "Клапан зливу D1 — Підтвердження закритого положення: 1 — закритий; відсутність не підтверджує повне відкриття",
+        "D1_VSUNL",
+        "SCLS",
+        "=XLOOKUP(C33;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C33;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C33;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G33;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D33);1)",
+        "R0_DMM32_1",
+        "DI10",
+        "DI",
+        "=XLOOKUP(I33;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I33;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C34&\"_\"&D34",
+        "Клапан набору D2 — Утримувана команда: 1 — відкрити, 0 — закрити",
+        "D2_VSLD",
+        "COPN",
+        "=XLOOKUP(C34;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C34;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C34;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G34;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D34);1)",
+        "R0_DMM32_1",
+        "DQ6",
+        "DQ",
+        "=XLOOKUP(I34;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I34;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C35&\"_\"&D35",
+        "Клапан набору D2 — Підтвердження закритого положення: 1 — закритий; відсутність не підтверджує повне відкриття",
+        "D2_VSLD",
+        "SCLS",
+        "=XLOOKUP(C35;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C35;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C35;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G35;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D35);1)",
+        "R0_DMM32_1",
+        "DI9",
+        "DI",
+        "=XLOOKUP(I35;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I35;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C36&\"_\"&D36",
+        "Клапан зливу D2 — Утримувана команда: 1 — відкрити, 0 — закрити",
+        "D2_VSUNL",
+        "COPN",
+        "=XLOOKUP(C36;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C36;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C36;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G36;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D36);1)",
+        "R0_DMM32_1",
+        "DQ8",
+        "DQ",
+        "=XLOOKUP(I36;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I36;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C37&\"_\"&D37",
+        "Клапан зливу D2 — Підтвердження закритого положення: 1 — закритий; відсутність не підтверджує повне відкриття",
+        "D2_VSUNL",
+        "SCLS",
+        "=XLOOKUP(C37;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C37;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C37;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G37;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D37);1)",
+        "R0_DMM32_1",
+        "DI11",
+        "DI",
+        "=XLOOKUP(I37;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I37;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C38&\"_\"&D38",
+        "Спільний клапан вибору танка — Утримувана команда: 1 — відкрити, 0 — закрити; для перемикального клапана 1 — на T2",
+        "P1_VST1T2",
+        "COPN",
+        "=XLOOKUP(C38;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C38;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C38;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G38;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D38);1)",
+        "R0_DMM32_1",
+        "DQ9",
+        "DQ",
+        "=XLOOKUP(I38;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I38;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C39&\"_\"&D39",
+        "Спільний клапан вибору танка — Підтвердження закритого положення: 1 — закритий; для перемикального клапана — на T1",
+        "P1_VST1T2",
+        "SCLS",
+        "=XLOOKUP(C39;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C39;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C39;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G39;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D39);1)",
+        "R0_DMM32_3",
+        "DI0",
+        "DI",
+        "=XLOOKUP(I39;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I39;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ],
+      [
+        "=C40&\"_\"&D40",
+        "Спільний клапан вибору танка — Підтвердження відкритого положення: 1 — відкритий; для перемикального клапана — на T2",
+        "P1_VST1T2",
+        "SOPN",
+        "=XLOOKUP(C40;eq!$B$2:$B$200;eq!$A$2:$A$200)",
+        "=XLOOKUP(C40;eq!$B$2:$B$200;eq!$C$2:$C$200)",
+        "=XLOOKUP(C40;eq!$B$2:$B$200;eq!$D$2:$D$200)",
+        "=INDEX(FILTER(eqio!$D$2:$D$200;eqio!$A$2:$A$200=XLOOKUP(G40;eqtype!$B$2:$B$200;eqtype!$A$2:$A$200);eqio!$B$2:$B$200=D40);1)",
+        "R0_DMM32_3",
+        "DI1",
+        "DI",
+        "=XLOOKUP(I40;devs!$C$2:$C$200;devs!$A$2:$A$200)",
+        "=XLOOKUP(I40;devs!$C$2:$C$200;devs!$B$2:$B$200)",
+        ""
+      ]
+    ],
+    "зв’язки": [
+      [
+        "ВИД",
+        "ОБЄКТ",
+        "ПОВЯЗАНИЙ_ОБЄКТ",
+        "ПОЯСНЕННЯ"
+      ],
+      [
+        "НАЛЕЖНІСТЬ",
+        "T1",
+        "PREP",
+        "Unit"
+      ],
+      [
+        "НАЛЕЖНІСТЬ",
+        "T2",
+        "PREP",
+        "Unit"
+      ],
+      [
+        "НАЛЕЖНІСТЬ",
+        "EMDozators",
+        "PREP",
+        "EM"
+      ],
+      [
+        "НАЛЕЖНІСТЬ",
+        "D1",
+        "EMDozators",
+        "Складений CM LVL2"
+      ],
+      [
+        "НАЛЕЖНІСТЬ",
+        "D2",
+        "EMDozators",
+        "Складений CM LVL2"
+      ],
+      [
+        "НАЛЕЖНІСТЬ",
+        "T1_VSLD",
+        "T1",
+        "CM LVL2"
+      ],
+      [
+        "НАЛЕЖНІСТЬ",
+        "T1_VSUNL",
+        "T1",
+        "CM LVL2"
+      ],
+      [
+        "НАЛЕЖНІСТЬ",
+        "T1_VRHEA",
+        "T1",
+        "CM LVL2"
+      ],
+      [
+        "НАЛЕЖНІСТЬ",
+        "T1_SCMIX",
+        "T1",
+        "CM LVL2"
+      ],
+      [
+        "НАЛЕЖНІСТЬ",
+        "T2_VSLD",
+        "T2",
+        "CM LVL2"
+      ],
+      [
+        "НАЛЕЖНІСТЬ",
+        "T2_VSUNL",
+        "T2",
+        "CM LVL2"
+      ],
+      [
+        "НАЛЕЖНІСТЬ",
+        "T2_VRHEA",
+        "T2",
+        "CM LVL2"
+      ],
+      [
+        "НАЛЕЖНІСТЬ",
+        "T2_SCMIX",
+        "T2",
+        "CM LVL2"
+      ],
+      [
+        "НАЛЕЖНІСТЬ",
+        "D1_VSLD",
+        "D1",
+        "CM LVL2"
+      ],
+      [
+        "НАЛЕЖНІСТЬ",
+        "D1_VSUNL",
+        "D1",
+        "CM LVL2"
+      ],
+      [
+        "НАЛЕЖНІСТЬ",
+        "D2_VSLD",
+        "D2",
+        "CM LVL2"
+      ],
+      [
+        "НАЛЕЖНІСТЬ",
+        "D2_VSUNL",
+        "D2",
+        "CM LVL2"
+      ],
+      [
+        "НАЛЕЖНІСТЬ",
+        "P1_VST1T2",
+        "PREP",
+        "CM LVL2"
+      ],
+      [
+        "ВИКОРИСТАННЯ",
+        "T1",
+        "EMDozators",
+        "Спільний агрегат; ексклюзивне надання, контракт ще опрацьовується"
+      ],
+      [
+        "ВИКОРИСТАННЯ",
+        "T2",
+        "EMDozators",
+        "Спільний агрегат; ексклюзивне надання, контракт ще опрацьовується"
+      ],
+      [
+        "ВИКОРИСТАННЯ",
+        "EMDozators",
+        "P1_VST1T2",
+        "Вибір танка; власник команд ще опрацьовується"
+      ]
+    ],
+    "пояснення": [
+      [
+        "ТЕМА",
+        "ПОЯСНЕННЯ"
+      ],
+      [
+        "Статус",
+        "Перший робочий набір майстерданих установки T1/T2, D1/D2. Не готовий PLC-проєкт і не протокол runtime-тестів."
+      ],
+      [
+        "Погоджений мінімум",
+        "eqtype, eq, eqio, tag, devtp, devs. Допоміжні аркуші не стають обов’язковими таблицями PFw."
+      ],
+      [
+        "Керівництво",
+        "PFw2/lifecycle/: крок 2 — декомпозиція, крок 3 — інтерфейси, крок 4 — зведення даних. https://github.com/pupenasan/PFw2"
+      ],
+      [
+        "Ієрархія",
+        "19 об’єктів і 8 робочих типів із поточної декомпозиції. Належність та використання розрізняються на аркуші зв’язки."
+      ],
+      [
+        "Проєктні інтерфейси",
+        "eqio — робочий склад сигналів прикладу. Записи не створюють FB; інтерфейси PREPCELL/DOSEEM та процедурної координації ще опрацьовуються."
+      ],
+      [
+        "LT1/TT1",
+        "Прив’язані до T1/T2 як проєктні сигнали інтерфейсу. Це не дозвіл прямого доступу процедур до LVL1."
+      ],
+      [
+        "Карта апаратури",
+        "Прототип за старим навчальним комплектом: слоти 1/3 — 16 DI+16 DQ, слоти 2/4 — 4 AI+2 AQ. Не перевірена конфігурація нового PLC."
+      ],
+      [
+        "Імена каналів",
+        "DMM32: DI0…DI15 і DQ0…DQ15; AMM600: AI0…AI3 і AQ0…AQ1. Порядок класів у назві відрізняє вхід і вихід одного модуля."
+      ],
+      [
+        "Додані сигнали",
+        "SOPN клапанів зливу T1/T2 додані за новим описом/імітатором. DI2/DI3 першого модуля — запропоноване використання старого резерву."
+      ],
+      [
+        "Мішалки",
+        "RUN/CSTRT/CSPD за старим переліком. Два CSPD не підтримані інтерфейсом поточного імітатора; для них потрібна окрема адаптація."
+      ],
+      [
+        "SCALE",
+        "Порожнє — за замовченням; (engMin..engMax) — інженерний діапазон; (rawMin..rawMax)(engMin..engMax) — обидва; -1 — інверсія DI/DQ."
+      ],
+      [
+        "Аналогові діапазони",
+        "0…100 % / 0…100 °C; сирі 0…10000 — правило навчального адаптера. Для фізичного модуля звірити."
+      ],
+      [
+        "DEVPLCTYPE",
+        "Не заповнено до опису й реалізації типів Device; назви не видаються за вже реалізовані."
+      ],
+      [
+        "CHSTA",
+        "Опційне поле не включено: потрібен погоджений діагностичний інтерфейс реалізації."
+      ],
+      [
+        "DOC",
+        "Опційні посилання в eqtype/eq підготовлені, але порожні до появи конкретної документації типів та екземплярів."
+      ],
+      [
+        "Повторні канали",
+        "Жовтий колір — попередження. COUNTUNIQUEIFS рахує спільну точку один раз. Різні CHTYPE однієї точки — помилка. Вихід має одного записувача або явний арбітраж."
+      ],
+      [
+        "Резерв",
+        "Резервні теги заради бюджету не створені. Залишки в devs зберігають від’ємне значення при перевищенні; порожня місткість не є нулем."
+      ],
+      [
+        "Відкладено",
+        "phtype/ph/phio; їхні поля не затверджені. devtpio виключено. Динамічного runtime-меппінгу немає."
+      ],
+      [
+        "Ведення",
+        "Чорний текст — введені дані; синій — формули. Не замінювати формули значеннями. Межа діапазонів — рядок 200. При додаванні типів/об’єктів/модулів оновити також списки вибору."
+      ],
+      [
+        "Готовність",
+        "Структура і формули перевіряються окремо від реалізації PLC, HMI, фізичної карти та роботи імітатора."
+      ]
+    ],
+    "перевірки": [
+      [
+        "ПЕРЕВІРКА",
+        "РЕЗУЛЬТАТ",
+        "ОЧІКУЄТЬСЯ",
+        "ПОЯСНЕННЯ"
+      ],
+      [
+        "Типи обладнання",
+        "=COUNTA(eqtype!A2:A200)",
+        8,
+        "Робочі типи з кроку 2"
+      ],
+      [
+        "Об’єкти",
+        "=COUNTA(eq!B2:B200)",
+        19,
+        "Включно з PREP, Unit та EM"
+      ],
+      [
+        "Сигнали інтерфейсів",
+        "=COUNTA(eqio!A2:A200)",
+        13,
+        "Робочий інтерфейс прикладу"
+      ],
+      [
+        "Теги",
+        "=COUNTA(tag!A2:A200)",
+        39,
+        "Без рядків вільних каналів"
+      ],
+      [
+        "Унікальні теги",
+        "=COUNTUNIQUE(tag!A2:A40)",
+        39,
+        "Повтор імені — помилка"
+      ],
+      [
+        "DI",
+        "=COUNTIF(tag!K2:K200;\"DI\")",
+        20,
+        "Зокрема два нові SOPN"
+      ],
+      [
+        "DQ",
+        "=COUNTIF(tag!K2:K200;\"DQ\")",
+        11,
+        "Один записувач кожного виходу"
+      ],
+      [
+        "AI",
+        "=COUNTIF(tag!K2:K200;\"AI\")",
+        4,
+        "Рівень і температура"
+      ],
+      [
+        "AQ",
+        "=COUNTIF(tag!K2:K200;\"AQ\")",
+        4,
+        "Два нагрівання і два CSPD"
+      ],
+      [
+        "Вільні DI",
+        "=SUM(devs!F2:F5)",
+        12,
+        "32 мінус 20 точок"
+      ],
+      [
+        "Вільні DQ",
+        "=SUM(devs!G2:G5)",
+        21,
+        "32 мінус 11 точок"
+      ],
+      [
+        "Вільні AI",
+        "=SUM(devs!H2:H5)",
+        4,
+        "8 мінус 4 точки"
+      ],
+      [
+        "Вільні AQ",
+        "=SUM(devs!I2:I5)",
+        0,
+        "4 мінус 4 точки"
+      ],
+      [
+        "Невірні інтерфейси",
+        "=SUMPRODUCT((tag!A2:A40<>\"\")*ISERROR(tag!H2:H40))",
+        0,
+        "Помилки пошуку опису ролі"
+      ],
+      [
+        "Синтетична перевірка спільного входу",
+        "",
+        "",
+        "Дані нижче не належать до tag"
+      ],
+      [
+        "ТЕСТ_КАНАЛ",
+        "ТЕСТ_МОДУЛЬ",
+        "ТЕСТ_СТАНЦІЯ",
+        "ТЕСТ_КЛАС"
+      ],
+      [
+        "DI0",
+        "M1",
+        "P1",
+        "DI"
+      ],
+      [
+        "DI0",
+        "M1",
+        "P1",
+        "DI"
+      ],
+      [
+        "DI1",
+        "M1",
+        "P1",
+        "DI"
+      ],
+      [
+        "",
+        "M1",
+        "P1",
+        "DI"
+      ],
+      [
+        "DI0",
+        "M2",
+        "P1",
+        "DI"
+      ],
+      [
+        "DI0",
+        "M1",
+        "P2",
+        "DI"
+      ],
+      [
+        "Унікальні точки M1/P1",
+        "=COUNTUNIQUEIFS(A18:A23;B18:B23;\"M1\";C18:C23;\"P1\";D18:D23;\"DI\";A18:A23;\"<>\")",
+        2,
+        "Повтор DI0 рахується один раз; порожнє виключено"
+      ],
+      [
+        "Повтор DI0 у M1/P1",
+        "=COUNTIFS(A18:A23;\"DI0\";B18:B23;\"M1\";C18:C23;\"P1\")",
+        2,
+        "Інший модуль або станція не є повтором"
+      ],
+      [
+        "Без прив’язок",
+        "=COUNTUNIQUEIFS(A18:A23;B18:B23;\"M3\";A18:A23;\"<>\")",
+        0,
+        "Немає збігів — нуль зайнятих"
+      ],
+      [
+        "Невідома місткість",
+        "=IF(F28=\"\";\"\";F28-2)",
+        "",
+        "Порожня місткість у F28 не дає нульового залишку"
+      ],
+      [
+        "Перевищення місткості",
+        "=1-COUNTUNIQUEIFS(A18:A23;B18:B23;\"M1\";C18:C23;\"P1\";A18:A23;\"<>\")",
+        -1,
+        "Від’ємний результат зберігається"
+      ]
+    ]
+  },
+  "tag_notes": {
+    "2": "Початковий тег: T1_LT1. Старе джерело/рішення: %IW0.2.0. CHNAME — символічне позначення нового прикладу.",
+    "3": "Початковий тег: T1_TT1. Старе джерело/рішення: %IW0.2.2. CHNAME — символічне позначення нового прикладу.",
+    "4": "Початковий тег: T2_LT1. Старе джерело/рішення: %IW0.2.1. CHNAME — символічне позначення нового прикладу.",
+    "5": "Початковий тег: T2_TT1. Старе джерело/рішення: %IW0.2.3. CHNAME — символічне позначення нового прикладу.",
+    "6": "Початковий тег: D1_LSH. Старе джерело/рішення: %I0.1.12. CHNAME — символічне позначення нового прикладу.",
+    "7": "Початковий тег: D1_LSL. Старе джерело/рішення: %I0.1.13. CHNAME — символічне позначення нового прикладу.",
+    "8": "Початковий тег: D2_LSH. Старе джерело/рішення: %I0.1.14. CHNAME — символічне позначення нового прикладу.",
+    "9": "Початковий тег: D2_LSL. Старе джерело/рішення: %I0.1.15. CHNAME — символічне позначення нового прикладу.",
+    "10": "Початковий тег: T1_VSLD_COPN. Старе джерело/рішення: %Q0.1.17. CHNAME — символічне позначення нового прикладу.",
+    "11": "Початковий тег: T1_VSLD_SCLS. Старе джерело/рішення: %I0.1.4. CHNAME — символічне позначення нового прикладу.",
+    "12": "Початковий тег: T1_VSLD_SOPN. Старе джерело/рішення: %I0.1.0. CHNAME — символічне позначення нового прикладу.",
+    "13": "Початковий тег: T1_VSUNL_COPN. Старе джерело/рішення: %Q0.1.18. CHNAME — символічне позначення нового прикладу.",
+    "14": "Початковий тег: T1_VSUNL_SCLS. Старе джерело/рішення: %I0.1.6. CHNAME — символічне позначення нового прикладу.",
+    "15": "Початковий тег: новий сигнал нового опису. Старе джерело/рішення: Запропоновано для прототипу; фізичне підключення не перевірено. CHNAME — символічне позначення нового прикладу.",
+    "16": "Початковий тег: T1_VRHEA_CPOS. Старе джерело/рішення: %QW0.2.4. CHNAME — символічне позначення нового прикладу.",
+    "17": "Початковий тег: T1_SCMIX_CSPD. Старе джерело/рішення: %QW0.4.4. CHNAME — символічне позначення нового прикладу.",
+    "18": "Початковий тег: T1_GSMIX_CSTRT. Старе джерело/рішення: %Q0.1.26. CHNAME — символічне позначення нового прикладу.",
+    "19": "Початковий тег: T1_GSMIX_RUN. Старе джерело/рішення: %I0.3.2. CHNAME — символічне позначення нового прикладу.",
+    "20": "Початковий тег: T2_VSLD_COPN. Старе джерело/рішення: %Q0.1.19. CHNAME — символічне позначення нового прикладу.",
+    "21": "Початковий тег: T2_VSLD_SCLS. Старе джерело/рішення: %I0.1.5. CHNAME — символічне позначення нового прикладу.",
+    "22": "Початковий тег: T2_VSLD_SOPN. Старе джерело/рішення: %I0.1.1. CHNAME — символічне позначення нового прикладу.",
+    "23": "Початковий тег: T2_VSUNL_COPN. Старе джерело/рішення: %Q0.1.20. CHNAME — символічне позначення нового прикладу.",
+    "24": "Початковий тег: T2_VSUNL_SCLS. Старе джерело/рішення: %I0.1.7. CHNAME — символічне позначення нового прикладу.",
+    "25": "Початковий тег: новий сигнал нового опису. Старе джерело/рішення: Запропоновано для прототипу; фізичне підключення не перевірено. CHNAME — символічне позначення нового прикладу.",
+    "26": "Початковий тег: T2_VRHEA_CPOS. Старе джерело/рішення: %QW0.2.5. CHNAME — символічне позначення нового прикладу.",
+    "27": "Початковий тег: T2_SCMIX_CSPD. Старе джерело/рішення: %QW0.4.5. CHNAME — символічне позначення нового прикладу.",
+    "28": "Початковий тег: T2_GSMIX_CSTRT. Старе джерело/рішення: %Q0.1.27. CHNAME — символічне позначення нового прикладу.",
+    "29": "Початковий тег: T2_GSMIX_RUN. Старе джерело/рішення: %I0.3.3. CHNAME — символічне позначення нового прикладу.",
+    "30": "Початковий тег: D1_VSLD_COPN. Старе джерело/рішення: %Q0.1.21. CHNAME — символічне позначення нового прикладу.",
+    "31": "Початковий тег: D1_VSLD_SCLS. Старе джерело/рішення: %I0.1.8. CHNAME — символічне позначення нового прикладу.",
+    "32": "Початковий тег: D1_VSUNL_COPN. Старе джерело/рішення: %Q0.1.23. CHNAME — символічне позначення нового прикладу.",
+    "33": "Початковий тег: D1_VSUNL_SCLS. Старе джерело/рішення: %I0.1.10. CHNAME — символічне позначення нового прикладу.",
+    "34": "Початковий тег: D2_VSLD_COPN. Старе джерело/рішення: %Q0.1.22. CHNAME — символічне позначення нового прикладу.",
+    "35": "Початковий тег: D2_VSLD_SCLS. Старе джерело/рішення: %I0.1.9. CHNAME — символічне позначення нового прикладу.",
+    "36": "Початковий тег: D2_VSUNL_COPN. Старе джерело/рішення: %Q0.1.24. CHNAME — символічне позначення нового прикладу.",
+    "37": "Початковий тег: D2_VSUNL_SCLS. Старе джерело/рішення: %I0.1.11. CHNAME — символічне позначення нового прикладу.",
+    "38": "Початковий тег: P1_VST1T2_COPN. Старе джерело/рішення: %Q0.1.25. CHNAME — символічне позначення нового прикладу.",
+    "39": "Початковий тег: P1_VST1T2_SCLS. Старе джерело/рішення: %I0.3.0. CHNAME — символічне позначення нового прикладу.",
+    "40": "Початковий тег: P1_VST1T2_SOPN. Старе джерело/рішення: %I0.3.1. CHNAME — символічне позначення нового прикладу."
+  }
+}

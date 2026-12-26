@@ -11,7 +11,7 @@ masterdata are accumulated together with project solutions. During the analysis,
 
 **Status: working description.** The masterdata contract, mandatory fields and maintenance rules are still being negotiated.
 
-The agreed composition of the tables and gradually indicated requirements for the fields are given in [a separate masterdata section](../masterdata/README_EN.md). This document explains the sequence of working with the data, rather than duplicating its schema.
+The agreed composition of the tables and gradually indicated requirements for the fields are given in [a separate masterdata section](../masterdata/README_EN.md). This document explains the sequence of working with the data, rather than duplicating its schema. The [initial demonstration plant dataset](../examples/masterdata/README_EN.md) applies these rules to specific types, equipment, signals and modules; its description also records the rule sufficiency review and unresolved decisions.
 
 ## Iteration entry options
 
