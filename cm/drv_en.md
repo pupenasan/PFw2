@@ -2,9 +2,6 @@
 
 [English](drv_en.md) | [Українська](drv_uk.md)
 
-
-
-
 ## Purpose and basis of the example
 
 DRV is an example of CM LVL2 for a drive mechanism with a discrete start command: pump, fan, auger or conveyor. The facility combines command acceptance, pre-launch warning, control, work evaluation, alarm, statistics and operator interface.
@@ -125,13 +122,13 @@ MTHR increments by one per pulse P1S in state STRTD: field units — seconds des
 
 RDY, RUN, QYS, RMT, LRUN and CSTRT have respectively I/O-numbers 1, 2, 3, 4, 5 and 7. Number 6 is not occupied in this example. This numbering is the same for signal commands and IOSTA1 packaging. ACK is delivered via EQCMD_TO_VAR before the command core cleanup.
 
-The word HMI shows four operational states, PRESTART, power, mode, forcing, blocking, ready, idle signals, groups, and individual alarm causes. The specific bit positions are given in the full code below; they are the interface of this example, not the arbitrary LVL2.
+The word HMI shows four operational states, PRESTART, power, mode, forcing, blocking, ready, idle signals, groups, and individual alarm causes. The specific bit positions are given in the full code below; they are the interface of this example, not the arbitrary LVL2. This type publishes `PRESTART` at `EQHMI.STA.6` and uses four of the six operational state bits `STA.0..5`.
 
 Through [parameter buffer](../general/bufer_EN.md) command `16#0010` loads PRM into `PRM[0]`; command `16#0011` writes it back after checking ID, REQID/RESPID and HASH. `T_PRESTART_SP` is not buffered by this handler. The presence of a field in CFG does not mean that it is available through this exchange.
 
 ## Simulation
 
-The off-the-shelf `driveSml` has a mirrored parametric interface and works with the same data. It sets SML to signals, sets RDY/QYS/RMT=TRUE, LRUN=FALSE and `RUN.V := CSTRT.V`. This way the model responds to the output and not to the private STEP1.
+The main handler and `driveSml` share `ID`, `EQCFG`, `EQHMI`, `RMT`, `LRUN`, `QYS`, `CSTRT`, `RUN` and `RDY`. See [CM LVL2 simulation](lvl2_simulation_en.md). The off-the-shelf `driveSml` has a mirrored parametric interface and works with the same data. It sets SML to signals, sets RDY/QYS/RMT=TRUE, LRUN=FALSE and `RUN.V := CSTRT.V`. This way the model responds to the output and not to the private STEP1.
 
 This is the simplest model with no lag, inertia, jamming or dropouts. Such scenarios require a separate model or managed test environment. The returned BOOL value of driveSml in the body is not assigned; it cannot be used as a sign of success.
 
@@ -247,7 +244,6 @@ RMT.STA.ENBL   := TRUE;
 CSTRT.STA.ENBL := TRUE;
 LRUN.STA.ENBL  := NOT EQCFG.PRM.3;
 
-
 // ---------------------- IO аналіз
 bRDY := RDY.STA.ENBL AND RDY.STA.V AND NOT RDY.STA.ALBAD;
 bRUN := RUN.STA.ENBL AND RUN.STA.V AND NOT RUN.STA.ALBAD;
@@ -272,8 +268,6 @@ IF RDY.STA.DUMMY AND RUN.STA.DUMMY AND CSTRT.STA.DUMMY THEN
     bRUN := bQYS;
     bCSTRT := bQYS;
 END_IF
-
-
 
 // -------------- автомат станів
 //0	ініціалізація
@@ -415,8 +409,6 @@ EQCMD_TO_VAR (4,0,1,EQHMI.CMD, RMT.STA, R0,D0,W0, EQCFG.C);
 EQCMD_TO_VAR (5,0,1,EQHMI.CMD, LRUN.STA, R0,D0,W0, EQCFG.C);
 //
 EQCMD_TO_VAR (7,0,1,EQHMI.CMD, CSTRT.STA, R0,D0,W0, EQCFG.C);
-
-
 
 EQCFG.C.ALM.AL3 := FALSE;
 EQCFG.C.STA.FRC := FALSE;

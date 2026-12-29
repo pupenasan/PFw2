@@ -4,8 +4,7 @@
 
 [English](control_model_en.md) | [Українська](control_model_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of procedural, recipe and coordination control](README_EN.md) is pending.
 
 The technological description begins with the desired result: feed the material to the receiver, carry out separation, collect a portion or prepare a product. To implement this work, it is necessary to coordinate equipment, process conditions and operator actions. procedural control gives such work its own life cycle and makes its progress visible.
 
@@ -42,7 +41,7 @@ For streaming applications, **`PATH`** means a statically connected part of the 
 
 In the approach taken, their model is **passive**: the aggregator collects actual CM states, switch positions, and availability information. It can display readiness and path status even when no phase is running. The same data structure for `PATH` and `ROUTE` does not mean the same algorithm or the need for an active command automaton for each of them.
 
-Active work is organized by a phase. It chooses a route, initiates the acquisition of required resources, sets directions and uses sequencers or its own logic to control the CM. It is not necessary to add another mandatory command level `PATH` between the phase and CM.
+Active work is organized by a phase. In the material flow example, it chooses a route, requests its use, sets directions and uses sequencers or its own logic to control the CM. It is not necessary to add another mandatory command level `PATH` between the phase and CM.
 
 ```mermaid
 flowchart TB
@@ -52,8 +51,8 @@ flowchart TB
     CM -->|"actual states"| PA["PATH aggregation"]
     PA -->|"component states"| RO["ROUTE aggregation"]
     RO -->|"readiness, establishment, operation"| PH
-    PH -->|"request use rights"| AL["Resource access coordination"]
-    AL -->|"allocation result"| PH
+    PH -->|"request use of a route"| AL["Coordinate PATH access for ROUTE"]
+    AL -->|"access status of route paths"| PH
     PH -->|"operating state, step, time, waiting reason"| U
 ```
 
@@ -65,15 +64,25 @@ If one path is enough for a phase and a separate path does not have its own cont
 
 ## What exactly is confirmed before work
 
-Permission to use, readiness of equipment, established direction and actual work are different conditions. The resource may be committed to the phase, but the equipment is not yet running. Mechanisms can work, but the switching gate is in a different position. The right of use in itself does not prove the readiness of the material flow.
+Permission to use equipment, readiness, routing and actual operation are distinct conditions. For example, the dosing module may already be [allocated](../general/equipment_hierarchy_EN.md) to tank T1 while the dosing phase has yet to start the mechanisms. The mechanisms may run while the diverter is in the wrong position. Allocation alone does not establish that the material can flow to its destination.
 
-Therefore, the phase should distinguish resource acquisition, routing and launch. Acknowledgments are CM states and aggregated path states, not the fact that the command was written. During work, it is necessary to control the preservation of these conditions; when one of them is lost, the phase performs the specified reaction.
+In the PATH and ROUTE example, the phase distinguishes path allocation to the route, routing and launch. Acknowledgments are CM states and aggregated path states, not the fact that the command was written. During work, it is necessary to control the preservation of these conditions; when one of them is lost, the phase performs the specified reaction.
 
 In the current example, part of the names of these features are `CANALLOC`, `ALLOCATED`, `RMTREADY`, `ESTABLISHED`, `STRTD`, `OPND`. Exact logical formulas belong to the description of the corresponding resource and stage. In particular, "the route is established" and "all equipment is working" should not be equated.
 
 ## Sharing
 
-A resource may require an exclusive user or allow multiple users to work together. The first case requires the granting of the right of use, the second requires compatibility and management rules. In both cases, you should specify who can start, redirect, stop, and release the resource.
+Equipment logic handles [equipment allocation](../general/equipment_hierarchy_EN.md#equipment-allocation). Procedures use commands, permissions and states without checking allocation. For example, a dosing phase uses the same start permission whether the dosing module has a fixed owner or is allocated to one of two tanks. Figure 1 concerns paths assigned to a route. It does not assign the phase responsibility for checking access to the dosing module.
+
+The equipment's allocation logic clears unauthorized program commands before the procedural element reads them. For example, if an unauthorized programmatic `START` and an operator command arrive together, only the programmatic `START` is cleared.
+
+If equipment has a single owner established by design, that owner's phases use it without allocation. Having several phases does not by itself make the equipment a common resource.
+
+Common resources allow either exclusive use with allocation or shared use without allocation. In both cases, specify who may start the equipment, change its direction and stop it.
+
+For example, when the dosing module is allocated to tank T1, the operator can issue `START` to the dosing phase. [Equipment allocation](../general/equipment_hierarchy_EN.md#equipment-allocation) does not restrict acceptance of any operator command. Starting the phase from `IDLE` still requires its transition conditions to be met.
+
+On [loss of the allocation holder](../general/equipment_hierarchy_EN.md#loss-of-the-allocation-holder-and-forced-release), the programmer specifies the transition for each active phase. The recommended target is `ABORTING`. The service command `FORCERELEASE` does not initiate this transition.
 
 The aggregated roster is not a list of team owners. One limit mechanism can enter the states of two adjacent paths; this is required to evaluate both parts of the flow and by itself does not give two phases the right to switch it at the same time.
 

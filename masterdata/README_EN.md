@@ -4,8 +4,7 @@
 
 [English](README_EN.md) | [Українська](README.md)
 
-
-
+> **Deferred.** The final data schema, validation and generation rules are pending. Agreed field meanings still apply. Sample tables illustrate one representation.
 
 masterdata represent project information about equipment, signals, hardware devices and procedural elements, their types and relationships. They accumulate during the analysis, decomposition and definition of interfaces and serve as a consistent basis for the implementation and maintenance of the application.
 

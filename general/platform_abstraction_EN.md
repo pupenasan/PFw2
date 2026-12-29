@@ -1,128 +1,115 @@
-# Abstraction model from the PFw platform
+# PFw Platform Abstraction Model
 
 [English](platform_abstraction_EN.md) | [Українська](platform_abstraction_UA.md)
 
-
-
-
-**Status: Working Concept Model as of November 23 2026.** Denotes the composition and purpose of the boundary HAL; is not a complete portability specification or requirement to rebuild code.
+Status: working conceptual model. Defines the purpose and scope of the PLC abstraction boundary and how it is represented in the framework's program entities.
 
 ## Purpose
 
-Related component descriptions: [CM LVL1 — signal processing and presentation](../cm/lvl1_en.md), in particular [input analog variable](../cm/aivar_en.md) and [output analog variable](../cm/aqvar_en.md). They share common rules and features of a specific implementation example at the I/O boundary.
+PFw objects need input and output signals, time, and information about program execution. Different programmable logic controllers (PLCs) provide these capabilities through different addresses, formats, libraries, and system services. Porting an application requires a common representation whose meaning is preserved when the platform changes.
 
-PFw objects require I/O signals, time and program execution information. Different PLC provide them through different addresses, formats, libraries and system services. A model represents shared abstractions that are used by the framework regardless of the implementation method on a particular PLC.
+Here, the platform is the PLC executing the program, together with its runtime environment and input/output (I/O) subsystem.
 
-The platform here is the PLC running the program, along with its runtime environment and the I/O subsystem. Field device profiles are another subject of abstraction.
+**HAL (Hardware Abstraction Layer) is the boundary at which PLC capabilities become common PFw signals and services.** Consumers use their defined meaning without needing to know the platform-specific implementation. Common services also include software-generated first-cycle indications, square waves, and time pulses.
 
-**HAL is the boundary where PLC capabilities become shared signals and PFw services.** It can be shared between multiple software entities. It also includes services created by software: for example, meanders or the sign of the first cycle.
+## PFw Platform Dependency Boundary
 
-## The context of the task and independence from its period
-
-`PLCFN + PLC_CFG` provides common services primarily to the main task and its execution context. For other tasks, separate instances of the same data structure with different service code are possible. The current implementation combines this role with general controller responsibilities; isolation of multiple tasks requires adaptation.
-
-Time abstractions make it possible to measure durations in physical units without assuming a fixed task period. This does not eliminate the discreteness of the response and the possibility of skipping single-cycle pulses by another task.
-
-A complete description of services, structures, rules of use and an example of implementation is concentrated in [document PLCFN](../runtime/plcfn_en.md). This review shows their place in the HAL model and does not represent a separate PLCFN specification.
-
-For `PLS.NEWHR` and `PLS.NEWDAY`, the start of a period means a single-cycle event at any second of the first calendar minute of an hour or day, respectively. Precise triggering at zero second is not required. Combining `P60S` with an appropriate calendar condition is a sufficient implementation; its phase does not need to be specifically synchronized with the calendar boundary.
-
-### Overflow of the time base
-
-`TQMS` is the cyclic time base of `UDINT`; consumers should take into account the transition through the maximum. The modular difference contract, conditions for its correctness, limiting examples, and the testing procedure are given in [description PLCFN](../runtime/plcfn_en.md).
-
-Fields `PLS.NEWMIN` and `PLS.NEWSHIFT` are stored for the optional calendar minute and production shift external handlers, respectively. PLCFN does not create, initialize, or reset them. Owners, event binding, change schedule, and life cycle are defined by separate blocks as needed; the presence of fields does not mean ready-made services or the necessity of such extensions.
-
-**`TQ` is also the cycle counter of `UDINT`, in units of seconds.** After `16#FFFF_FFFF`, the next second increment is given by `0`; saturation at the maximum or limitation to `16#7FFF_FFFF` is not assumed by the general rule of PFw2. A full rotation is approximately 136 years. Interval consumers take into account the modular difference of `2^32`, rather than assuming unlimited value growth. This policy does not change the individually agreed startup initialization and does not automatically apply to `TQM`.
-
-### Time base contract and accuracy check
-
-The increment of the time base must correspond to the elapsed time; the required accuracy is defined by the requirements of the project. The numerical error is checked against an independent standard. The formula, measurement conditions and fixation of results are given in [PLCFN test procedures](../runtime/plcfn_en.md).
-
-## PFw platform dependency limit
-
-PFw objects are shown above; internally allocated LVL2 as consumers of interface LVL1, without revealing the internal structure of LVL2 objects. In the middle are program entities and the abstractions they provide; `PLCFN + PLC_CFG` represents the task context with the current overall controller responsibilities. Below is the PLC system and equipment. Arrows represent service provision and I/O directions, not call order.
+Figure 1 shows the PLC system and hardware at the bottom, abstraction functions within program entities in the middle, and consumers of these abstractions at the top. CM LVL2 and higher-level objects are shown as consumers of the LVL1 interface for their own signals, without exposing object internals. Arrows indicate service provision and I/O directions, rather than call order.
 
 ```mermaid
 flowchart BT
-    PLC["PLC system and hardware<br/>I/O · clocks · runtime · system diagnostics"]
-    subgraph HAL["HAL — common PLC abstractions"]
+    PLC["PLC system and hardware"]
+    subgraph HAL["HAL — common abstractions"]
         direction LR
-        PLCFN["PLCFN + PLC_CFG<br/><br/>First execution cycle<br/>Calendar date and time<br/>Millisecond time base<br/>Seconds and operating-minutes counters<br/>Periodic square waves<br/>Single-cycle time pulses<br/>Hour/day start pulses<br/>Current and maximum cycle time"]
-        LVL1["LVL1: functions and variable structures<br/><br/>Discrete inputs and outputs<br/>Analog inputs and outputs in engineering units<br/>Input and output words<br/>Integer input values<br/>Signal invalidity indication"]
+        TASKFN["TASKFN + TASK_CFG<br/>Time · pulses · square waves<br/>First cycle · cycle diagnostics"]
+        LVL1["LVL1<br/>Input and output values<br/>Signal quality"]
     end
-    subgraph PFW["PFw objects"]
-        OBJECTS["Objects consuming task services"]
-        LVL2["LVL2"]
+    subgraph PFW["PFw consumers"]
+        OBJECTS["EM · Unit · Work Center"]
+        LVL2["CM LVL2"]
     end
-    PLC --> PLCFN
+    PLC --> TASKFN
     PLC <--> LVL1
-    PLCFN --> OBJECTS
-    PLCFN --> LVL2
+    TASKFN --> OBJECTS
+    TASKFN --> LVL2
     LVL1 <--> LVL2
+    LVL1 <-->|"Own signals"| OBJECTS
 ```
 
-Figure 1. PFw platform dependency limit
+Figure 1. Common PLC abstractions and the program entities providing them.
 
+CM LVL2, EM, Unit and Work Center may use their own LVL1 signals without knowing channel addresses or platform-specific diagnostic codes. When signal handling belongs to a subordinate CM LVL2, higher equipment uses its interface. A direct connection in the diagram denotes permitted use, not arbitrary writing: command, configuration and service-intervention ownership must be defined. The [LVL1 access rules](../cm/lvl1_en.md#direct-use-of-technological-variables) distinguish the accepted principle from existing service implementation limits. `TASKFN` services are available to consumers in the relevant task. Diagnostic access to LVL1 for debugging is a separate mechanism.
 
-Diagram schema highlights the functionality within the software entities. It does not transfer all functions of `PLCFN` or LVL1 to HAL and does not mean that HAL is already designed as a separate module.
+HAL is a functional boundary distributed across program entities. The figure highlights their abstraction functions; `TASKFN` and LVL1 also perform other framework functions. In the [Equipment model](equipment_hierarchy_EN.md), technological variables are considered as CM LVL1 objects with assigned roles; here, they are considered through their common signal-value and quality interface. The HAL grouping does not imply a separate program module or an additional hierarchy level.
 
-## List of abstractions
+## Abstraction Inventory
 
-Field names associate the model with the implementation in question. Another implementation may change the syntax and placement of data while maintaining the consistent content of the interface.
+Table 1 lists the common abstractions, their representations, and the program entities. Field names connect the model to component descriptions; syntax and data layout may differ across platforms while preserving the agreed meaning.
 
-Table 1. List of abstractions
+Table 1. Common abstractions, their representations, and program entities.
 
-| Program entity | Shared abstraction | Representation |
+| Common abstraction | Representation | Program entity |
 | --- | --- | --- |
-| `PLCFN` + `PLC_CFG` | The sign of the first execution cycle | `STA.SCN1` |
-| `PLCFN` + `PLC_CFG` | Calendar date and time | `NOW`, `NOWns` |
-| `PLCFN` + `PLC_CFG` | Millisecond time base for intervals | `TQMS` |
-| `PLCFN` + `PLC_CFG` | A counter of seconds from the start of execution | `TQ` |
-| `PLCFN` + `PLC_CFG` | Counter of working minutes | `TQM` |
-| `PLCFN` + `PLC_CFG` | Periodic meanders | `PLS.M1S`, `PLS.M2S` |
-| `PLCFN` + `PLC_CFG` | Single-cycle pulses of specified periods | `PLS.P100MS`, `P200MS`, `P500MS`, `P1S`, `P2S`, `P5S`, `P10S`, `P60S` |
-| `PLCFN` + `PLC_CFG` | Pulses of the beginning of the hour and day | `PLS.NEWHR`, `PLS.NEWDAY` |
-| `PLCFN` + `PLC_CFG` | Current and maximum cycle time | `TSK_LTIME`, `TSK_MAXTIME` |
-| `DIFN` + `DIVAR` | Discrete input | `V: BOOL` |
-| `DQFN` + `DQVAR` | Discrete output | `V: BOOL` |
-| `AIFN` + `AIVAR` | Analog input in engineering units | `V: REAL` |
-| `AQFN` + `AQVAR` | Analog output in engineering units | `V: REAL` |
-| `WIFN` + `WIVAR` | Input 16-bit word | `V: WORD` |
-| `WQFN` + `WQVAR` | Output 16-bit word | `V: WORD` |
-| `DWIFN` + `DWIVAR` | Input 32-bit signed integer | `V: DINT` |
-| LVL1 functions + variable structures | Unreliability of the signal | Entry `CHBAD`, common feature `STA.ALBAD` |
+| First execution-cycle indication | `STA.SCN1` | `TASKFN` + `TASK_CFG` |
+| Calendar date and time | `NOW`, `NOWns` | `TASKFN` + `TASK_CFG` |
+| Millisecond time base for intervals | `TQMS` | `TASKFN` + `TASK_CFG` |
+| Counter of seconds since execution started | `TQ` | `TASKFN` + `TASK_CFG` |
+| Operating-minutes counter | `TQM` | `TASKFN` + `TASK_CFG` |
+| Periodic square waves | `PLS.M1S`, `PLS.M2S` | `TASKFN` + `TASK_CFG` |
+| One-cycle pulses at specified periods | `PLS.P100MS`, `P200MS`, `P500MS`, `P1S`, `P2S`, `P5S`, `P10S`, `P60S` | `TASKFN` + `TASK_CFG` |
+| Hour-start and day-start pulses | `PLS.NEWHR`, `PLS.NEWDAY` | `TASKFN` + `TASK_CFG` |
+| Current and maximum cycle time | `TSK_LTIME`, `TSK_MAXTIME` | `TASKFN` + `TASK_CFG` |
+| Discrete input | `V: BOOL` | `DIFN` + `DIVAR` |
+| Discrete output | `V: BOOL` | `DQFN` + `DQVAR` |
+| Analog input in engineering units | `V: REAL` | `AIFN` + `AIVAR` |
+| Analog output in engineering units | `V: REAL` | `AQFN` + `AQVAR` |
+| 16-bit input word | `V: WORD` | `WIFN` + `WIVAR` |
+| 16-bit output word | `V: WORD` | `WQFN` + `WQVAR` |
+| Signed 32-bit integer input | `V: DINT` | `DWIFN` + `DWIVAR` |
+| Signal invalidity | `STA.ALBAD` | LVL1 functions + variable structures |
 
-Meander is a periodic logical level; a pulse represents an event during one execution cycle. The calendar clock and the interval time base have different purposes.
+A square wave is a periodic logic level; a pulse indicates an event for one execution cycle. The calendar clock and the time base for measuring intervals serve different purposes.
 
-`TQMS` functionally belongs to `PLCFN` services. A separate program or task for its formation is a way of implementation. The first cycle sign can also be generated programmatically, without the PLC system flag.
+`TQMS` functionally belongs to `TASKFN` services. Generating it in a separate program or task is an implementation choice. The first-cycle indication can also be generated in software without a PLC system flag.
 
-## Uses and limitations of the model
+## Timing Services and Execution Context
 
-The LVL2 object reads the input value and invalid flag through LVL1 without knowing the module number, bit address or diagnostic code of PLC. In the technological logic, LVL1 is used only through LVL2; other PFw objects interact with equipment through LVL2 interfaces. For periodic action, the object uses a shared time pulse without choosing the platform's library timer. Service view LVL1 for debugging is not a direct process control.
+PFw2 models each task as a virtual PLC with its own scan and execution context. Virtual PLCs share the physical controller's resources. For example, each task can read the same system clock independently and store the reading in its own `TQMS`.
 
-```mermaid
-flowchart LR
-    PLATFORM["Specific PLC capability"] --> IMPLEMENTATION["Platform implementation"]
-    IMPLEMENTATION --> SIGNAL["LVL1<br/>signal · quality"]
-    subgraph PFW["PFw objects"]
-        LVL2["LVL2"]
-        CONSUMER["Other objects"]
-        LVL2 <--> CONSUMER
-    end
-    SIGNAL <--> LVL2
-    IMPLEMENTATION --> TIME["PLCFN<br/>task-context services"]
-    TIME --> LVL2
-    TIME --> CONSUMER
-```
+`TASKHAL` denotes the platform-specific portion of `TASKFN`. It may share its implementation with other services. Exchange through `TASK_HMI` and `PLC_HMI` and the coordinator `PLCFN` are outside HAL.
 
-Figure 2. Uses and limitations of the model
+### Multitasking considerations
 
+**Status.** Multitasking is an untested design limited to cyclic and periodic tasks.
 
-Channel and signal mapping, format conversion, and diagnostic normalization are borderline implementation operations. The list of abstractions shows their results. Filtering, Aggregation, Forcing, and Simulation belong to the respective framework mechanisms and are not included here just because they are in LVL1 or `PLCFN`.
+Each task acts as a virtual PLC sharing physical resources. Give it its own `TASK_CFG`, `TASK_HMI` and `TASKFN`. `TASK_CFG.ID : UINT` is unique within the physical PLC. Zero identifies the default task and grants no coordination privileges. Other IDs range from 1 to 65535. Context service code may differ across tasks. Explicitly pass the owning task's context to every handler and helper using it, for example via `VAR_IN_OUT`. Avoid hard-coded references to `SYS.PLCCFG`. Each equipment instance, including CM LVL1, runs in exactly one task.
 
-The shared `WORD` hides access to the word, but does not indicate the content of the field device bits. CiA402 and other profiles are not included in this model. The presence of `RETAIN/PERSISTENT` by itself also does not indicate a shared PFw save interface.
+Each task has its own `STA.SCN1`, `PLS` and execution diagnostics. Shared values such as `NOW`, `TQ`, `TQM`, `TQMS` and `STA.SMLALL` may be copied into task contexts. Refresh `TQMS` at least once per invocation. Starting a task must not reset the common time base or retrigger another task's first scan.
 
-A complete portability specification needs to specify time formats, units and resolution, start and reset counters, overflows, missed intervals, and loop diagnostic content. The name of the field does not prove that the implementation conforms to the desired semantics. Actual behavior is determined by actual project artifacts.
+Run `PLCFN` only once per scan of the slowest task with a guaranteed recurrence interval that meets HMI refresh and command latency requirements. Call it before that task's `TASKFN`. Generate or write the coordinator for the configured tasks and areas, using direct access to their named HMI structures. Local task interfaces normally remain internal. Task scheduling alone cannot guarantee delivery of short events. Handling stopped tasks or checking snapshot freshness is project-specific.
 
-Related descriptions: [models and software elements](models_working_EN.md), [PLCFN](../runtime/plcfn_en.md), [rules for agents](../codex-skills/pfw2-development/references/platform-abstraction.md).
+By default, `TQ` counts seconds since PLC startup and `TQM` accumulates PLC operating minutes. Each `TASK_CFG` instance exposes both PLC-wide counters. The first scan of an individual task does not reset the shared counters. Projects may use task-local counters instead.
+
+Refresh `TQMS` in each `TASK_CFG` instance at least once per scan of its task. The implementation determines the time source and refresh mechanism. Consecutive readings may be identical if the clock resolution is coarser than the task period.
+
+Each task generates `PLS` pulses locally using its own time base. Each pulse lasts one scan of that task. Periodic pulses from `P100MS` through `P60S` need not align across tasks. Synchronize `NEWHR` and `NEWDAY` across tasks using a common calendar. Each task signals the same hour or day boundary in its own scan within the first calendar minute. The exact trigger times may differ.
+
+Timing abstractions allow durations to be measured in physical units without assuming a fixed task period. This does not eliminate discrete response times or the possibility of missing one-cycle pulses. Project requirements define the required accuracy.
+
+Timing-service contracts, units, update rules, startup and wraparound behavior, and the status of optional fields are documented in the [TASKFN description](../runtime/plcfn_en.md). Error measurements against an independent reference and other procedures are provided in the [TASKFN tests](../tests/plcfn_en.md). This overview explains where the services fit in the model without duplicating their specification.
+
+## Relationship with the Device Model
+
+The [Device model](device_model_EN.md) is related to abstraction through the identification of hardware signal sources and destinations. It allows a signal that PFw uses through a common interface to be matched to a particular device and an element of its hardware interface. This mapping is needed when preparing the configuration, diagnosing faults, and maintaining the system.
+
+For example, a valve handler uses the value and quality of a limit-switch signal through LVL1. To check the connection or locate a fault, Device information identifies the module and channel supplying that signal. The process-control algorithm uses the agreed signal interface; hardware identification is used as needed.
+
+Device objects are not part of the platform abstraction model.
+
+## Implementation on a Specific Platform
+
+The model defines common signals and services used by PFw objects. Their implementation depends on the capabilities of the PLC and its runtime environment.
+
+When porting to another platform, preserve the agreed interface semantics: values, units, quality, timing characteristics, and update rules. Detailed contracts are provided in the component descriptions, while verification criteria and procedures are in the [testing section](../tests/README_EN.md).
+
+Related descriptions: [models and program elements](models_working_EN.md), [CM LVL1](../cm/lvl1_en.md), [TASKFN](../runtime/plcfn_en.md), [Device](device_model_EN.md), [agent rules](../codex-skills/pfw2-development/references/platform-abstraction.md).

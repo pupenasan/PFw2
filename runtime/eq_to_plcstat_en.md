@@ -2,25 +2,22 @@
 
 [English](eq_to_plcstat_en.md) | [Українська](eq_to_plcstat_uk.md)
 
-
-
-
 ## Purpose and place in the framework
 
 The [PLC statistics description](plc_statistics_en.md) explains counters and common bits. This document presents the handler that contributes one object to those totals.
 
-`EQ_TO_PLCSTAT` is a common framework handler that adds one equipment object's state to the overall PLC state. Its name means “from equipment to PLC statistics.” It avoids implementing the same collection of alarms, modes and blocking separately in every equipment type.
+`EQ_TO_PLCSTAT` counts each equipment source once in the owning area of its task. The same rule applies to the default `AREA[0]`.
 
 Overall-state collection consists of two related parts:
 
 - `EQ_TO_PLCSTAT` is called while processing each object and accumulates its contribution;
-- `PLCFN`, at the start of the next pass, retains the completed totals, publishes them to HMI and clears the accumulators.
+- `TASKFN` snapshots and clears each area. `PLCFN` moves the completed local result to the external HMI interface on its next call.
 
-Therefore, `EQ_TO_PLCSTAT` is described here as part of the common PLC service mechanism, although its code is outside FB `PLCFN`. `PLCFN` itself does not traverse equipment or call this handler for every object.
+The interface and code below illustrate the previous combined implementation.
 
 `EQ_TO_PLCSTAT` receives the equipment's `MACHCORE` and previous alarm-group values. It increments the corresponding `SYS.PLCCFG.CNT*` counters and sets new-alarm flags when a group changes from `FALSE` to `TRUE`.
 
-**Agreed contract extension:** the handler must also OR `EQC.STA.DSBL` into `PLC.STA.DSBL` of the corresponding context. This indicates a real LVL1 signal excluded from equipment logic, not a disabled alarm. PLCFN publishes the aggregate in bit 3 and clears the accumulator. The checked example below does not yet make this contribution; implementation and testing are required. This formula does not define context boundaries or how the context is passed.
+**Agreed extension.** OR `EQC.STA.DSBL` into `TASK_CFG.AREA[AREAID].STA.DSBL`. `TASKFN` publishes bit 3 and clears the accumulator. The example below still needs adaptation.
 
 Table 1. Purpose and place in the framework
 
@@ -43,9 +40,17 @@ For example, processing a blocked mechanism with active `AL1` adds one to both `
 
 `CNTALM`, `CNTWRN`, `CNTBAD` count equipment with an active `AL1`, `AL2`, `AL3` group, not individual active alarm bits. An additional alarm within an already active group does not itself produce a new group edge in `EQ_TO_PLCSTAT`.
 
+Record an alarm at its source. Use the aggregated `STA.ALM`, `STA.WRN` and `STA.BAD` flags of higher-level equipment exclusively for control logic and HMI display. Do not use these flags to register subordinate alarms again or to compile PLC statistics. A higher-level object that generates its own process alarm accounts for it in its own alarm group.
+
+In the implementation example, CM LVL1 does not update PLC statistics directly. For example, `DIFN` latches a fault in `STA.ALBADL`. For a signal with `DUMMY = FALSE`, `VAR_TO_EQSTAIO` ORs this flag into the equipment's `ALM.AL3`. If two such signals on one drive are faulty, one `EQ_TO_PLCSTAT` call for that drive increments `CNTBAD` by one.
+
+When two CM LVL2 objects use one CM LVL1 variable, only its owner includes `STA.ALBADL` in its `ALM.AL3` group. The other CM LVL2 may use signal quality in its logic without counting the same fault again in `CNTBAD`.
+
 Run the statistics handler once per object per pass. Calling it again for the same object doubles its contribution.
 
-Result publication, `PLC_CFG` and subsequent use of totals are described in the [PLCFN document](plcfn_en.md).
+Aggregate a shared equipment alarm in every unit it affects, regardless of current allocation. For example, if an `AL1` alarm on pump P1 affects Unit1 and Unit2, both units have `STA.ALM = TRUE`. P1 contributes one to `TASK_CFG.AREA[AREAID].CNTALM`. Neither unit adds the pump alarm to its own alarm groups.
+
+See [TASKFN and PLCFN](plcfn_en.md) for publication and the task context.
 
 ## Call example
 
@@ -125,5 +130,27 @@ Initial conditions, actions and expected results are in the [separate EQ_TO_PLCS
 - The handler only accumulates data; `PLCFN` clears and publishes it.
 - A new event is activation of a group, not each individual bit within an already active group.
 - This algorithm does not collect `ALDIS`, `SMLALL` or sound-signalling requests.
-- The hardcoded `SYS.PLCCFG` binding requires adaptation for separate tasks or `AREA` regions. Creating another handler instance alone does not implement that extension.
+- The hardcoded `SYS.PLCCFG` binding requires adaptation for separate tasks or `AREA` regions. Creating another handler instance alone does not implement that extension. In multitask mode, pass the `PLC_CFG` instance of the task running the equipment handler explicitly as a parameter to `EQ_TO_PLCSTAT`.
 - The code and interface come from a statically checked export. No compilation or test execution was performed while preparing this document.
+
+Blocking contributes to `CNTBLCK` through `STA.BLCK`. The equipment handler decides whether the condition also activates its `ALM.AL1` group. An active group contributes once to `CNTALM`. A rising group edge sets `NWALM`. There is no separate `NWBLCK` event.
+
+## Area accounting
+
+An `AREA` is an operator's zone of responsibility. Configure `N ≥ 1` areas. The `AREA[0..N-1]` array contains `AREA_CFG` elements in `TASK_CFG` and `AREA_HMI` elements in both HMI structures. `AREAID` is the array index. For three areas the indices are 0, 1 and 2. `AREA[0]` is the default area, including in a single-area configuration. There is no mandatory total across all areas.
+
+Assign an area explicitly at Unit level or above. A Unit without an assignment inherits its parent's area, for example from its Process Cell. An explicit zero selects the default even under a parent in another area. Without an inherited assignment the default is zero. All subordinate equipment inherits its owner's area. Each object belongs to exactly one area. A pump serving multiple units contributes only to its own area's counters. A CM LVL1 variable inherits the area of its sole owner, regardless of other consumers.
+
+`EQ_TO_PLCSTAT` counts each source once in `TASK_CFG.AREA[AREAID]`. The default area's alarm count, for example, is `TASK_CFG.AREA[0].CNTALM`. Publish each area's counters and states in `TASK_HMI.AREA[AREAID]` and then `PLC_HMI.AREA[AREAID]`. Each area processes its commands and generates its own `BELLALM`, `BELLWRN` and `BELLBAD` requests. The project maps requests to physical sounders.
+
+**Status.** AREA is part of the baseline design. Its operation has not yet been tested.
+
+### Multitasking considerations
+
+**Status.** Multitasking is an untested design limited to cyclic and periodic tasks.
+
+Each task acts as a virtual PLC sharing physical resources. Give it its own `TASK_CFG`, `TASK_HMI` and `TASKFN`. `TASK_CFG.ID : UINT` is unique within the physical PLC. Zero identifies the default task and grants no coordination privileges. Other IDs range from 1 to 65535. Context service code may differ across tasks. Explicitly pass the owning task's context to every handler and helper using it, for example via `VAR_IN_OUT`. Avoid hard-coded references to `SYS.PLCCFG`. Each equipment instance, including CM LVL1, runs in exactly one task.
+
+Each task has its own `STA.SCN1`, `PLS` and execution diagnostics. Shared values such as `NOW`, `TQ`, `TQM`, `TQMS` and `STA.SMLALL` may be copied into task contexts. Refresh `TQMS` at least once per invocation. Starting a task must not reset the common time base or retrigger another task's first scan.
+
+Run `PLCFN` only once per scan of the slowest task with a guaranteed recurrence interval that meets HMI refresh and command latency requirements. Call it before that task's `TASKFN`. Generate or write the coordinator for the configured tasks and areas, using direct access to their named HMI structures. Local task interfaces normally remain internal. Task scheduling alone cannot guarantee delivery of short events. Handling stopped tasks or checking snapshot freshness is project-specific.

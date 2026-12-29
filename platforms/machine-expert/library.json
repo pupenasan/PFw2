@@ -1,0 +1,83 @@
+{
+  "name": "PFw2 Machine Expert common baseline",
+  "version": "0.1.0",
+  "status": "extracted; IDE import and compilation unverified",
+  "created_at": "2026-12-27T08:20:33+00:00",
+  "exporter": {
+    "productName": "Machine Expert Logic Builder",
+    "productVersion": "V23.0.22.0"
+  },
+  "objects": {
+    "dut": [
+      "VAR_STA",
+      "AIVAR",
+      "ALM",
+      "ANALM",
+      "AQVAR",
+      "VAR_PRM",
+      "DIVAR",
+      "DQVAR",
+      "DWIVAR",
+      "EQ_ALM",
+      "EQ_BUF",
+      "EQ_CMD",
+      "EQ_STA",
+      "MACHCORE",
+      "PLC_ALM1",
+      "PLC_STA",
+      "PLS",
+      "PLC_CFG",
+      "PLC_HMI",
+      "VARHMI",
+      "VAR_BUF",
+      "WIVAR",
+      "WQVAR"
+    ],
+    "pou": [
+      "AIFN",
+      "ANALOG_ALARM",
+      "ANVAR_FORCE_FROM_HMI",
+      "AQFN",
+      "A_FLTR",
+      "DIFN",
+      "DQFN",
+      "DWIFN",
+      "EQALM_ACK",
+      "EQCMD_TO_VAR",
+      "EQ_TO_PLCSTAT",
+      "F_EQBUF_HASH",
+      "F_HASH_ADD_DWORD",
+      "MachEngFN",
+      "PLCFN",
+      "SCALEIN",
+      "SCALEOUT",
+      "SetBitDWord",
+      "TQMS",
+      "VARSTA_TO_HMI",
+      "VAR_TO_EQSTAIO",
+      "WIFN",
+      "WQFN"
+    ],
+    "gvl": [
+      "SYS"
+    ]
+  },
+  "external_types": [
+    "BLINK",
+    "CmpIecTask.Task_Info2",
+    "RTC",
+    "RTS_IEC_RESULT",
+    "SYSTIMEDATE"
+  ],
+  "external_calls": [
+    "IecTaskGetCurrent",
+    "IecTaskGetInfo3",
+    "SysTimeRtcConvertUtcToDate",
+    "SysTimeRtcGet"
+  ],
+  "excluded_placeholders": [
+    "VARHMI_TO_PRM",
+    "VARPRM_TO_HMI"
+  ],
+  "source_project_configuration_included": false
+}

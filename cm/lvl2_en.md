@@ -4,10 +4,11 @@
 
 [English](lvl2_en.md) | [Українська](lvl2_uk.md)
 
-
-
-
 The document describes the common principles of constructing LVL2 objects: their data, interfaces, command and signal processing, states, alarms, parameters, simulation, and external representation. It is a general description of the level; specific types of equipment are considered as applications of these principles.
+
+A composite CM LVL2 follows the [status aggregation and group command rules](../general/equipment_hierarchy_EN.md#aggregated-equipment-status). For example, when one valve of measuring vessel D1 is in manual mode, the vessel's aggregate `MAN` flag is 1. D1 itself may remain in automatic mode.
+
+When several CM LVL2 objects use the same [CM LVL1 variable](lvl1_en.md), only its single owner handles it at the equipment level. Other consumers may only read exposed fields and, when needed, send permitted commands through the agreed interface.
 
 ## Descriptions of common software elements
 
@@ -36,7 +37,7 @@ The materials of the frame include [initial set of examples DRV, VLVD and VLVA](
 
 CM LVL2 may be composite and contain other CM LVL2 and CM LVL1 signals. The presence of an internal state machine does not mean its own procedural control ISA-88. Aggregation does not convert CM to EM or form a new LVL. See [equipment hierarchy](../general/equipment_hierarchy_EN.md).
 
-## Limits of liability
+## Scope of responsibility
 
 LVL2 is the owner of the technological behavior of equipment: it accepts commands, checks the possibility of execution, forms control signals, evaluates the result and reports the status. Technological alarms and blocking are formed in the context of this equipment.
 
@@ -76,7 +77,6 @@ flowchart LR
 
 Figure 1. Functional parts of the object
 
-
 Diagram diagram shows the directions of interaction. It does not specify the nesting of calls or the placement of objects in different tasks.
 
 ## Object data and interfaces
@@ -112,7 +112,7 @@ Table 4. Common core and type-specific data
 | `STEP1`, `TRANS` | State memory and transition conditions if a matrix mechanism is used |
 | `T_PREV`, `T_STEP1` | The temporary memory of the algorithm and the duration of the current state |
 
-Table table explains the purpose of the parts, rather than requiring the structures to be the same size or have all type-specific bits in each implementation. An object should not use unnecessary states just because they are declared in a shared type.
+The table explains the purpose of the parts, rather than requiring the structures to be the same size or have all type-specific bits in each implementation. An object should not use unnecessary states just because they are declared in a shared type.
 
 The current kernel does not contain the old `MACHCORE.PRM` field and the LVL1 legacy bit parameter dependency. The parameters of a specific equipment remain in its own type data. Previous exports may still contain the removed field; this requires a separate migration of the implementation, rather than automatically returning it to the framework description.
 
@@ -128,7 +128,7 @@ A type handler can have a full interface of possible signals, and a concrete obj
 
 A real idle signal continues basic processing and diagnostics on [LVL1](lvl1_en.md). LVL2 decides whether it is needed by its technological logic, alarm and statistics; the engagement configuration is stored in data LVL2. Not all signals should have a shutdown parameter: a constructively mandatory input requires an explicit decision about the permissible scheme of operation in its absence.
 
-Disabling the participation of the real variable (`STA.ENBL = FALSE`) excludes its contribution to the dependent technological alarm and blocking of this equipment. This is variable engagement control, not a separate alarm disable mechanism. After bypassing the signals, `C.STA.DSBL` shows the presence of at least one such variable; dummy signals by themselves do not set DSBL. The sign is not an alarm and is aggregated into the general `PLC.STA.DSBL` for [contract PLCFN](../runtime/plcfn_en.md).
+For a real signal, `STA.ENBL = FALSE` excludes dependent alarms and blocking while preserving independent causes. OR the disabled states of real signals into `C.STA.DSBL`. Dummy signals do not contribute. `DSBL` is a status flag. [TASKFN](../runtime/plcfn_en.md) publishes the area aggregate from `TASK_CFG.AREA[AREAID].STA.DSBL`.
 
 An idle output must not receive hidden process control. Its safe value and the possibility of explicit service forcing must be agreed with the LVL1 processing and the I/O adapter. Redundant signals can remain available for debugging without creating an artificial technological object.
 
@@ -157,7 +157,6 @@ Targeted or broadcast acknowledgment command
 ```
 
 Figure 2. acknowledgment and one-loop commands
-
 
 In software counterparts, these are `EQALM_ACK`, `EQCFG.C.CMD.ACK` and `EQCMD_TO_VAR`. The `ACK` command is cleared after it has been sent to all recipients. Clearing before the last signal may leave part of the faults unacknowledged. The signal has the right to save or reset the fault indication if its cause continues to operate.
 
@@ -224,30 +223,13 @@ Separately, the object transfers its contribution to the totals through [EQ_TO_P
 
 `CNTALM/CNTWRN/CNTBAD` counters count equipment with the corresponding group active, not individual alarm bits. If CM is composite, you cannot simply add the total of the parent and all its components without specifying the accounting unit. The composite object and each of its subordinates must enter data according to a rule that prevents double counting.
 
-## Example: starter motor
+Count a shared alarm only at the source. Other affected units may expose the aggregate for logic and HMI. For a real LVL1 signal, only its owner accounts for `ALBADL`. Each object contributes in one area.
 
-This is an example of the application of the principles, not a universal type of equipment PFw2. The considered `driveFB` has the following signal roles:
+## Example of a motor starter
 
-Table 6. Example: starter motor
+A start request, readiness and operating mode determine the start output. Running feedback confirms the response. A missing confirmation after the configured delay can raise an alarm. Stop requests and blocking are evaluated according to the equipment contract.
 
-| Signal | type | The role in the example |
-| --- | --- | --- |
-| `RDY` | `DIVAR` | Readiness of control circles |
-| `QYS` | `DIVAR` | State of the local power disconnector |
-| `RMT` | `DIVAR` | Management permission from the system |
-| `LRUN` | `DIVAR` | Local job request |
-| `RUN` | `DIVAR` | Confirmation of work |
-| `CSTRT` | `DQVAR` | Held launch command |
-
-`drive_CFG` contains the `C` kernel, parameters and statistics; `drive_HMI` is a compact external state. The `MachEngFN` handles transitions between initialization, stopped, running, starting, and stopping. `PRESTART_CTRL` implements the pre-start delay, `EQ_ALM_MOTOR` — control of the result of drive operation. Acceptance of commands depends on the mode, and the `EQ_TO_PLCSTAT` transmits the contribution to the totals.
-
-Specific signals, timers, state numbering, or bypass conditions should not be transferred to other types. For a drive where the output is only a permission and the actual startup is local, the `RUN` assertion may have different semantics.
-
-### Features of the tested example
-
-In the tested export from 12 November 2026 blocking in `driveFB` is checked before reassembling `AL3`. There is also a separate installation branch `CSTRT` after local `LRUN`, and the mode value for command selection is calculated before the mode change command is processed. These features must be taken into account when analyzing delays and priorities. They do not set general PFw2 rules.
-
-The document does not mean that the example has already been given to all the above principles. No changes were made to its code.
+The [DRV example](drv_en.md) gives the actual signals, timers and transitions. Its [implementation notes](drv_en.md#features-and-deviations-of-implementation) explain AL3 collection, the local LRUN branch and mode changes. These details are specific to the example.
 
 ## Parameters, Exchange and Simulation
 
@@ -259,31 +241,9 @@ Non-volatile persistence is a separate responsibility: you need to specify what 
 
 A parametric interface means a set of available settings and their correspondence to object fields. Addressee, request, and integrity checks are not a substitute for checking valid values ​​and conditions of application of parameters.
 
-The simulator must reproduce the observed behavior through agreed signals, commands, and timing. It should not simply copy the desired state of the automaton as proof of success. The presence of `*Sml` functions is an implementation pattern; a completed universal simulation contract is not established by this document.
+Use a separate simulator with an interface mirroring the equipment handler where practical. Matching arguments allow one connection list to serve both calls. The controller computes commands and the simulator models the corresponding process and feedback in the equipment where the process occurs. Simulation-only calls can be removed from production builds. See [CM LVL2 simulation](../cm/lvl2_simulation_en.md).
 
-### Simulator with a mirror interface
-
-It is recommended to implement the simulation of equipment as a separate software element with a **mirror interface** to the main handler. Mirroring means identical parameter names, types, and directions: identifier, object data, external representation, and LVL1-signal set. The implementation form may differ: for example, the main handler is FB and the simulator is a function. The result of the function and the private working memory are not mirrored.
-
-Both handlers receive the same instances of data and signals. This allows you to keep the connections consistent when changing the interface type. The method of preparation of project data and generation of calls is considered separately from the contract of the object. A specific set of signals is not copied from other equipment by analogy.
-
-The main handler continues to perform control, readiness checks, alarms, and state machines. The simulator reproduces the reaction of the equipment to the control outputs through the input signals. These are two interacting elements, not interchangeable control algorithms.
-
-For the boot drive, the main handler generates `CSTRT` and the emulator generates `RUN` according to `CSTRT` and model conditions. The model adds a start delay, a stop delay, or an acknowledgment denial as needed. The main automaton itself evaluates the received feedback. The simulator should not force `STRTD`, clear alarm or confirm commands instead of the main algorithm.
-
-Construction rules:
-
-- Calculate the reaction from control signals, parameters and time; do not depend on the private steps or transition matrix of the underlying automaton if an external interface is sufficient.
-- Even with access to `EQCFG` and `EQHMI`, only modify the agreed model data. A mirror interface does not imply the right to change all the fields passed.
-- The working memory of the simulation is stored separately for each object. Do not use the main handler's private memory or LVL1 as arbitrary emulator storage. Reading the agreed time of the output signal is allowed as an explicitly described dependency.
-- Label the simulated signals via `STA.SML`. These are usually inputs and feedbacks; output designation is valid if its channel itself is simulated. It needs to be explained how the mode prevents physical I/O from overwriting the model and sending commands to real outputs.
-- Define the order of calls and the moment of availability of results. The scheme "simulator → processing inputs → LVL2 → processing outputs" can use the command of the previous loop; this should be considered in the temporal behavior. forcing and simulation must have explicit priority according to contract LVL1.
-- For a dynamic model, use the time actually elapsed between its calls. The cycle time of a task is valid only when calling every cycle of the same task; with a conditional or rare call, you need your own timekeeping. Integration by single-cycle pulses is allowed taking into account their discreteness and possible omission; a meander is not a single-cycle pulse.
-- Define simulation entry and exit, initial values, dummy signal behavior, and model boundaries. A simplified simulator does not prove the physical validity of the model or passing tests on real equipment.
-
-In the considered pair `driveFB` / `driveSml`, mirroring of parameters is already implemented: `ID`, `EQCFG`, `EQHMI`, `RMT`, `LRUN`, `QYS`, `CSTRT`, `RUN`, `RDY` are transmitted. The emulator sets readiness and mode and generates `RUN.V := CSTRT.V` without delay. It also sets `SML` to `CSTRT`. This is an example of a simple model; neither instantaneous response nor marking of all signals is established as a universal requirement.
-
-## Description of the specific type LVL2
+## Documenting a CM LVL2 type
 
 A separate description of the type should explain its use and then indicate the data and algorithm. To do this, you need to provide:
 

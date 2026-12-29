@@ -2,8 +2,7 @@
 
 [English](README_EN.md) | [Українська](README.md)
 
-
-
+> **Example scope.** The parameterized `PLCFN` and global `SYS.PLCCFG` belong to the earlier implementation. Its tests do not validate [separate task and coordinator services](../../../runtime/plcfn_en.md) with AREA.
 
 - [PLCFN.xst](PLCFN.xst) — five DDT, DFB `PLCFN` version 0.02 with algorithm, `PLC`, `PLCHMI`, instance `PFW_PLCFN`, counter `PFW_CLOCK_MS` and section `PFw2_Main` in MAST.
 - [PLCFN_FAST.xst](PLCFN_FAST.xst) — section `PFw2_Clock` for FAST with a time base increment of 5 ms and a clear cyclic overflow UDINT.

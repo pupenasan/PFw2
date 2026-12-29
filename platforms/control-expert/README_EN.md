@@ -2,8 +2,7 @@
 
 [English](README_EN.md) | [Українська](README.md)
 
-
-
+> **Example scope.** The parameterized `PLCFN` and global `SYS.PLCCFG` belong to the earlier implementation. Its tests do not validate [separate task and coordinator services](../../runtime/plcfn_en.md) with AREA.
 
 ## Purpose and status
 
@@ -42,6 +41,6 @@ Historical sources: [manual deployment](https://github.com/pupenasan/PACFramewor
 
 ## The result of development
 
-Working document of the automation of checks — [implementation of PLCFN tests](../../tests/plcfn_control_expert_en.md). Each test is agreed and implemented separately; the proposed scheme is not yet a ready-made test set.
+Working document of the automation of checks — [implementation of PLCFN tests](tests/plcfn_control_expert_en.md). Each test is agreed and implemented separately; the proposed scheme is not yet a ready-made test set.
 
-Prepare an imported library kit, a minimal test project, and manual and automated deployment instructions. Detailed plans, procedures, test code and test results to be kept in [tests](../../tests/README_EN.md); leave navigation here. Willingness to confirm with actual checks for selected Control Expert version and target PLC/emulator.
+Prepare an imported library kit, a minimal test project, and manual and automated deployment instructions. Keep concrete plans, procedures, test code and results in [Control Expert tests](tests/README_EN.md), with shared criteria in [tests](../../tests/README_EN.md); leave navigation here. Confirm readiness with actual checks for the selected Control Expert version and target PLC/emulator.

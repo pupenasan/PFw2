@@ -2,9 +2,6 @@
 
 [English](CHANGELOG_EN.md) | [Українська](CHANGELOG_UA.md)
 
-
-
-
 Review status: 24 November 2026.
 
 This document explains the main changes to the framework's structure and usage. It is intended for engineers and developers familiar with the first version of the PACFramework and for readers who want to understand the direction of PFw2 development.
@@ -42,7 +39,6 @@ LVL2: equipment
 
 Figure 1. 2. The structure of the lower levels has become simpler
 
-
 There is no separate object LVL0 in PFw2:
 
 ```text
@@ -54,7 +50,6 @@ LVL2: equipment
 ```
 
 Figure 2. 2. The structure of the lower levels has become simpler
-
 
 In the old version, the channel object had its own state, supported forcing and binding of a technological variable. The PLC card and mechanisms for working with channels were built on this.
 
@@ -146,18 +141,21 @@ Data structures, I/O bindings and equipment calls
 Import into the PLC programming environment
 ```
 
-Figure 3. 8. Masterdata and generation develop the first version approach
-
+Figure 3. Preparing project data and generating components.
 
 Masterdata link equipment, its type, signals and physical devices. The generator forms the corresponding structures, hashed ID and program calls; a typed dummy variable can be substituted for the missing signal.
 
 The specific generator, table format, and import format are means of implementation. They do not limit PFw2 to a single programming environment or controller family.
 
-## 9. PLCFN retains the role of overall coordinator
+## 9. Dividing services between the task and the PLC
 
-`PLCFN` is not a new PFw2 object. In both versions, it provides common services: first scan, time pulses, commands, diagnostics and summarization.
+Even in a single-task application, `TASKFN` owns the task context `TASK_CFG` and local interface `TASK_HMI`. External clients, including peer PLCs, use one `PLC_HMI` per physical controller. They do not normally access local task structures.
 
-In the current implementation, `PLC_CFG` contains internal data and `PLC_HMI` contains compact external state. `PLCFN` captures the accumulated results, passes them to HMI and clears the corresponding storage for the next cycle. equipment refills them as the program runs.
+Call the public, parameterless project POU `PLCFN();` once at the start of the scan, then call `TASKFN`. The coordinator publishes the last completed task snapshot and delivers incoming commands. The task handler accepts those commands, updates time and diagnostics, saves the previous pass's area totals in `*_PERM` and `TASK_HMI`, and clears the working accumulators. Input processing, equipment and output processing follow. A contribution from scan `k` reaches `TASK_HMI` in `k+1` and `PLC_HMI` in `k+2`. Client polling adds its own delay.
+
+The earlier parameterized Machine Expert block `PLCFN` combines both roles in one `PLC_CFG` with a flat `PLC_HMI`. Its code illustrates the previous implementation.
+
+In the earlier implementation, `PLC_CFG` contains internal data and `PLC_HMI` contains compact external state. `PLCFN` captures the accumulated results, passes them to HMI and clears the corresponding storage for the next cycle. equipment refills them as the program runs.
 
 The semantics of the counters is important: `CNTALM`, `CNTWRN` and `CNTBAD` count equipment with the corresponding group `AL1`, `AL2` or `AL3` active. They are not the number of individual active alarm bits.
 
@@ -171,19 +169,21 @@ In the proven implementation of PFw2, these ideas are developed through objects 
 
 This is a confirmed part of a specific implementation. The presence of `PATH` and `ROUTE` does not mean that every PFw2 project must use this particular routing model.
 
-## 11. Possible extensions that should not be considered ready yet
+## 11. Agreed architecture
 
-### A separate context for each task
+### One task
 
-A possible direction is own `PLCFN`, `PLC_CFG` and an isolated exchange for each task and a separate general aggregator PLC. To do this, you need to separate local drives, deliver commands and alarm events, and determine the owners of the common clock and siren.
+Use separate task and controller interfaces even with one task. Collect alarms and statistics in each operator area. `AREA[0]` is the default. Each object belongs to one area. This design has not yet been tested.
 
-Multiple calls of the current `PLCFN` over a shared `PLC_CFG` do not form such an architecture. A separate type `TASKFN` is not a prerequisite for expansion.
+### Multitasking considerations
 
-### Technological areas AREA
+**Status.** Multitasking is an untested design limited to cyclic and periodic tasks.
 
-`AREA` can be an additional object for summaries in the technological area: states, alarms and statistics. This requires bindings in masterdata and changes to aggregation, generator and HMI. The presence of a field or an area sheet in the masterdata does not yet mean an implemented aggregation.
+Each task acts as a virtual PLC sharing physical resources. Give it its own `TASK_CFG`, `TASK_HMI` and `TASKFN`. `TASK_CFG.ID : UINT` is unique within the physical PLC. Zero identifies the default task and grants no coordination privileges. Other IDs range from 1 to 65535. Context service code may differ across tasks. Explicitly pass the owning task's context to every handler and helper using it, for example via `VAR_IN_OUT`. Avoid hard-coded references to `SYS.PLCCFG`. Each equipment instance, including CM LVL1, runs in exactly one task.
 
-Domain and task are independent dimensions: the domain describes technological belonging, the task describes the execution context. For overlapping or nested areas, double counting of totals must be avoided. Zone commands, acknowledgment and sirens are a separate next extension.
+Each task has its own `STA.SCN1`, `PLS` and execution diagnostics. Shared values such as `NOW`, `TQ`, `TQM`, `TQMS` and `STA.SMLALL` may be copied into task contexts. Refresh `TQMS` at least once per invocation. Starting a task must not reset the common time base or retrigger another task's first scan.
+
+Run `PLCFN` only once per scan of the slowest task with a guaranteed recurrence interval that meets HMI refresh and command latency requirements. Call it before that task's `TASKFN`. Generate or write the coordinator for the configured tasks and areas, using direct access to their named HMI structures. Local task interfaces normally remain internal. Task scheduling alone cannot guarantee delivery of short events. Handling stopped tasks or checking snapshot freshness is project-specific.
 
 ## 12. Things to consider when migrating from v1
 
@@ -201,6 +201,6 @@ The list shows the main inspection areas; it does not replace an installation-sp
 ## Related materials
 
 - [README](README.md) — structure of the repository and basic materials.
-- [PFw2 manual](PFw2_guide_EN.md) — a more detailed description of the framework rules.
+- [PFw2 manual](guide/README_EN.md) — a more detailed description of the framework rules.
 - [Technical description of differences](PFw2_changes_from_PACFramework_EN.md) — rules for code development and generation; regulatory wording should be distinguished from the implementation state described here.
 - [PLCFN](runtime/plcfn_en.md) — the behavior of the PLC object and possible extensions.

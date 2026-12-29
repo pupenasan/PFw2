@@ -2,9 +2,6 @@
 
 [English](naming_EN.md) | [Українська](naming_UA.md)
 
-
-
-
 The names help to associate the equipment, its signals, the PLC program and the operator interfaces. An understandable name allows you to find the desired signal without knowing its physical address, and persistent names preserve connections between parts of the project during generation and maintenance.
 
 The document continues the PACFramework v1 guidelines for naming framework components and elements. It preserves the applicable rules and takes into account current PFw2 implementation types, interfaces, and practices. The technical basis is verified with the export from 12 November 2026 and the generator. General recommendations are separated from the specifics of the implementation example; the convention names below illustrate the rules and do not specify a mandatory list of tags.
@@ -16,6 +13,10 @@ First, choose a clear equipment or automation tool identifier, preferably consis
 For software identifiers, use Latin letters, numbers and underscores, taking into account the limitations of the target environment; it is advisable to start a new name with a letter. Provide explanations and operator names in Ukrainian. Keep case and abbreviation consistent within the project: do not arbitrarily replace `CSTRT` with `CStart` or `SOPN` with `SOpen`.
 
 Names must be unambiguous in the space of their use. Repetition of names in different containers does not automatically mean different identities: you need to consider which name actually goes to the `ID` calculation and the external exchange. Hashing does not guarantee the absence of collisions.
+
+Check generated `ID` values within each physical PLC, across all tasks and areas. CM LVL2 and higher equipment share one namespace. All CM LVL1 types share a second namespace. The same value may occur in different namespaces or on different controllers. When combining data, include the PLC identity and distinguish namespaces where needed.
+
+`ID = 0` is reserved in both namespaces. Reject a zero hash or a collision in the same namespace during generation. Report the PLC, namespace, ID and affected names. Never renumber automatically. A rename changes the hash. Zero remains valid for `TASK_CFG.ID` and `AREAID`.
 
 ## 2. Names of technological variables LVL1
 

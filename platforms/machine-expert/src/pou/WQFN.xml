@@ -1,0 +1,232 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pou xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="WQFN" pouType="function">
+        <interface>
+          <returnType>
+            <BOOL />
+          </returnType>
+          <inputVars>
+            <variable name="ID">
+              <type>
+                <UDINT />
+              </type>
+              <initialValue>
+                <simpleValue value="0" />
+              </initialValue>
+            </variable>
+            <variable name="CHBAD">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION WQFN : BOOL
+VAR_INPUT
+	ID : UDINT :=0;
+	CHBAD: BOOL;
+END_VAR
+VAR_IN_OUT
+	VARCFG : WQVAR;
+	VARHMI: VARHMI;
+END_VAR;
+VAR_OUTPUT
+	WQ : WORD;
+END_VAR
+VAR
+	dSetValue : DINT;
+    bSetFromHMI : BOOL;
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <inOutVars>
+            <variable name="VARCFG">
+              <type>
+                <derived name="WQVAR" />
+              </type>
+            </variable>
+            <variable name="VARHMI">
+              <type>
+                <derived name="VARHMI" />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION WQFN : BOOL
+VAR_INPUT
+	ID : UDINT :=0;
+	CHBAD: BOOL;
+END_VAR
+VAR_IN_OUT
+	VARCFG : WQVAR;
+	VARHMI: VARHMI;
+END_VAR;
+VAR_OUTPUT
+	WQ : WORD;
+END_VAR
+VAR
+	dSetValue : DINT;
+    bSetFromHMI : BOOL;
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inOutVars>
+          <outputVars>
+            <variable name="WQ">
+              <type>
+                <WORD />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION WQFN : BOOL
+VAR_INPUT
+	ID : UDINT :=0;
+	CHBAD: BOOL;
+END_VAR
+VAR_IN_OUT
+	VARCFG : WQVAR;
+	VARHMI: VARHMI;
+END_VAR;
+VAR_OUTPUT
+	WQ : WORD;
+END_VAR
+VAR
+	dSetValue : DINT;
+    bSetFromHMI : BOOL;
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </outputVars>
+          <localVars>
+            <variable name="dSetValue">
+              <type>
+                <DINT />
+              </type>
+            </variable>
+            <variable name="bSetFromHMI">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION WQFN : BOOL
+VAR_INPUT
+	ID : UDINT :=0;
+	CHBAD: BOOL;
+END_VAR
+VAR_IN_OUT
+	VARCFG : WQVAR;
+	VARHMI: VARHMI;
+END_VAR;
+VAR_OUTPUT
+	WQ : WORD;
+END_VAR
+VAR
+	dSetValue : DINT;
+    bSetFromHMI : BOOL;
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+        </interface>
+        <body>
+          <ST>
+            <html:xhtml>IF VARHMI.STA.13 THEN
+    VARCFG.STA.FRC := TRUE;
+END_IF;
+
+IF VARHMI.STA.14 THEN
+    VARCFG.STA.FRC := FALSE;
+END_IF;
+
+bSetFromHMI := FALSE;
+
+IF VARCFG.STA.FRC THEN
+    IF VARHMI.STA.10 THEN
+        dSetValue := REAL_TO_DINT(VARHMI.V);
+
+        IF dSetValue &lt; 0 THEN
+            dSetValue := 0;
+        ELSIF dSetValue &gt; 65535 THEN
+            dSetValue := 65535;
+        END_IF;
+
+        VARCFG.V := UINT_TO_WORD(DINT_TO_UINT(dSetValue));
+        bSetFromHMI := TRUE;
+    END_IF;
+
+    IF VARHMI.STA.11 THEN
+        VARCFG.V := 0;
+        bSetFromHMI := TRUE;
+    END_IF;
+
+    IF VARHMI.STA.12 THEN
+        VARCFG.V := 16#FFFF;
+        bSetFromHMI := TRUE;
+    END_IF;
+ELSIF NOT VARCFG.STA.ENBL THEN
+    VARCFG.V := 0;
+END_IF;
+
+WQ := VARCFG.V;
+
+VARCFG.STA.V := VARCFG.V &lt;&gt; 0;
+VARCFG.STA.SET := bSetFromHMI;
+VARCFG.STA.ALBAD := CHBAD;
+VARCFG.STA.SML := FALSE;
+
+//latch ALBAD
+IF (VARCFG.STA.ENBL AND VARCFG.STA.ALBAD AND SYS.PLCCFG.TQ&gt;=10) THEN 
+	VARCFG.STA.ALBADL := TRUE;
+ELSIF NOT VARCFG.STA.ENBL OR VARCFG.STA.CMDACK THEN
+	VARCFG.STA.ALBADL := FALSE;
+END_IF; 
+VARCFG.STA.CMDACK := FALSE;
+
+VARHMI.V := UINT_TO_REAL(WORD_TO_UINT(VARCFG.V));
+VARHMI.STA := VARSTA_TO_HMI(VARCFG.STA);
+
+WQFN := TRUE;</html:xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>FUNCTION WQFN : BOOL
+VAR_INPUT
+	ID : UDINT :=0;
+	CHBAD: BOOL;
+END_VAR
+VAR_IN_OUT
+	VARCFG : WQVAR;
+	VARHMI: VARHMI;
+END_VAR;
+VAR_OUTPUT
+	WQ : WORD;
+END_VAR
+VAR
+	dSetValue : DINT;
+    bSetFromHMI : BOOL;
+END_VAR
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>74789e21-591a-445d-a253-d883e8267f4b</ObjectId>
+          </data>
+        </addData>
+      </pou>

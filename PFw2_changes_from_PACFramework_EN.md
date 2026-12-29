@@ -2,9 +2,6 @@
 
 [English](PFw2_changes_from_PACFramework_EN.md) | [Українська](PFw2_changes_from_PACFramework_UA.md)
 
-
-
-
 ## Purpose of the document
 
 PFw2 does not establish a fixed list of LVL2 object types. The composition of types and their subject behavior is defined by a specific application, implementation library, or industry standard. They are common [principles of construction and interaction of LVL2](cm/lvl2_en.md); the listed equipment types are examples, not a mandatory directory of the framework.
@@ -13,9 +10,9 @@ This document describes the architectural principles and rules of PFw2, which di
 
 ---
 
-# 1. General principles
+## 1. General principles
 
-## 1.1. PFw2 is not compatible with PFw1
+### 1.1. PFw2 is not compatible with PFw1
 
 Backwards compatibility is not the goal.
 
@@ -26,7 +23,7 @@ Allowed:
 
 ---
 
-## 1.2. Masterdata is the source of truth
+### 1.2. Masterdata is the source of truth
 
 In PFw2, the source of truth is masterdata.
 
@@ -42,7 +39,7 @@ PLC should not duplicate information already in masterdata.
 
 ---
 
-## 1.3. AI-first architecture
+### 1.3. AI-first architecture
 
 The architecture should be understandable to AI agents.
 
@@ -50,7 +47,7 @@ All rules must be formalized in the form of text documents within the project.
 
 ---
 
-## 1.4. The LVL2 framework and specific type library are separated
+### 1.4. The LVL2 framework and specific type library are separated
 
 In the library implementations of PACFramework v1, along with common mechanisms, typical handlers of executive mechanisms, in particular drive and valves, were supplied.
 
@@ -60,11 +57,13 @@ So, using PFw2 does not mean choosing equipment from a ready-made skeleton catal
 
 ---
 
-# 2. Rejecting LVL0
+## 2. Rejecting LVL0
 
-## Was in PACFramework
+### Was in PACFramework
 
 I/O → LVL0 Channel → LVL1 Variable → LVL2 Equipment
+
+Diagram 1. Typical input path in PACFramework v1.
 
 LVL0 provided:
 - abstraction I/O;
@@ -73,30 +72,19 @@ LVL0 provided:
 - PLC Map;
 - search for free channels.
 
-## In PFw2
+### In PFw2
 
-I/O → LVL1 Variable → LVL2 Equipment
+A typical input passes through CM LVL1 to CM LVL2. An EM, Unit or work center may also own the signal directly.
 
-LVL0 is missing.
-
-### Consequences
-
-Deleted:
-- channels;
-- PLC Map;
-- Dynamic Mapping;
-- channel budget.
-
-Saved:
-- forcing at the LVL1/LVL2 level.
+PFw2 removes the separate LVL0 channel objects, PLC Map, dynamic rebinding and channel budgeting in PLC runtime code. [Channel budgeting](masterdata/channel_budget_sheets_en.md) remains part of engineering. Forcing remains available through LVL1 and its owner.
 
 Redundancy is implemented through reserve variables.
 
 ---
 
-# 3. Identification of objects
+## 3. Identification of objects
 
-## 3.1. CLSID missing
+### 3.1. CLSID missing
 
 PFw2 does not use `CLSID` as a universal class identifier. Residual historical procedural declarations in the template do not set this rule for equipment.
 
@@ -108,7 +96,7 @@ The class is defined by:
 
 ---
 
-## 3.2. Hash-based ID
+### 3.2. Hash-based ID
 
 For equipment and variables, the following is used:
 
@@ -116,24 +104,26 @@ ID = HASH(ObjectName)
 
 where ObjectName is the symbolic name of the object.
 
-### Rules
+#### Rules
 
 - ID is generated automatically.
 - Renaming the object changes ID.
 - Manual assignment of ID is not used.
 - ID is a derivative of the name.
 
-### type
+#### type
 
 ID has type UDINT (32 bits).
 
-Hashing does not guarantee uniqueness: the exchange set needs to be checked for collisions. `ID` does not encode the parameter type or scheme; mapping index LVL1 is a separate addressing method.
+Check generated `ID` values within each physical PLC, across all tasks and areas. CM LVL2 and higher equipment share one namespace. All CM LVL1 types share a second namespace. The same value may occur in different namespaces or on different controllers. When combining data, include the PLC identity and distinguish namespaces where needed.
+
+Zero is reserved for equipment and variable IDs. Reject a zero hash or a collision in the same namespace during generation. Report the PLC, namespace, ID and affected names. Never renumber automatically. A rename changes the hash. Zero remains valid for `TASK_CFG.ID` and `AREAID`.
 
 ---
 
-# 4. Buffer exchange
+## 4. Buffer exchange
 
-## Concept
+### Concept
 
 A buffer is a data transport.
 
@@ -143,7 +133,7 @@ The buffer does not contain session state.
 
 ---
 
-## 4.1. Local copy in SCADA
+### 4.1. Local copy in SCADA
 
 After reading, the data is copied to the local database SCADA.
 
@@ -153,7 +143,7 @@ SCADA works mainly with local copy.
 
 ---
 
-## 4.2. REQID
+### 4.2. REQID
 
 REQID is used as:
 
@@ -167,7 +157,7 @@ For a record, the handler checks the command, `ID` match, `REQID <> RESPID` ineq
 
 ---
 
-## 4.3. HASH
+### 4.3. HASH
 
 The buffer contains HASH useful data.
 
@@ -177,7 +167,7 @@ HASH_RECEIVED == HASH_CALCULATED
 
 ---
 
-## 4.4. Commit After Validation
+### 4.4. Commit After Validation
 
 Data acceptance procedure:
 
@@ -190,17 +180,17 @@ If any check is not passed, the data is rejected.
 
 ---
 
-# 5. Technological variables (LVL1)
+## 5. Technological variables (LVL1)
 
-## New role LVL1
+### New role LVL1
 
 LVL1 is no longer an independent HMI object.
 
-LVL1 is an internal implementation of LVL2.
+A process variable has one owner. Other consumers may read exposed fields and send permitted commands. See [interaction between levels](general/hierarchy_EN.md).
 
 ---
 
-## Basic functions of the LVL1
+### Basic functions of the LVL1
 
 Allowed:
 
@@ -210,7 +200,7 @@ Allowed:
 
 ---
 
-## It is forbidden to include in the basic LVL1
+### It is forbidden to include in the basic LVL1
 
 - alarm;
 - prescription settings;
@@ -220,7 +210,7 @@ Allowed:
 
 ---
 
-## alarm
+### alarm
 
 All technological alarms are implemented on LVL2 and above.
 
@@ -228,35 +218,35 @@ LVL1 should not generate technological alarms.
 
 ---
 
-## forcing
+### forcing
 
-forcing must be done through the equipment interface (LVL2), not through a separate variable interface.
+Forcing controls should be available where operators need them, for example on an LVL2 equipment faceplate. The project chooses the implementation.
 
 ---
 
-# 6. CFG and HMI
+## 6. CFG and HMI
 
-## Separation of models
+### Separation of models
 
 The purpose of the data and the method of access to it are considered separately. The main explanation is given in the document ["Object data, configuration and external exchange"](general/object_data_and_exchange_EN.md).
 
-### Internal data CFG
+#### Internal data CFG
 
 `*_CFG` can contain current values, states, commands, configuration parameters, statistics, and algorithm working memory. The historical name does not mean that all these fields are settings or should be stored in persistent memory.
 
-### Operating interface HMI
+#### Operating interface HMI
 
 The suffix `HMI` reflects the primary application for SCADA/HMI. This same agreed interface is also used by other external clients, such as IoT gateways and integration applications.
 
 `*_HMI` is a compact external contract for continuous monitoring and management. It contains the required values, states, modes, alarms, and commands, and if necessary, an identifier or selected options. The entire runtime state of PLC is not copied to it.
 
-### parameter exchange as needed
+#### parameter exchange as needed
 
 Settings are transferred via a buffer with a local copy to the client and a separate request to apply changes. Service diagnostics has its own interfaces; the diagnostic current value does not become a configuration. Statistics, identity, and internal memory also have separate semantics.
 
 ---
 
-## HMI-model
+### HMI-model
 
 HMI must not repeat the internal structure of PLC.
 
@@ -270,7 +260,7 @@ It should be:
 
 ---
 
-## Minimize HMI
+### Minimize HMI
 
 Before adding a field to HMI, you must check:
 
@@ -280,7 +270,7 @@ If not, the field should not enter HMI.
 
 ---
 
-# 7. Communication model
+## 7. Communication model
 
 PFw2 explicitly separates:
 
@@ -292,36 +282,33 @@ The communication model may differ significantly from the internal model of the 
 
 ---
 
-# 8. Architectural priority
+## 8. Architectural priority
 
-The center of the architecture is equipment (LVL2).
-
-Not channels.
-Not variables.
-
-The equipment itself is the main object of the system.
-
-LVL1 exists only for signal processing and isolation of LVL2 from the specific implementation of I/O.
+Equipment drives decomposition. CM LVL1 isolates the owner’s process logic from the details of physical I/O.
 
 ---
 
-# A brief summary
+## A brief summary
 
 PACFramework:
 
 LVL0 → LVL1 → LVL2
 
+Diagram 2. Processing levels in version 1.
+
 PFw2:
 
-I/O → LVL1 → LVL2
+Inputs reach their owner through LVL1. For outputs the owner sets the command and LVL1 produces the channel value.
 
 Where:
 - LVL0 missing;
 - LVL1 is maximally simplified;
-- LVL2 is the main object;
+- CM LVL2 or higher equipment owns each process variable,
 - ID are generated from HASH(ObjectName);
 - buffer is data transport;
 - SCADA works with local cache;
 - alarm are implemented on LVL2+;
 - CFG and HMI are separated;
 - masterdata is the source of truth.
+
+The [master data contract](masterdata/README_EN.md) remains under review.

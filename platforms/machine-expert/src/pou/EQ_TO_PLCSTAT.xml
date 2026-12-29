@@ -1,0 +1,113 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pou xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="EQ_TO_PLCSTAT" pouType="program">
+        <interface>
+          <inputVars>
+            <variable name="alcrit_prev">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="alwrn_prev">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="albad_prev">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>PROGRAM EQ_TO_PLCSTAT
+VAR_INPUT
+	alcrit_prev: BOOL;
+	alwrn_prev: BOOL;
+	albad_prev: BOOL;
+END_VAR
+VAR_IN_OUT
+	EQC: MACHCORE;
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <inOutVars>
+            <variable name="EQC">
+              <type>
+                <derived name="MACHCORE" />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>PROGRAM EQ_TO_PLCSTAT
+VAR_INPUT
+	alcrit_prev: BOOL;
+	alwrn_prev: BOOL;
+	albad_prev: BOOL;
+END_VAR
+VAR_IN_OUT
+	EQC: MACHCORE;
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inOutVars>
+        </interface>
+        <body>
+          <ST>
+            <html:xhtml>IF EQC.ALM.AL1 THEN 
+	sys.PLCCFG.CNTALM := sys.PLCCFG.CNTALM + 1;
+END_IF;
+IF EQC.ALM.AL2 THEN
+	sys.PLCCFG.CNTWRN := sys.PLCCFG.CNTWRN + 1;
+END_IF;
+IF EQC.ALM.AL3 THEN
+	sys.PLCCFG.CNTBAD := sys.PLCCFG.CNTBAD + 1;
+END_IF;
+IF EQC.STA.FRC THEN 
+	sys.PLCCFG.CNTFRC := sys.PLCCFG.CNTFRC + 1;
+END_IF
+IF EQC.STA.MAN THEN 
+	sys.PLCCFG.CNTMAN := sys.PLCCFG.CNTMAN + 1;
+END_IF	
+IF EQC.STA.BLCK THEN
+	sys.PLCCFG.CNTBLCK := sys.PLCCFG.CNTBLCK + 1;	
+END_IF
+IF EQC.ALM.AL1 AND NOT alcrit_prev THEN 
+	sys.PLCCFG.ALM1.NWALM := TRUE;	
+END_IF
+IF EQC.ALM.AL2 AND NOT alwrn_prev THEN
+	sys.PLCCFG.ALM1.NWWRN := TRUE;
+END_IF
+IF EQC.ALM.AL3 AND NOT albad_prev THEN 
+	sys.PLCCFG.ALM1.NWBAD := TRUE;	
+END_IF
+
+</html:xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>PROGRAM EQ_TO_PLCSTAT
+VAR_INPUT
+	alcrit_prev: BOOL;
+	alwrn_prev: BOOL;
+	albad_prev: BOOL;
+END_VAR
+VAR_IN_OUT
+	EQC: MACHCORE;
+END_VAR
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>426e6d1f-6435-42b7-b8ed-e5ccf6ab8b09</ObjectId>
+          </data>
+        </addData>
+      </pou>

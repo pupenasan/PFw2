@@ -6,13 +6,19 @@ The documentation separates equipment CM from execution services. Runtime descri
 
 Distinguish application/task organization, cyclic call order, internal handler construction, and platform source-file layout. Equipment hierarchy does not require nested handler calls. Independently invoked handlers must account for data age and command consumption.
 
-For the current single-task aggregation pattern, call PLCFN once at the beginning of the main cycle, before equipment. It publishes completed previous-pass aggregates, refreshes context services/commands and clears accumulators. Then process inputs, equipment, and outputs. The illustrative calls are PLCFN, INPUTS1, EQ_PLC1, OUTPUTS1; those names and Machine Expert GVL organization are implementation examples, not universal identifiers.
+Call the parameterless PLCFN once before TASKFN, then inputs, equipment and outputs. See [runtime-contract.md](runtime-contract.md).
 
 An expanded cycle may include network preprocessing, I/O diagnostics, simulation, route/procedural coordination, interlocks and external exchange. Place each by its dependencies: input preprocessing before consumption, commands before their receiving handler, outputs after their owners. A coordinator executed before equipment may read the previous pass's state. Simulation before inputs may use the previous output command. Describe latency and external exchange publication points explicitly.
 
 Do not call handlers a second time merely to obtain fresh state: repeated calls can consume commands twice, alter timing or double aggregation. Each equipment object contributes once per pass. Per-object memory must remain isolated even when sharing one FB instance by type. Preserve one owner per control output and clear transient commands only after intended consumption/delivery.
 
-The current PLC snapshot and individual equipment state may represent different moments. Reusing the same PLC_CFG in multiple PLCFN calls is not task isolation. Multitask extension requires isolated contexts/accumulators, consistent snapshots, reliable command/event delivery, and owners of shared time/physical resources. A common context structure may have different servicing code. Do not present final task-context composition as settled.
+**PFw2 multitasking is currently a theoretical design only.** Running equipment in multiple tasks with separate `TASK_CFG` instances has not been tested in practice.
+
+Each task owns its TASK_CFG and TASK_HMI. Keep equipment logic independent of task count. See [runtime-contract.md](runtime-contract.md) for cycle order, area snapshots and command routing.
+
+In multitask mode, explicitly pass the current task's `TASK_CFG` instance as a parameter to every handler and helper that uses it. A handler updating shared task data, such as statistics, must write to that same instance. `VAR_IN_OUT` is one way to do this.
+
+Run the handler of each equipment instance, including CM LVL1, in exactly one task. Other tasks may read exposed fields and send permitted commands through the object's interface without running its handler again. The project developer decides whether to use the same variable in tasks with different polling periods. A faster task may read the same sample repeatedly, while a slower task may miss a brief signal change. The developer is responsible for assessing these effects and ensuring consistent value and quality readings.
 
 ## Documentation boundaries
 

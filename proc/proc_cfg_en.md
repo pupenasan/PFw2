@@ -4,8 +4,7 @@
 
 [English](proc_cfg_en.md) | [Українська](proc_cfg_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of procedural, recipe and coordination control](README_EN.md) is pending.
 
 ## Purpose and use
 

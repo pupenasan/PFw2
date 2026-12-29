@@ -4,8 +4,7 @@
 
 [English](procedure_en.md) | [Українська](procedure_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of procedural, recipe and coordination control](README_EN.md) is pending.
 
 An equipment procedural element performs a complete technological action using equipment. Its lifecycle must be equally clear to the operator, coordination program and algorithm: a start command begins preparation, process conditions govern execution, and completion or deviation moves the element into the corresponding state.
 

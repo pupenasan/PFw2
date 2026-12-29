@@ -4,8 +4,7 @@
 
 [English](seq_trans_a_en.md) | [Українська](seq_trans_a_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of procedural, recipe and coordination control](README_EN.md) is pending.
 
 ## Purpose and use
 

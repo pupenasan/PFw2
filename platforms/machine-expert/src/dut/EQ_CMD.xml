@@ -1,0 +1,183 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="EQ_CMD">
+        <baseType>
+          <struct>
+            <variable name="START">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+            </variable>
+            <variable name="STRTRVRS">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+            </variable>
+            <variable name="STOP">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+            </variable>
+            <variable name="OPEN">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> відкрити на 100 %</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="OPEN30">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> відкрити на 30 %</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="OPEN70">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> відкрити на 70 %</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CLOSE">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+            </variable>
+            <variable name="MOVETO">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml>рухатися до вказаної позиції</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="TOMAN">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+            </variable>
+            <variable name="TOAUTO">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+            </variable>
+            <variable name="SIRENON">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> включити сирену</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="SIRENOFF">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> виключити сирену</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="FLWBLCK">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml>заблокувати за потоком</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="ACK">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> відправити команду підтвердження</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="TTLRST">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml>команда обнулення лічильника </html:xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE EQ_CMD :
+STRUCT
+	START: BOOL :=FALSE;
+	STRTRVRS: BOOL := FALSE;
+	STOP: BOOL :=FALSE;
+	OPEN: BOOL :=FALSE; // відкрити на 100 %
+	OPEN30: BOOL :=FALSE; // відкрити на 30 %
+	OPEN70: BOOL :=FALSE; // відкрити на 70 %
+	CLOSE: BOOL :=FALSE;
+	MOVETO: BOOL := FALSE; //рухатися до вказаної позиції
+	TOMAN: BOOL :=FALSE;
+	TOAUTO: BOOL :=FALSE;
+	SIRENON : BOOL :=FALSE; // включити сирену
+	SIRENOFF : BOOL :=FALSE; // виключити сирену
+	FLWBLCK: BOOL := FALSE; //заблокувати за потоком
+	ACK: BOOL := FALSE; // відправити команду підтвердження
+	TTLRST: BOOL := FALSE; //команда обнулення лічильника 
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>de4bc9b0-1251-4992-bead-3e8a76bcc970</ObjectId>
+          </data>
+        </addData>
+      </dataType>

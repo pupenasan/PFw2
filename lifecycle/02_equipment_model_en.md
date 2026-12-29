@@ -4,8 +4,7 @@
 
 [English](02_equipment_model_en.md) | [Українська](02_equipment_model_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of the lifecycle method](README_EN.md) is pending.
 
 We form the equipment model gradually. Below, for a complete analysis of the example, we highlight technological signals CM LVL1, typical mechanisms CM LVL2, and then devices, composite objects and the installation in general. For them [decomposition criteria](../general/equipment_decomposition_EN.md) justify the limits and role of CM LVL2, EM or Unit. This order of presentation does not limit the selection of the first result of the iteration.
 
@@ -123,7 +122,7 @@ PREP — preparation unit, Process Cell / Work Center
 
 Figure 1. The working result of the decomposition of the preparation unit.
 
-Each CM mechanism contains its technological signals CM LVL1; they are shortened on the tree. Display of measurements under Unit fixes the technological affiliation. To use the level and temperature with the procedural logic, you need to define the appropriate interface LVL2; direct procedure access to LVL1 does not follow from the tree. We specify the option of such a presentation in step 3.
+Each mechanism CM contains its CM LVL1 technological signals, abbreviated in the tree. Level and temperature measurements belong directly to the Unit and may be used by its logic through the agreed LVL1 interface. No CM LVL2 is required merely to forward these values. Use by procedural elements requires defined access, quality evaluation and diagnostic responsibility. Valve and drive signals remain the responsibility of their respective CM LVL2. The [LVL1 access rules](../cm/lvl1_en.md#direct-use-of-technological-variables) also identify required ENBL, forcing and aggregation work for other owners; this example does not establish that those services are ready.
 
 In addition to 13 CM mechanisms, we get two folded CM measuring containers, two Unit and one EM. Composite CM and their subordinate mechanisms remain on the same LVL2. This is the number of role objects of this variant; they do not yet specify the full list of FB or statistical counting rules.
 

@@ -4,8 +4,7 @@
 
 [English](06_verification_and_commissioning_en.md) | [Українська](06_verification_and_commissioning_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of the lifecycle method](README_EN.md) is pending.
 
 Inspections should confirm the compliance of the implementation with the requirements and the suitability of the application for the technological task.
 
@@ -38,3 +37,5 @@ We need to get the results of checks, a list of deviations and a verified compos
 ## Questions for processing
 
 The scope of the simulation, the demonstration readiness criteria and the limits of the description of the actual commissioning still need to be agreed.
+
+Use the [preparation plant](example_en.md) to trace physical tags to the [simulation interface](../examples/simulation/README_EN.md). Run the [plant verification scenarios](../tests/simulation/plant_en.md) before relying on simulated feedback.

@@ -1,0 +1,335 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pou xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="ANALOG_ALARM" pouType="function">
+        <interface>
+          <returnType>
+            <BOOL />
+          </returnType>
+          <inputVars>
+            <variable name="ENBL">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> включити перевірку тривоги</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="HISP">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="HIHISP">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="LOSP">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="LOLOSP">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="HYS">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="PRM">
+              <type>
+                <WORD />
+              </type>
+            </variable>
+            <variable name="TSP_MS">
+              <type>
+                <UDINT />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION ANALOG_ALARM : bool
+VAR_INPUT
+	ENBL: BOOL; // включити перевірку тривоги
+	HISP: REAL; 
+	HIHISP: REAL; 
+	LOSP: REAL;
+	LOLOSP: REAL;
+	HYS: REAL; 
+	PRM: WORD;
+	TSP_MS: UDINT;
+END_VAR
+VAR_IN_OUT
+	AIVAR : AIVAR;
+	ALM: ANALM;
+END_VAR
+VAR
+	dT1: UDINT;
+    bValid      : BOOL;
+    useLOLO     : BOOL;
+    useLO       : BOOL;
+    useHI       : BOOL;
+    useHIHI     : BOOL;
+	newStep   : UINT;
+	confirmed : BOOL;
+END_VAR</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <inOutVars>
+            <variable name="AIVAR">
+              <type>
+                <derived name="AIVAR" />
+              </type>
+            </variable>
+            <variable name="ALM">
+              <type>
+                <derived name="ANALM" />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION ANALOG_ALARM : bool
+VAR_INPUT
+	ENBL: BOOL; // включити перевірку тривоги
+	HISP: REAL; 
+	HIHISP: REAL; 
+	LOSP: REAL;
+	LOLOSP: REAL;
+	HYS: REAL; 
+	PRM: WORD;
+	TSP_MS: UDINT;
+END_VAR
+VAR_IN_OUT
+	AIVAR : AIVAR;
+	ALM: ANALM;
+END_VAR
+VAR
+	dT1: UDINT;
+    bValid      : BOOL;
+    useLOLO     : BOOL;
+    useLO       : BOOL;
+    useHI       : BOOL;
+    useHIHI     : BOOL;
+	newStep   : UINT;
+	confirmed : BOOL;
+END_VAR</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inOutVars>
+          <localVars>
+            <variable name="dT1">
+              <type>
+                <UDINT />
+              </type>
+            </variable>
+            <variable name="bValid">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="useLOLO">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="useLO">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="useHI">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="useHIHI">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="newStep">
+              <type>
+                <UINT />
+              </type>
+            </variable>
+            <variable name="confirmed">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION ANALOG_ALARM : bool
+VAR_INPUT
+	ENBL: BOOL; // включити перевірку тривоги
+	HISP: REAL; 
+	HIHISP: REAL; 
+	LOSP: REAL;
+	LOLOSP: REAL;
+	HYS: REAL; 
+	PRM: WORD;
+	TSP_MS: UDINT;
+END_VAR
+VAR_IN_OUT
+	AIVAR : AIVAR;
+	ALM: ANALM;
+END_VAR
+VAR
+	dT1: UDINT;
+    bValid      : BOOL;
+    useLOLO     : BOOL;
+    useLO       : BOOL;
+    useHI       : BOOL;
+    useHIHI     : BOOL;
+	newStep   : UINT;
+	confirmed : BOOL;
+END_VAR</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+        </interface>
+        <body>
+          <ST>
+            <html:xhtml>// PRM.0 = LOLO enabled
+// PRM.1 = LO enabled
+// PRM.2 = HI enabled
+// PRM.3 = HIHI enabled
+
+ANALOG_ALARM := FALSE;
+
+ALM.LOLO := FALSE;
+ALM.LO := FALSE;
+ALM.HI := FALSE;
+ALM.HIHI := FALSE;
+
+
+useLOLO := PRM.0;
+useLO   := PRM.1;
+useHI   := PRM.2;
+useHIHI := PRM.3;
+
+bValid := ENBL AND AIVAR.STA.ENBL AND NOT AIVAR.STA.DISAL AND NOT AIVAR.STA.ALBAD;
+
+IF NOT bValid THEN
+    ALM.STEP1 := 0;
+    ALM.T_STEP1 := 0;
+    ALM.T_PREV := SYS.PLCCFG.TQMS;
+    RETURN;
+END_IF;
+
+newStep := ALM.STEP1;
+
+// Вихід з поточного стану з гістерезисом.
+CASE ALM.STEP1 OF
+    1: // LOLO
+        IF (NOT useLOLO) OR (AIVAR.V &gt; LOLOSP + HYS) THEN
+            newStep := 0;
+        END_IF;
+
+    2: // LO
+        IF (NOT useLO) OR (AIVAR.V &gt; LOSP + HYS) THEN
+            newStep := 0;
+        END_IF;
+
+    3: // HI
+        IF (NOT useHI) OR (AIVAR.V &lt; HISP - HYS) THEN
+            newStep := 0;
+        END_IF;
+
+    4: // HIHI
+        IF (NOT useHIHI) OR (AIVAR.V &lt; HIHISP - HYS) THEN
+            newStep := 0;
+        END_IF;
+
+ELSE
+    newStep := 0;
+END_CASE;
+
+// Переоцінка поточного значення.
+// Critical має пріоритет, тому можливий прямий перехід 0 -&gt; LOLO / HIHI.
+IF useHIHI AND (AIVAR.V &gt;= HIHISP) THEN
+    newStep := 4;
+ELSIF useLOLO AND (AIVAR.V &lt;= LOLOSP) THEN
+    newStep := 1;
+ELSIF useHI AND (AIVAR.V &gt;= HISP) THEN
+    newStep := 3;
+ELSIF useLO AND (AIVAR.V &lt;= LOSP) THEN
+    newStep := 2;
+ELSIF newStep = 0 THEN
+    newStep := 0;
+END_IF;
+
+// T_STEP1 - час перебування в поточному STEP1, включно з STEP1 = 0.
+IF newStep &lt;&gt; ALM.STEP1 THEN
+    ALM.STEP1 := newStep;
+    ALM.T_STEP1 := 0;
+ELSE
+    dT1 := SYS.PLCCFG.TQMS - ALM.T_PREV;
+    ALM.T_STEP1 := ALM.T_STEP1 + dT1;
+
+    IF ALM.T_STEP1 &gt; 16#7FFF_FFFF THEN
+        ALM.T_STEP1 := 16#7FFF_FFFF;
+    END_IF;
+END_IF;
+
+ALM.T_PREV := SYS.PLCCFG.TQMS;
+
+confirmed := (ALM.STEP1 &lt;&gt; 0) AND (ALM.T_STEP1 &gt;= TSP_MS);
+
+ALM.LOLO := confirmed AND (ALM.STEP1 = 1);
+ALM.LO   := confirmed AND (ALM.STEP1 = 2);
+ALM.HI   := confirmed AND (ALM.STEP1 = 3);
+ALM.HIHI := confirmed AND (ALM.STEP1 = 4);
+
+
+ANALOG_ALARM := ALM.LOLO OR ALM.LO OR ALM.HI OR ALM.HIHI;
+
+
+
+</html:xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>FUNCTION ANALOG_ALARM : bool
+VAR_INPUT
+	ENBL: BOOL; // включити перевірку тривоги
+	HISP: REAL; 
+	HIHISP: REAL; 
+	LOSP: REAL;
+	LOLOSP: REAL;
+	HYS: REAL; 
+	PRM: WORD;
+	TSP_MS: UDINT;
+END_VAR
+VAR_IN_OUT
+	AIVAR : AIVAR;
+	ALM: ANALM;
+END_VAR
+VAR
+	dT1: UDINT;
+    bValid      : BOOL;
+    useLOLO     : BOOL;
+    useLO       : BOOL;
+    useHI       : BOOL;
+    useHIHI     : BOOL;
+	newStep   : UINT;
+	confirmed : BOOL;
+END_VAR</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>5679d040-3d28-40a8-b172-c64a6c7b6828</ObjectId>
+          </data>
+        </addData>
+      </pou>

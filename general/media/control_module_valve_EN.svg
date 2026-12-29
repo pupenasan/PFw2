@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="230" viewBox="0 0 720 230" role="img" aria-labelledby="title desc">
+  <title id="title">Valve and its subordinate signal objects</title>
+  <desc id="desc">English version of the valve hierarchy illustration: a valve above an open limit switch, a closed limit switch, and an opening solenoid. Double-headed arrows preserve the relationships shown in the original author illustration.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#111"/></marker>
+  </defs>
+  <rect width="720" height="230" fill="white"/>
+  <g fill="white" stroke="#111" stroke-width="2.5">
+    <rect x="16" y="16" width="688" height="62"/>
+    <rect x="16" y="140" width="216" height="74"/>
+    <rect x="252" y="140" width="216" height="74"/>
+    <rect x="488" y="140" width="216" height="74"/>
+  </g>
+  <g stroke="#111" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)">
+    <path d="M 180 82 L 132 135"/>
+    <path d="M 360 82 L 360 135"/>
+    <path d="M 540 82 L 588 135"/>
+  </g>
+  <g fill="#111" font-family="Arial, Helvetica, sans-serif" font-size="23" text-anchor="middle">
+    <text x="360" y="55" font-size="28">Valve</text>
+    <text x="124" y="170">Limit switch<tspan x="124" dy="29">OPEN</tspan></text>
+    <text x="360" y="170">Limit switch<tspan x="360" dy="29">CLOSED</tspan></text>
+    <text x="596" y="170">Solenoid<tspan x="596" dy="29">OPEN</tspan></text>
+  </g>
+</svg>

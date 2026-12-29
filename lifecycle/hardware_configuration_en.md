@@ -4,8 +4,7 @@
 
 [English](hardware_configuration_en.md) | [Українська](hardware_configuration_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of the lifecycle method](README_EN.md) is pending.
 
 This work links technological signals to controllers, devices, modules and channels. It has its own results, but it does not occupy a rigidly defined place between other steps: for a ready installation, we receive part of the data already at the entrance, for a new project we form it gradually.
 

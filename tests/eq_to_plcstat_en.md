@@ -2,20 +2,17 @@
 
 [English](eq_to_plcstat_en.md) | [Українська](eq_to_plcstat_uk.md)
 
-
-
-
 ## Addition: agreed DSBL aggregation
 
-In the new implementation, verify OR aggregation of `EQC.STA.DSBL` into `PLC.STA.DSBL`: equipment without DSBL must not clear another object's DSBL contribution. Test both traversal orders, PLCFN publication in bit 3, accumulator clearing and a zero result after a pass with no unused real signals. A dummy signal alone must not produce DSBL. The checked old handler does not yet contain this contribution; the plan is not an executed-test report.
+OR `EQC.STA.DSBL` into `TASK_CFG.AREA[AREAID].STA.DSBL`. Test both traversal orders. A clear input must not cancel another contribution. Verify isolation of `AREA[0]` and `AREA[1]`, bit 3 in the local snapshot after `TASKFN`, external publication after the next `PLCFN` and a clear result after a pass without contributions. Dummy signals must not set DSBL. The earlier code does not yet implement this check.
 
 Purpose, interface and code are in the [EQ_TO_PLCSTAT description](../runtime/eq_to_plcstat_en.md). General rules are in [tests/README.md](README_EN.md).
 
-## Conditions
+## Conditions for the previous implementation
 
 Use a separate application with test `MACHCORE` data and a defined `SYS.PLCCFG` variable. Because the implementation writes global data, isolating only a local `PLCFN` instance is insufficient. No other writers may update these accumulators during the test. These procedures are not reports of executed tests.
 
-## Procedure
+## Procedure for the previous implementation
 
 1. Clear the six `SYS.PLCCFG.CNT*` counters, `NWALM`, `NWWRN`, `NWBAD` flags and test-equipment control flags. Set previous alarm groups to `FALSE`.
 2. Call the handler with inactive flags. Counters and new-alarm flags must remain zero.

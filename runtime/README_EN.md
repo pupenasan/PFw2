@@ -2,13 +2,10 @@
 
 [English](README_EN.md) | [Українська](README.md)
 
-
-
-
 This section describes the program execution context, common PLC services and aggregation mechanisms. They serve framework objects but are not CM in the equipment role hierarchy.
 
-- [PLCFN](plcfn_en.md) — first cycle, time services, diagnostics, common commands and publication of totals.
-- [EQ_TO_PLCSTAT](eq_to_plcstat_en.md) — one equipment object's contribution to PLC accumulators.
+- [TASKFN and PLCFN](plcfn_en.md) — task services, area snapshots, controller coordination and HMI exchange.
+- [EQ_TO_PLCSTAT](eq_to_plcstat_en.md) — one equipment contribution to its area.
 - [PLC statistics and state](plc_statistics_en.md) — counter, group-flag and snapshot semantics.
 
 The [program structure](../general/program_structure_EN.md) explains where these services fit among signal processing, procedures and equipment. The [platform abstraction model](../general/platform_abstraction_EN.md) explains the platform-dependence boundary.

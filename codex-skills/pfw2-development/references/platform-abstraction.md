@@ -6,13 +6,21 @@ Status: working conceptual model dated 2026-11-23. It defines the HAL view, not 
 
 The platform is the PLC running PFw, including its runtime and I/O subsystem. HAL exposes PLC capabilities as common PFw signals and services. Select an abstraction when a PFw consumer can use its defined meaning without knowing its platform implementation. Include software-generated services such as first-cycle indication, square waves and pulses; do not restrict selection to direct system API conversions.
 
-HAL can be distributed across program entities. Do not classify all of PLCFN or LVL1 as HAL. VARS alone is storage, not the signal interface implementation.
+HAL can be distributed across program entities. Do not classify all of TASKFN or LVL1 as HAL. VARS alone is storage, not the signal interface implementation.
 
 ## Task context and period independence
 
-The described PLCFN services primarily target the main task. Other tasks can use the same context data structure with a separate instance per task. The servicing code may differ with task responsibilities; a common data representation does not require the same PLCFN FB implementation or PLC-wide functions in every task. This is the conceptual model, not a claim that current code already supports isolated task contexts.
+PFw2 models each task as a virtual PLC with its own scan and execution context. Virtual PLCs share the physical controller's resources. For example, each task can read the same system clock independently and store the reading in its own `TQMS`.
 
-Conceptually, PLCFN + PLC_CFG primarily services a task and its execution context: first invocation, timing, cycle diagnostics, commands and aggregation. The current implementation combines that role with PLC-wide responsibilities because the main equipment runs in one task. This is not evidence of implemented multi-task isolation.
+**PFw2 multitasking is currently a theoretical design only.** Running equipment in multiple tasks with separate `TASK_CFG` instances has not been tested in practice.
+
+Each task owns its TASK_CFG and TASK_HMI. Keep equipment logic independent of task count. See [runtime-contract.md](runtime-contract.md) for cycle order, area snapshots and command routing.
+
+In multitask mode, explicitly pass the current task's `TASK_CFG` instance as a parameter to every handler and helper that uses it. A handler updating shared task data, such as statistics, must write to that same instance. `VAR_IN_OUT` is one way to do this.
+
+`TASK_CFG.ID : UINT` identifies the task context instance in the PFw2 contract. `TASK_CFG.ID = 0` identifies the main (default) task. All other tasks use IDs in the range `1…65535`. Task IDs are unique within each physical PLC. The inspected implementation does not yet include this field.
+
+The task context covers first invocation, timing, cycle diagnostics, commands and aggregation.
 
 Timing abstractions aim to express durations in physical units without a hardcoded task period or scan count. Consumers can calculate elapsed time as `TQMS_now - TQMS_previous_call`, or compare time since a recorded start against a duration. These patterns exist in several handlers. Do not invent a declared delta-time field: elapsed time is currently computed by consumers.
 
@@ -20,7 +28,9 @@ Period independence does not remove sampling or scheduling limits. A timeout is 
 
 The current implementation still has pulse-counted counters and a fixed-increment auxiliary task producing TQMS. Do not claim universal independence from execution delays or missed invocations. Verify clock accuracy, elapsed-time units and previous-timestamp updates per consumer before asserting compliance.
 
-Multiple task contexts require separate state, elimination of hardcoded shared SYS.PLCCFG dependencies and explicit ownership of shared time and PLC-wide aggregation. Starting one task must not reset a shared PLC clock. No TASKFN type or task decomposition is mandated by this conceptual clarification.
+Each TASKFN sets STA.SCN1 on its first invocation after initialization. Starting another task must not retrigger SCN1 elsewhere or reset the shared clock.
+
+By default, `TQ` counts seconds since PLC startup and `TQM` accumulates PLC operating minutes. Each `TASK_CFG` instance exposes both PLC-wide counters. The first scan of an individual task does not reset the shared counters. Projects may use task-local counters instead.
 
 ### Time-base wraparound contract
 
@@ -35,6 +45,8 @@ PFw2 and legacy handlers assign differences to UDINT, but do not assume identica
 ### Time-base accuracy contract
 
 TQMS is a common millisecond time base for durations. Its increment must correspond to elapsed time independently of the consumer's invocation period. Required accuracy is project-specific.
+
+Refresh `TQMS` in each `TASK_CFG` instance at least once per scan of its task. The implementation determines the time source and refresh mechanism. Consecutive readings may be identical if the clock resolution is coarser than the task period.
 
 Milliseconds specify units, not an obligatory update increment, resolution or guaranteed 1 ms accuracy. The producer is implementation-specific: the example adds 5 in a 5 ms helper task, but PFw2 does not require this mechanism. Check that source, update method and measured error satisfy project needs.
 
@@ -52,15 +64,15 @@ Table 1. Common PLC abstractions and their interface representations
 
 | Program entity | Common abstraction | Representation |
 | --- | --- | --- |
-| PLCFN + PLC_CFG | First execution cycle | STA.SCN1 |
-| PLCFN + PLC_CFG | Calendar date and time | NOW, NOWns |
-| PLCFN + PLC_CFG | Millisecond time base for intervals | TQMS |
-| PLCFN + PLC_CFG | Elapsed-seconds counter | TQ |
-| PLCFN + PLC_CFG | Operating-minutes counter | TQM |
-| PLCFN + PLC_CFG | Periodic square waves | PLS.M1S, PLS.M2S |
-| PLCFN + PLC_CFG | One-cycle periodic pulses | PLS.P100MS, P200MS, P500MS, P1S, P2S, P5S, P10S, P60S |
-| PLCFN + PLC_CFG | Hour/day boundary pulses | PLS.NEWHR, PLS.NEWDAY |
-| PLCFN + PLC_CFG | Current and maximum execution-cycle time | TSK_LTIME, TSK_MAXTIME |
+| TASKFN + TASK_CFG | First execution cycle | STA.SCN1 |
+| TASKFN + TASK_CFG | Calendar date and time | NOW, NOWns |
+| TASKFN + TASK_CFG | Millisecond time base for intervals | TQMS |
+| TASKFN + TASK_CFG | Elapsed-seconds counter | TQ |
+| TASKFN + TASK_CFG | Operating-minutes counter | TQM |
+| TASKFN + TASK_CFG | Periodic square waves | PLS.M1S, PLS.M2S |
+| TASKFN + TASK_CFG | One-cycle periodic pulses | PLS.P100MS, P200MS, P500MS, P1S, P2S, P5S, P10S, P60S |
+| TASKFN + TASK_CFG | Hour/day boundary pulses | PLS.NEWHR, PLS.NEWDAY |
+| TASKFN + TASK_CFG | Current and maximum execution-cycle time | TSK_LTIME, TSK_MAXTIME |
 | DIFN + DIVAR | Discrete input | V: BOOL |
 | DQFN + DQVAR | Discrete output | V: BOOL |
 | AIFN + AIVAR | Analog input in engineering units | V: REAL |
@@ -70,34 +82,37 @@ Table 1. Common PLC abstractions and their interface representations
 | DWIFN + DWIVAR | Signed 32-bit integer input | V: DINT |
 | LVL1 functions + variable structures | Signal invalidity | CHBAD input to STA.ALBAD |
 
-Treat TQMS as part of PLCFN's functional services even when a separate program/task produces it. A square wave is a periodic level; a pulse lasts one execution cycle. Calendar time and interval timing are distinct services.
+Treat TQMS as part of TASKFN's functional services even when a separate program/task produces it. A square wave is a periodic level; a pulse lasts one execution cycle. Calendar time and interval timing are distinct services.
+
+Each task generates `PLS` pulses locally using its own time base. Each pulse lasts one scan of that task. Periodic pulses from `P100MS` through `P60S` need not align across tasks. Synchronize `NEWHR` and `NEWDAY` across tasks using a common calendar. Each task signals the same hour or day boundary in its own scan within the first calendar minute. The exact trigger times may differ.
 
 Accepted NEWHR/NEWDAY timing: one task-cycle event at any second within the first calendar minute of the hour/day respectively. The 25th or 59th second is acceptable; exact HH:00:00 or 00:00:00 alignment is not required. Under normal calendar progression and task execution, produce one event per corresponding period. Combining P60S with minute=0 (NEWHR) or hour=0 and minute=0 (NEWDAY) is sufficient; P60S need not be aligned to calendar second zero, and storing previous hour/date/year solely to meet this contract is unnecessary. Exact-boundary requirements, if any, belong to a separate consumer requirement. Do not generalize the checked example's approximately 30-second phase into a mandatory phase.
 
-PLS.NEWMIN is retained for an optional external calendar-event handler. PLCFN must leave it untouched: no assignment, initialization or clearing, including on first invocation or by resetting the whole PLS structure. An external block, if needed, owns event production/reset and specifies calendar alignment, startup and RTC-correction behavior. Declaration alone is not an implemented service and does not require an external handler in every application. Do not extend this ownership decision automatically to other PLS fields. Earlier Control Expert draft imports explicitly clear NEWMIN and therefore require adaptation; this rule does not claim those artifacts have already been corrected.
+PLS.NEWMIN is retained for an optional external calendar-event handler. TASKFN must leave it untouched: no assignment, initialization or clearing, including on first invocation or by resetting the whole PLS structure. An external block, if needed, owns event production/reset and specifies calendar alignment, startup and RTC-correction behavior. Declaration alone is not an implemented service and does not require an external handler in every application. Do not extend this ownership decision automatically to other PLS fields. Earlier Control Expert draft imports explicitly clear NEWMIN and therefore require adaptation; this rule does not claim those artifacts have already been corrected.
 
-The same ownership rule is explicitly accepted for PLS.NEWSHIFT: PLCFN must not assign, initialize or clear it. An optional external production-shift handler owns its schedule, start-event conditions, initialization and clearing. No mandatory shift schedule or handler is introduced. The earlier Control Expert draft also clears NEWSHIFT and requires adaptation; implementation and runtime validation remain separate from this contract update.
+The same ownership rule is explicitly accepted for PLS.NEWSHIFT: TASKFN must not assign, initialize or clear it. An optional external production-shift handler owns its schedule, start-event conditions, initialization and clearing. No mandatory shift schedule or handler is introduced. The earlier Control Expert draft also clears NEWSHIFT and requires adaptation; implementation and runtime validation remain separate from this contract update.
 
 ## Diagram rules
 
-Show PFw objects at the top, explicitly containing opaque LVL2 objects as the consumers of LVL1. Show program entities containing their abstraction lists in the middle, and PLC hardware/runtime at the bottom. Connect LVL1 only to LVL2 for technological use; other PFw objects use LVL2 interfaces. PLCFN services can serve LVL2 and other task-context consumers. Arrows indicate services or I/O flow, not execution order. Do not expose LVL2 internals or add processing-operation boxes to the abstraction inventory. Diagnostic/debug access to LVL1 is a separate service mechanism.
+Show PFw equipment consumers at the top, abstraction functions within program entities in the middle, and PLC hardware/runtime at the bottom. LVL1 may connect directly to CM LVL2, EM, Unit and Work Center/Process Cell for their own signals. Preserve subordinate CM responsibility by using its interface for signals it handles. A direct edge permits agreed access, not unrestricted writing; apply ownership and private-runtime rules in [lvl1-vars.md](lvl1-vars.md), including pending ENBL/forcing/diagnostic/aggregation adaptations. TASKFN services can serve equipment and other task-context consumers. Arrows indicate services or I/O flow, not execution order. Do not expose equipment internals or add processing-operation boxes to the abstraction inventory. Diagnostic/debug access remains a separate service mechanism.
 
 ```mermaid
 flowchart BT
     PLC["PLC hardware and runtime<br/>I/O · clocks · execution diagnostics"]
     subgraph HAL["HAL — common PLC abstractions"]
-        PLCFN["PLCFN + PLC_CFG<br/>First cycle · calendar time · millisecond time base<br/>Seconds/minutes counters · square waves · periodic pulses<br/>Hour/day pulses · current/maximum cycle time"]
+        TASKFN["TASKFN + TASK_CFG<br/>First cycle · calendar time · millisecond time base<br/>Seconds/minutes counters · square waves · periodic pulses<br/>Hour/day pulses · current/maximum cycle time"]
         LVL1["LVL1 functions + variable structures<br/>Discrete and analog I/O · word I/O · integer input<br/>Signal invalidity"]
     end
     subgraph PFW["PFw objects"]
-        OBJECTS["Task-service consumers"]
+        OBJECTS["EM · Unit · Work Center"]
         LVL2["LVL2"]
     end
-    PLC --> PLCFN
+    PLC --> TASKFN
     PLC <--> LVL1
-    PLCFN --> OBJECTS
-    PLCFN --> LVL2
+    TASKFN --> OBJECTS
+    TASKFN --> LVL2
     LVL1 <--> LVL2
+    LVL1 <-->|"Own signals"| OBJECTS
 ```
 
 Figure 1. PLC platform services and their PFw consumers
@@ -105,7 +120,7 @@ Figure 1. PLC platform services and their PFw consumers
 ## Exclusions and verification
 
 - Channel mapping, format conversion and diagnostic normalization are implementation operations. List their interface results, not the operations as additional abstractions.
-- Filtering, aggregation, forcing and simulation are framework mechanisms; their presence inside PLCFN/LVL1 does not place them in this inventory.
+- Filtering, aggregation, forcing and simulation are framework mechanisms; their presence inside TASKFN/LVL1 does not place them in this inventory.
 - Field-device profiles, including CiA402, concern another boundary. WORD access does not normalize device-specific bit semantics.
 - RETAIN/PERSISTENT declarations alone do not establish a common PFw persistence interface.
 - Before asserting portability, verify time formats, units, resolution, counter initialization/reset/overflow, missed intervals and the runtime meaning of cycle diagnostics. Field names alone are not evidence of correct behavior.

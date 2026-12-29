@@ -4,8 +4,7 @@
 
 [English](channel_budget_sheets_en.md) | [Українська](channel_budget_sheets_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of master data and generation](README_EN.md) is pending.
 
 Multiple tags can refer to a single hardware point. For the budget, it is counted once, and repeated bindings can be highlighted as a warning. This is an example of formulas for agreed rules, not a requirement for column placement or new mandatory fields.
 
@@ -56,4 +55,4 @@ For the range `tag!A2:E5000`, you can create a conditional formatting rule with 
 
 The rule compares the full point `STN` + `MODNAME` + `CHNAME`, without `CHTYPE`: a different classifier value does not create a new point. For example, a yellow fill indicates a "channel used by several tags" warning. Empty bindings are not highlighted, and identical channel names of different modules or stations do not match.
 
-Repeating the binding itself is not an error for shared input reading. Conflicting `CHTYPE`s and lack of required exit arbitration remain separate violations that are not rescinded by a replay warning. Formulas are examples for adaptation; they have not yet been implemented and tested in the cloud table.
+Repeating the binding itself is not an error for shared input reading. Conflicting `CHTYPE`s and multiple writers for one output remain separate violations that are not rescinded by a replay warning. Formulas are examples for adaptation; they have not yet been implemented and tested in the cloud table.

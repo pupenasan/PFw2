@@ -4,8 +4,7 @@
 
 [English](devs_en.md) | [Українська](devs_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of master data and generation](README_EN.md) is pending.
 
 Table table represents the specific devices, modules and interfaces in the hardware configuration of the control system. One line associates the designation of the module or interface with its type and belonging to the station and device. The purpose of this presentation is to explain [Device model](../general/device_model_EN.md).
 

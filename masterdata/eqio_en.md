@@ -4,8 +4,7 @@
 
 [English](eqio_en.md) | [Українська](eqio_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of master data and generation](README_EN.md) is pending.
 
 equipment of the same type has the same signal roles: for example, start command, operation confirmation and readiness. Table `eqio` defines these roles, the types of the corresponding process variables and their contents. One line describes one interface signal of one type of equipment.
 

@@ -4,9 +4,6 @@
 
 [English](aqvar_en.md) | [Українська](aqvar_uk.md)
 
-
-
-
 ## Purpose and use
 
 `AQVAR` represents an analog task from equipment: speed, position or other control value. LVL2 forms `V` in engineering units, and LVL1 converts it to output channel code. Type belongs to CM LVL1; technological formation of the task remains the responsibility of equipment.
@@ -45,12 +42,15 @@ The exact rounding rules and conversion acceptability depend on the target platf
 
 ## Status, time and service view
 
-`ALBAD` displays `CHBAD` and the stored fault is handled by [common rule](lvl1_en.md). `STA.V` indicates a position above 5 % of the scale. `VARHMI.V` contains the technical value, `VPRC` is the percentage with the limit 0…100, `STA` is the packed state. `SET` reports service installation accepted.
+`ALBAD` follows `CHBAD` only when `SML = FALSE` and the stored fault is handled by [common rule](lvl1_en.md). `STA.V` indicates a position above 5 % of the scale. `VARHMI.V` contains the technical value, `VPRC` is the percentage with the limit 0…100, `STA` is the packed state. `SET` reports service installation accepted.
+
+`AQFN` continues to return the computed command via `VAR_OUTPUT` during simulation. The project must provide any required physical isolation.
+
+**Quality during simulation.** With `STA.SML = TRUE`, preserve the model's `STA.ALBAD` by skipping the assignment from `CHBAD`. Clear `STA.SML` after processing. On the next call without simulation, sample channel quality again. Forcing alone does not override quality. The earlier ST example below copies quality unconditionally and requires adaptation.
 
 `T_STEP1` resets when `AQ` changes relative to `STEP1` memory, then accumulates time; `T_PREV` is updated each call. The negative code is stored in `STEP1` as 0. Therefore, for negative outputs, this memory does not represent the complete previous code and the time accumulation has a limit. It cannot be used as a general technological timer.
 
 For example, LVL2 of the control valve specifies 25 %, and the scale 0…100 % → 4000…20000 gives the code 8000. This is a request to the channel, not a proof of actual valve position. Checks for scaling, safe point, forcing, and timing are given in [plan LVL1](../tests/lvl1_en.md).
-
 
 ## An example of implementation
 

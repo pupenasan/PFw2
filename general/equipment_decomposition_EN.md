@@ -1,94 +1,83 @@
 [PFw2](../README.md) > [Equipment model](equipment_hierarchy_EN.md)
 
-# Equipment decomposition rules
+# Equipment decomposition recommendations
 
 [English](equipment_decomposition_EN.md) | [Українська](equipment_decomposition_UA.md)
 
+Decomposing an installation into several entities makes it possible to represent it through related objects with meaningful boundaries, their own data, and clear interactions. Smaller objects make algorithms easier to develop and programs easier to debug. PFw2 decomposition principles draw largely on the equipment model rules defined in ISA-88 and ISA-95.
 
+Besides reducing algorithmic complexity, this approach helps organize equipment control and maintenance around entities familiar to production personnel. A program is easier to understand when it works with the same objects as the people operating the plant. For example, a process algorithm can open a valve and check the result instead of processing its output, limit switches, travel time, and faults itself. This basic behavior is concentrated in the valve object and reused across its instances.
 
+ISA-88 describes some of the rules for identifying individual objects within the available equipment. This document uses those rules and adds explanations of how to choose object boundaries and review the resulting decisions. The objects' places in the role hierarchy are described in the [Equipment model](equipment_hierarchy_EN.md), and their software construction in the descriptions of [CM LVL2](../cm/lvl2_en.md) and [CM LVL1](../cm/lvl1_en.md).
 
-Decomposition is needed to represent the installation through objects with meaningful boundaries, own data, and understandable interactions. It is more convenient for the technological algorithm to open the valve and check the result than to independently process its output, limit switches, travel time and malfunctions. We concentrate this basic behavior in the valve object and reuse it for its instances.
+Status: working PFw2 recommendations. CM classification and the relationship between equipment and procedural control are aligned with the Equipment model. The following criteria support decisions; they do not require every object to have all the listed characteristics. Levels and their names are provided in the equipment hierarchy description. Common software representations for the work center, Unit, and EM, and rules for shared use still require agreement.
 
-The document explains how to choose object boundaries and check solutions. The place of objects in the role hierarchy is described in [Equipment models](equipment_hierarchy_EN.md), their software construction — in the descriptions [CM LVL2](../cm/lvl2_en.md) and [CM LVL1](../cm/lvl1_en.md).
+## Inputs for decomposition
 
-**Status: PFw working recommendations.** CM fixed limits and separation of procedures are aligned with the Equipment model. The criteria below help you make a decision; they do not establish the mandatory presence of all signs in each object. The names of the intermediate levels and the universal programming representation of the EM/Unit are still being negotiated.
+An installation diagram, an operating description, and equipment and signal lists are needed. The piping and instrumentation diagram (P&ID) describes process equipment and flows; electrical diagrams and device documentation describe the available means of control and monitoring. The process sequence description helps identify which parts are used together, independently, or jointly by several consumers. Inputs are discussed further in the [requirements analysis stage](../lifecycle/01_requirements_en.md).
 
-## 1. On the basis of which to carry out decomposition
+For each candidate object, it is useful to begin with a one-sentence explanation of its purpose: what it is, what capability it provides, and where its responsibility ends. A name on a diagram or a variable in a program is not sufficient on its own.
 
-A diagram of the installation, a description of its operation, and a list of equipment and signals are required. P&ID explains devices and flows, electrical schematics and device documentation - controls and controls are available. The description of the process sequence helps to see which parts are used together, independently or jointly by different consumers. The composition of inputs is discussed in more detail at [at the stage of problem analysis](../lifecycle/01_requirements_en.md).
+## Criteria and approaches for identifying an object
 
-For each candidate object, you should first explain its purpose in one sentence: what it is, what opportunity it provides, and where the line of responsibility passes. The very name on the diagram or the presence of a variable in the program is not enough for this.
+Decomposition may start from the installation as a whole, individual mechanisms, or a signal list, depending on the available information.
 
-## 2. Object selection criteria
+When a signal list is available, a convenient starting point is to identify technological variables (CM LVL1) — named signals with a technological role. A programmer often has an I/O or tag list before development begins. It can provide a starting point once each signal's purpose has been clarified. A technological variable's value may come from a physical input, a network exchange, or a calculation; a control value may be transmitted through the corresponding output or interface.
 
-It is practically convenient to first highlight the technological signals clearly defined by the frame CM LVL1, then typical tasks of the basic control of mechanisms CM LVL2. Then, based on the criteria below, we justify which of the rest of the equipment should be presented separately and what role it has: assembled CM LVL2, EM or Unit. This allows you to focus on meaningful boundaries, and not to repeatedly prove the need for each ending.
+Signals are grouped by the mechanisms they control or monitor. For example, the solenoid command and limit signals belong to a valve represented as CM LVL2.
 
-This is the order of the complete analysis, and not necessarily the sequence of each iteration. If the mechanisms are already known, you can start with a brief description of CM LVL2 and previous types, and refine the signals and the rest of the hierarchy further. With a ready-made list of I/O, a convenient start will be, on the contrary, the roles of CM and LVL1. Application options are given in [description of the formation of the equipment model](../lifecycle/02_equipment_model_en.md#iteration-entry-options).
+The criteria below then help justify which remaining equipment should be represented separately and its role: a composite CM LVL2, EM, or Unit.
 
-It is appropriate to single out an object when it represents an integral role of equipment that needs to be used, observed, or serviced separately. The criteria in table 1 help to check this.
+Alternative starting points are illustrated in the [equipment model development description](../lifecycle/02_equipment_model_en.md#iteration-entry-options).
 
-Table 1. Criteria for substantiating the boundaries of the equipment object.
+An object is worth identifying when it represents a coherent equipment role that needs to be used, observed, or maintained separately. The criteria in Table 1 help assess this choice.
 
-| Criterion | Questions about the object | How to apply |
-| --- | --- | --- |
-| Functional integrity | Is it possible to explain its purpose and output without listing all the internal signals? | The valve provides the ability to open or close the flow; its limit switches and control outputs provide this capability |
-| Own observable state | Need a holistic answer about the product's position, performance, availability or availability? | The state can be calculated from the signals; a separate step number or an explicit transition automaton is only required for appropriate behavior |
-| Controls and modes | Are there custom commands, conditions for their acceptance, or a choice of control source? | Helps to highlight the controlled mechanism; the observed object may not have control outputs or manual mode |
-| Diagnostics and recovery | Does it make sense to report the malfunction separately and explain to which equipment it belongs? | For example, incomplete opening of the valve or unreliable state of the container; there is no need to invent an alarm just for the sake of a separate object |
-| Interface and settings | Can its signals, parameters and rules of interaction be concentrated in a single description? | Other objects use the specified interface, and internal processing remains the responsibility of the owner |
-| Individual or shared use | Is this part used individually, in different operations, or by multiple consumers? | A weighty criterion for a dispenser or joint unit; separate production planning is not a requirement for each CM |
-| Own performance indicators | Do you need run time, number of activations, performance or other indicators of this particular part? | Reinforces the rationale for limits, but KPI are not required for every mechanism or signal |
+Table 1. Criteria for identifying an equipment object.
 
-We consider the criteria together and taking into account the level of detail. For a work center, completed production work, loading and performance indicators may be relevant; for valve — position control, transition control and diagnostics. For CM LVL1, a meaningful technological role of the signal and its processing contract is sufficient.
+| Criterion | What justifies identifying a separate object |
+| --- | --- |
+| Coherent function | It has a clear purpose and operating result |
+| Own state | Its position, readiness, or operating state needs to be known separately |
+| Control | It has its own commands, modes, or command execution conditions |
+| Diagnostics | Faults need to be detected and recovery organized separately |
+| Interface | Its signals, parameters, and interactions can usefully be grouped in one interface |
+| Use | It is used independently or by several consumers |
+| Operating indicators | Operating time, actuations, or throughput need to be recorded separately |
 
-## 3. Separate equipment from procedures
+The criteria are considered together, according to the object's purpose. Not every characteristic is required: for example, a monitoring object may have no control commands, and a valve may have no separate throughput indicators.
 
-equipment answers the question "how the work is performed", the procedure - "what actions are performed and in what sequence". The tank, measuring container, valve and stirrer belong to equipment. Cooking, measuring the dose, heating and draining are actions with its use.
+Object boundaries should allow each object to perform its task with only the necessary dependencies on others. Their shared work is organized through clear coordination. This means functional independence, rather than a requirement to execute in separate PLC tasks.
 
-The technological function helps to explain the purpose of equipment, but the name of the operation should not be substituted for the description of the object. In the equipment model, we show, for example, a dispenser and its composition; in the procedural model — execution of dosing with its conditions, parameters and completion. The connection between the models is defined explicitly by [principles of procedural control](../proc/README_EN.md).
+Intermediate objects should not be created merely to fill every hierarchy level. Each identified object must be justified by its purpose and responsibility.
 
-CM LVL2 and CM LVL1 do not have their own procedural control. Internal states, timers, or transitions do not make CM a procedural object. Likewise, using a tank in a recipe doesn't automatically mean it's role is EM or the Unit API.
+## Consider technological capabilities and procedural control
 
-## 4. Define composition and connections separately
+Decomposition requires an understanding of the process technology, the means of implementing it, and the actions those means must perform. Equipment objects are identified so that each has a clear purpose and supports a particular processing task.
 
-**Ownership** shows which equipment the object is part of. **Usage** shows who is using it. **Material or energy connection** shows the flow between objects. None of these connections by themselves grant permission to record commands or control outputs.
+An equipment object includes physical means and their associated control. Choosing its boundaries therefore requires identifying not only its mechanisms and signals but also the technological actions it can perform. For example, an equipment group may provide component dosing, while a Unit may provide a complete mixing cycle.
 
-We present the joint equipment as one copy and separately indicate its consumers. We do not duplicate the dispenser under each tank just because both use it. For exclusive use, you need to specify the order of request, busy, release and interrupt actions. The specific protocol of such an exchange belongs to the application contract.
+Equipment procedural elements describe the execution of technological actions, while procedural control ensures their execution in the defined order, taking transition and completion conditions into account. These capabilities belong to the equipment and can serve different production tasks.
 
-Physical proximity is not a sufficient basis for association. At the same time, independent drives and valves do not need to be hidden inside one software object just because they are installed on a common machine. Borders are checked by their own responsibility and interfaces.
+Equipment procedural elements may be initiated by an operator, a coordination program, or recipe control. If a recipe is used, it defines requirements for a particular production, and its procedural part uses the corresponding equipment capabilities. A recipe is not a prerequisite for identifying an equipment object or applying procedural control. In PFw2, this approach applies to batch and other types of production.
 
-In a composition scheme, nesting shows belonging. Use connections and streams are shown separately or explained in a table. The figure or table has a caption and an unambiguous explanation of the types of connections. The hierarchy does not specify the nesting of FB calls, the order of execution, or the automatic propagation of states and commands.
+The nature of control is therefore one of the decomposition criteria. A control module (CM) provides basic control of a mechanism or group of mechanisms without its own procedural control. Identifying an equipment module (EM) requires justification of a processing action and responsibility for performing it; identifying a Unit requires justification of a complete process stage. Merely grouping several mechanisms or having an internal state machine does not establish these classifications. Neither CM LVL1 nor CM LVL2 has its own procedural control. A composite CM may contain other CM LVL2 and CM LVL1 technological variables while remaining at LVL2.
 
-## 5. Adhere to the limits of PFw levels
+Decomposition should establish which actions equipment performs independently, which commands and parameters it receives, and which outcome it reports. Equipment boundaries are chosen according to stable technological capabilities. Changes to the product, recipe parameters, or the order in which these capabilities are used do not, by themselves, require different equipment objects. The relationship between equipment, equipment procedural elements, and recipes is explained further in the [procedural control principles](../proc/README_EN.md).
 
-The managed mechanism or observable base control object with its own contract is represented as CM LVL2. Technological signals with a defined role are CM LVL1. Their addresses, I/O modules, and execution tasks are implementation-specific and do not indicate technological parents. Individual channel level CM LVL0 is not restored.
+## Distinguish equipment composition from its use
 
-A stacked CM can contain other CM LVL2 and CM LVL1 and still remain a LVL2. Aggregation itself does not form EM or a new LVL. An intermediate object should be created when it has an explained role and responsibility, and not to fill all levels of the tree.
+For each object, specify the equipment it belongs to. For example, a valve belongs to a dosing device. These relationships form the equipment hierarchy.
 
-Signal ownership and software access to it are different issues. Role communication can lead directly to higher equipment, but higher-level technological logic uses LVL2 interfaces. If a signal is to be used in such logic, the corresponding object and its interface should be defined. Fallback variables without a technology role remain in the registry and service representation without an artificial parent in Equipment.
+If equipment is used by several objects, it should be placed in the part of the hierarchy common to them. For example, a dosing device supplying a component to two tanks may belong to the work center containing those tanks. The dosing device is represented once, and each tank is identified as a potential user. If simultaneous use is not possible, control should provide coordination of the dosing device's occupancy.
 
-## 6. Check the limits on examples of use
+A pipe connection does not mean that one object belongs to another. It shows where material can flow. Equipment composition, use, and material and energy flows should therefore be shown separately.
 
-Tested examples of PFw implementations show that an object can represent an apparatus with a small set of signals and a computable state. Such an object is not required to have an operating automaton with a step number. Another example is a machine and its drive, which have separate data and handlers. The procedural phase coordinates them through commands and states. This confirms the possibility of different object boundaries, rather than specifying a ready-made structure for any machine.
+## Decomposition result
 
-For the demonstration installation, the applicability of the criteria is explained in table 2. The final model is developed on [steps 2](../lifecycle/02_equipment_model_en.md).
+The result of decomposition is an equipment model defining each identified object's designation, purpose, technological capabilities, composition, and place in the hierarchy. The accepted classification is also recorded: CM LVL1, CM LVL2, EM, Unit, and so on. Relationships describing the use of shared equipment are recorded separately.
 
-Table 2. Application of the criteria to the demonstration installation.
+The model may be presented as a hierarchy diagram and a list of objects with short descriptions. These should explain why each object is identified separately, its function, and the equipment it belongs to. Questions for which there is not yet enough information remain open.
 
-| Part of the installation | What justifies the allocation | What else needs to be specified |
-| --- | --- | --- |
-| Shut-off valve with end caps | Integrated position management, team's own result and diagnostics; signals have roles in the same mechanism | The method of controlling influence, the conditions of movement control and recovery |
-| Tank with a strap | A separate apparatus, a recipe and a complete batch processing cycle, own measurements and mechanisms; work may overlap with another tank | In the working example, Unit is proposed; the specific measurement presentation and interface are still being developed |
-| Measuring container with valves | Separate equipment, basic control of filling and emptying, own state and the possibility of accounting for the fact of the portion | In the example, the assembled CM LVL2 is proposed; the task of submitting N portions remains with procedural coordination |
-| Joint dosage installation | Auxiliary work of serving a given number of portions, own result and coordination of a common resource; ready batch is not produced here | In the example, a EM is proposed with two stacked CM; its selection does not follow from aggregation alone |
-| Common three-way valve | One physical mechanism with its own position confirmations required by different consumers | The owner of the control and coordination of the choice of direction using dispensers |
+The resulting model supports subsequent definition of types, interfaces, and control algorithms. Object boundaries may be refined during this work. Decomposition is revisited if responsibility is duplicated or some required functions have not been assigned to any object.
 
-## 7. Decomposition results and subsequent works
-
-For each object, we get a symbolic designation, purpose, boundary justification, composition and ownership, usage relationships, and known signals. Disagreeing roles and boundaries are left clearly open.
-
-Objects with the same interface purpose and behavior are grouped by type. A type and an instance are distinguished: a type describes a joint contract, an instance has its own signals, parameters, and state. At step 2, we compile a list of types and instances with known features; on [steps 3](../lifecycle/03_interfaces_and_behavior_en.md) we define detailed interfaces and behavior. PFw does not install a ready list of LVL2 types; implementations may be provided by an additional library.
-
-The received information can already be recorded as masterdata artifacts. The format of their presentation does not replace the justification of the boundaries of the object. [Summary of masterdata](../lifecycle/04_project_data_en.md) summarizes and validates accumulated solutions before deployment.
-
-Decomposition is reviewed if interfaces or scenarios show a contradiction: several consumers manage the same output, boundaries hide an independent mechanism, the object mixes basic and procedural control, or its purpose cannot be explained. We display the changes in a consistent manner in the scheme, type information and masterdata.
+A worked example is provided in the [description of equipment model development for the demonstration installation](../lifecycle/02_equipment_model_en.md).

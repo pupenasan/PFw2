@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pou xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="TQMS" pouType="program">
+        <interface />
+        <body>
+          <ST>
+            <html:xhtml>SYS.PLCCFG.TQMS := SYS.PLCCFG.TQMS + 5;</html:xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>PROGRAM TQMS
+VAR
+END_VAR
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>853d9b4f-3442-408c-aaa3-5da48afb827b</ObjectId>
+          </data>
+        </addData>
+      </pou>

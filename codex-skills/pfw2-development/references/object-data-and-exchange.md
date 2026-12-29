@@ -15,7 +15,7 @@ These are interface/data distinctions, not a proposal for a new top-level inform
 
 ## Identity and Type
 
-`ID : UDINT` is generated as `HASH(ObjectName)` from the symbolic equipment/variable name, not manually assigned. Renaming changes identity and requires coordinating saved settings and external references. Hashing does not guarantee uniqueness; check collisions within the exchange set. A generated LVL1 display index is separate from object identity.
+`ID : UDINT` is generated as `HASH(ObjectName)` from the symbolic equipment/variable name, not manually assigned. Renaming changes identity and requires coordinating saved settings and external references. Hashing does not guarantee uniqueness; check each physical PLC across tasks and areas in two separate namespaces, one for all CM LVL1 types and one for CM LVL2 and higher equipment. Reject zero and duplicate IDs within each namespace without automatic renumbering. Task and area ID zero remain valid defaults. A generated LVL1 display index is separate from object identity.
 
 PFw2 does not use `CLSID` as its universal class identifier. Type is described by masterdata and the matching structures/handler; `EQTNAME` is the human-readable type link, while `EQTID` derives program identifiers. Parameter bits select behavior variants. Residual legacy procedural declarations containing `CLSID` do not establish a PFw2 equipment rule.
 

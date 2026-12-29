@@ -1,0 +1,351 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="EQ_STA">
+        <baseType>
+          <struct>
+            <variable name="P0">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> виставляється в 1 на один цикл при активації кроку</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="RMT">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> дистанційний режим, 0 - місцеивй</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="MAN">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 ручний режим зі SCADA, 0 - автоматичний</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="OPNING">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - відкривається </html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CLSING">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - закривається</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="STRTING">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - запускається</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="STPING">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - зупиняється</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="OPND">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - відкритий на 100%</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="OPND30">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - відкритий на 30%</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="OPND70">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - відкритий на 70%</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CLSD">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - закритий</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="STRTD">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - запщуений в роботі</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="STPD">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - зупинений</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="SMLON">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - імітація</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="RDY">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - готовність - подане живлення</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="ISDBG">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - знаходиться в наладці</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="ISBLCKM">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - заблоковано за причини неготовності наступного ВМ </html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="BLCK">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - заблоковано по причині аварії, розблоковується тільки командою</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="FRC">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - є хоча б одна форосван змінна</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="QYS">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - живлення по місцю є на сервісному вимикачу QYS1</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="RMTREADY">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - готовність до роботи у віддаленому режимі </html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="DSBL">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - є хоча б одна незадіяна змінна</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="PRODIN">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - продукт на вході </html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="PRODOUT">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - продукт на виході</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="INROUTE">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - обладнання в маршруті</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="PRESTART">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - триває передпускова затрикма</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="RVRSREQ">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - збережений запит старту в реверсному напрямку</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="MVNGTO">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - рухається в задану позицію</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="LSH">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - верхній рівень </html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="LSM">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - середінй рівент </html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="LSL">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - нижній рівень</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="NEEDTOCLEAN">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - потрібне очищення</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CLEANING">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - очищення виконується</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="ISCLEAN">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 - чистоту підтверджено</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="STA33">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="STA34">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="STA35">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="STA36">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE EQ_STA :
+STRUCT
+	P0          : BOOL; // виставляється в 1 на один цикл при активації кроку
+	RMT         : BOOL; // дистанційний режим, 0 - місцеивй
+	MAN         : BOOL; // 1 ручний режим зі SCADA, 0 - автоматичний
+	OPNING      : BOOL; // 1 - відкривається 
+	CLSING      : BOOL; // 1 - закривається
+	STRTING     : BOOL; // 1 - запускається
+	STPING      : BOOL; // 1 - зупиняється
+	OPND        : BOOL; // 1 - відкритий на 100%
+	OPND30      : BOOL; // 1 - відкритий на 30%
+	OPND70      : BOOL; // 1 - відкритий на 70%
+	CLSD        : BOOL; // 1 - закритий
+	STRTD       : BOOL; // 1 - запщуений в роботі
+	STPD        : BOOL; // 1 - зупинений
+	SMLON       : BOOL; // 1 - імітація
+	RDY         : BOOL; // 1 - готовність - подане живлення
+	ISDBG       : BOOL; // 1 - знаходиться в наладці
+	ISBLCKM     : BOOL; // 1 - заблоковано за причини неготовності наступного ВМ 
+	BLCK        : BOOL; // 1 - заблоковано по причині аварії, розблоковується тільки командою
+	FRC         : BOOL; // 1 - є хоча б одна форосван змінна
+	QYS         : BOOL; // 1 - живлення по місцю є на сервісному вимикачу QYS1
+	RMTREADY    : BOOL; // 1 - готовність до роботи у віддаленому режимі 
+	DSBL        : BOOL; // 1 - є хоча б одна незадіяна змінна
+	PRODIN      : BOOL; // 1 - продукт на вході 
+	PRODOUT     : BOOL; // 1 - продукт на виході
+	INROUTE     : BOOL; // 1 - обладнання в маршруті
+	PRESTART    : BOOL; // 1 - триває передпускова затрикма
+	RVRSREQ     : BOOL; // 1 - збережений запит старту в реверсному напрямку
+	MVNGTO      : BOOL; // 1 - рухається в задану позицію
+	LSH         : BOOL; // 1 - верхній рівень 
+	LSM         : BOOL; // 1 - середінй рівент 
+	LSL         : BOOL; // 1 - нижній рівень
+	NEEDTOCLEAN : BOOL; // 1 - потрібне очищення
+	CLEANING    : BOOL; // 1 - очищення виконується
+	ISCLEAN     : BOOL; // 1 - чистоту підтверджено
+	STA33       : BOOL;
+	STA34       : BOOL;
+	STA35       : BOOL;
+	STA36       : BOOL;
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>4486cb7b-75f2-4eb3-b130-828a2f5d8239</ObjectId>
+          </data>
+        </addData>
+      </dataType>

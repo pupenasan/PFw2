@@ -1,0 +1,91 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="EQ_BUF">
+        <baseType>
+          <struct>
+            <variable name="ID">
+              <type>
+                <UDINT />
+              </type>
+              <documentation>
+                <html:xhtml> 0 Унікальний ідентифікатор завантаженої в буфер змінної</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="REQID">
+              <type>
+                <UDINT />
+              </type>
+              <documentation>
+                <html:xhtml> 2 Ідентифікатор запиту (рандомайзом від клієнту)</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CMD">
+              <type>
+                <UINT />
+              </type>
+              <documentation>
+                <html:xhtml> 4 команда </html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="PRM">
+              <type>
+                <array>
+                  <dimension lower="0" upper="1" />
+                  <baseType>
+                    <DWORD />
+                  </baseType>
+                </array>
+              </type>
+              <documentation>
+                <html:xhtml> 6,8 бітові параметри </html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="R_PRM">
+              <type>
+                <array>
+                  <dimension lower="0" upper="31" />
+                  <baseType>
+                    <REAL />
+                  </baseType>
+                </array>
+              </type>
+              <documentation>
+                <html:xhtml>10 </html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="HASH">
+              <type>
+                <UDINT />
+              </type>
+            </variable>
+            <variable name="RESPID">
+              <type>
+                <UDINT />
+              </type>
+              <documentation>
+                <html:xhtml> 74 ідентифікатор відповіді, дубль REQID для перевірки цілісності</html:xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE EQ_BUF :
+STRUCT
+    ID : UDINT;         	// 0 Унікальний ідентифікатор завантаженої в буфер змінної
+    REQID: UDINT;       	// 2 Ідентифікатор запиту (рандомайзом від клієнту)
+	CMD : UINT;         	// 4 команда 
+	PRM: ARRAY [0..1] OF DWORD;			// 6,8 бітові параметри 
+	R_PRM: ARRAY [0..31] OF REAL ; //10 
+	HASH   : UDINT;
+	RESPID : UDINT;     	// 74 ідентифікатор відповіді, дубль REQID для перевірки цілісності
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>f6698f97-c2cd-4bd7-bd57-49c1b60233f2</ObjectId>
+          </data>
+        </addData>
+      </dataType>

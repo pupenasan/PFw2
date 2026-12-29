@@ -2,6 +2,8 @@
 
 ## Scope and design sequence
 
+For EMs, Units and Process Cells, recommend an equipment operational state machine only for aggregated basic control, following composite CM LVL2 rules. This is design guidance, not a prohibition. If the equipment also performs procedural control, it can implement both functions directly. Keep equipment transitions distinct from procedural state transitions. Do not invent a subordinate CM just to host basic control or infer a mandatory state machine from the hierarchy level.
+
 The human description is `general/FSM.md` in the PFw2 documentation repository. It describes equipment behavior, not merely a transition engine. Start with the equipment function and interface, configurations of feedback, commands and modes; then define functional elements, their states, transitions, actions and interaction.
 
 A functional element has a clear responsibility and one active state in its own state machine at a time. One equipment object can contain cooperating operational, alarm, mode/source-selection and communication state machines. Their combined state is exposed through statuses. Mutual exclusion applies within a particular machine, not across all EQ_STA bits. Derived boolean statuses do not necessarily require separate stateful machines. Functional decomposition alone does not add hierarchy objects.

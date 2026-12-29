@@ -1,0 +1,202 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="PLC_ALM1">
+        <baseType>
+          <struct>
+            <variable name="NWALM">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> =1 - є нова тривога</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="ALMNACK">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> =1 - біт підтвердження тривоги</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="NWWRN">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> =1 - є нове попередження</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="WRNNACK">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> =1 - біт підтвердження попередження</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="NWBAD">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> =1 - є нова тривога недостовірності даних</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="BADNACK">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> =1 - біт підтвердження тривоги недостовірності даних</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="NWBLCK">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> =1 - є нове блокування </html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="EMCYSTP">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> =1, аварійний зупин (грибок)</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="PLCERR">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> =1 - є помилка звязку з сусідні ПЛК в парі (для теплого резерування)</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CONHIERR">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> =1 – єпомилка звязку з верхнім рівнем</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="BELLMAN">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> =1 - увімкунти короткий гудок перед ручним пуском</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="BELLPROCSTRT">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml>=1 - увімкнути гудок перед запуском процедури </html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="BELLON">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml>=1 - звучить принймані одне звукове оповіщення</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="BELLALM">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> =1 - увімкнути звукове оповіщення про нову критичну тривогу AL1</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="BELLBAD">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="FALSE" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> =1 - увімкнути звукове оповіщення про нову тривогу недостовірності AL3</html:xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE PLC_ALM1 :
+STRUCT
+	NWALM        : BOOL := FALSE; // =1 - є нова тривога
+	ALMNACK      : BOOL := FALSE; // =1 - біт підтвердження тривоги
+	NWWRN        : BOOL := FALSE; // =1 - є нове попередження
+	WRNNACK      : BOOL := FALSE; // =1 - біт підтвердження попередження
+	NWBAD        : BOOL := FALSE; // =1 - є нова тривога недостовірності даних
+	BADNACK      : BOOL := FALSE; // =1 - біт підтвердження тривоги недостовірності даних
+	NWBLCK       : BOOL := FALSE; // =1 - є нове блокування 
+	EMCYSTP      : BOOL := FALSE; // =1, аварійний зупин (грибок)
+	PLCERR       : BOOL := FALSE; // =1 - є помилка звязку з сусідні ПЛК в парі (для теплого резерування)
+	CONHIERR     : BOOL := FALSE; // =1 – єпомилка звязку з верхнім рівнем
+	BELLMAN      : BOOL := FALSE; // =1 - увімкунти короткий гудок перед ручним пуском
+	BELLPROCSTRT : BOOL := FALSE; //=1 - увімкнути гудок перед запуском процедури 
+	BELLON       : BOOL := FALSE; //=1 - звучить принймані одне звукове оповіщення
+	BELLALM      : BOOL := FALSE; // =1 - увімкнути звукове оповіщення про нову критичну тривогу AL1
+	BELLBAD      : BOOL := FALSE; // =1 - увімкнути звукове оповіщення про нову тривогу недостовірності AL3
+	
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>39678909-3ee6-4f47-bd99-d18aafcaca23</ObjectId>
+          </data>
+        </addData>
+      </dataType>

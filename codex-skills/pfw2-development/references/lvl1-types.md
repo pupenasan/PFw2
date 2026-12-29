@@ -1,6 +1,6 @@
 # LVL1 Type Descriptions and Verified Implementation Basis
 
-Use with [lvl1-vars.md](lvl1-vars.md). CM LVL1 types remain Control Modules without own ISA-88 procedural control. Only LVL2 consumes them in technological logic. Process object handlers independently in the same task context; configure call order explicitly. Do not confuse role parentage with call nesting.
+Use with [lvl1-vars.md](lvl1-vars.md). CM LVL1 types remain Control Modules without own ISA-88 procedural control. Equipment objects, including EM, Unit and Work Center, may consume their own signals directly through the agreed LVL1 interface. Preserve subordinate CM LVL2 responsibility and follow the ownership/service limits in [lvl1-vars.md](lvl1-vars.md). Process object handlers independently in the same task context; configure call order explicitly. Do not confuse role parentage with call nesting.
 
 ## Documentation and evidence scope
 
@@ -36,11 +36,11 @@ Retain DISAL: ANALOG_ALARM reads NOT AIVAR.STA.DISAL in bValid, and VARSTA_TO_HM
 
 ## Common quality and debug behavior
 
-All seven set ALBAD from CHBAD; do not invent automatic analog range diagnostics. LVL2 owns technological alarms and their consequences. ALBADL is set when ENBL AND ALBAD AND TQ >= 10. Only the ELSIF branch clears it for NOT ENBL or CMDACK, so an active set condition wins over acknowledgement. CMDACK is cleared after handling. The startup time threshold is example-specific.
+In the previous example all seven set ALBAD from CHBAD even in simulation. Apply the [simulation contract](lvl1-vars.md) when adapting them; do not invent automatic analog range diagnostics. The equipment owner handles technological alarms and their consequences. ALBADL is set when ENBL AND ALBAD AND TQ >= 10. Only the ELSIF branch clears it for NOT ENBL or CMDACK, so an active set condition wins over acknowledgement. CMDACK is cleared after handling. The startup time threshold is example-specific.
 
 VARHMI has V : REAL, STA : WORD, VPRC : UINT. VARSTA_TO_HMI publishes only bits 0..4 = V/FRC/DISAL/ENBL/ALBAD; bits 5..15 are FALSE. DUMMY, SML and ALBADL are not exposed by this mapping. Do not claim fields are published solely because they exist internally.
 
-Supported handlers consume service command bits 10 (set), 11 (MIN), 12 (MAX), 13 (force), 14 (unforce); writing the packed status clears these command bits. Unforce follows force and wins when both are present. Command support varies by type. Service/debug transport does not turn LVL1 into an independent operator HMI object; normal operator forcing is via LVL2.
+Supported handlers consume service command bits 10 (set), 11 (MIN), 12 (MAX), 13 (force), 14 (unforce); writing the packed status clears these command bits. Unforce follows force and wins when both are present. Command support varies by type. Service/debug transport does not turn LVL1 into an independent operator HMI object. The project chooses where to offer forcing controls, for example on an LVL2 faceplate.
 
 Only AQFN updates VPRC. DIFN/DQFN publish BOOL as 0/1; WIFN/WQFN publish the unsigned word as REAL. DWIFN's REAL debug path cannot exactly represent all DINT values (for a 32-bit REAL, consecutive integer precision is limited to magnitude 2^24). Keep exact integer exchange separate when required.
 
@@ -50,7 +50,7 @@ Only AQFN updates VPRC. DIFN/DQFN publish BOOL as 0/1; WIFN/WQFN publish the uns
 - DQFN: first scan initializes timing and sets ENBL. Normal output is DQ := V; force uses SET/STA.V or held VPREV, MIN/MAX 0/1. **No NOT ENBL output gate and no SML isolation branch.** General unused-output safety needs integration/adaptation; ENBL alone does not switch this output off. Time fields remain handler memory.
 - AIFN: maps raw INT linearly to engineering REAL, then calls A_FLTR unless forced/simulated. No clamp or range-fault detection. Near-zero engineering span is replaced with 0..100; raw absolute span <1000 is replaced with 0..20000. Force accepts service V or LOENG/HIENG; SML bypasses sampling. STA.V means >5% of engineering span; VPRC is not written. **T_PREV is initialized but not updated at end.** A_FLTR uses previous + dT/(T_FLTSP*0.001+dT)*(input-previous), or direct input for nonpositive T_FLTSP. With dT from a millisecond clock, units and actual time response require validation. Do not claim a verified cycle-independent filter constant.
 - AQFN: same scale repairs; limits V to numerical engineering bounds and SCALEOUT maps to INT. Force has priority; otherwise NOT ENBL sets V := LOENG (not necessarily numerical minimum for reverse scales). No filtering/rate limiting. No SML isolation branch. Publishes VPRC clamped to 0..100 and STA.V for >5%. Time updates each call, but negative raw values are stored in unsigned STEP1 as zero, limiting change-time tracking.
-- WIFN: always V := WI; publishes V<>0 and quality. **No force/service-set command handling or simulation hold**, despite common flags. SET/SML are cleared. No filter, scaling or byte reordering.
+- WIFN in the previous implementation only: always V := WI; publishes V<>0 and quality. **No force/service-set command handling or simulation hold**, despite common flags. SET/SML are cleared. No filter, scaling or byte reordering.
 - WQFN: normal WQ := V; NOT ENBL sets zero unless forced. Force accepts service V via REAL_TO_DINT then clamps to 0..65535, MIN=0, MAX=FFFF; MAX is applied last if concurrent. Clamp after conversion does not protect conversion of invalid/extreme REAL inputs. No SML output isolation. Zero/FFFF are numeric values, not universal safe commands for arbitrary device profiles.
 - DWIFN: normal V := DWI, force service SET converts REAL_TO_DINT, no MIN/MAX; SML bypasses sampling when not forced. Clears SML and sets SET result. STA.V is not assigned; do not assume V<>0. No timing memory or unused delta-time calculation in the reduced description. No scaling/filter/register assembly.
 

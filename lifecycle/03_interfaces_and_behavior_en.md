@@ -4,8 +4,7 @@
 
 [English](03_interfaces_and_behavior_en.md) | [Українська](03_interfaces_and_behavior_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of the lifecycle method](README_EN.md) is pending.
 
 At step 2, we get equipment types and their instances. Here, for each type, we define a contract: what signals it receives and forms, what commands it accepts, what it reports on its state, what parameters it has and how it behaves.
 

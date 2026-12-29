@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="DIVAR">
+        <baseType>
+          <struct>
+            <variable name="STA">
+              <type>
+                <derived name="VAR_STA" />
+              </type>
+            </variable>
+            <variable name="PRM">
+              <type>
+                <derived name="VAR_PRM" />
+              </type>
+            </variable>
+            <variable name="V">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="T_FLTSP">
+              <type>
+                <UINT />
+              </type>
+              <initialValue>
+                <simpleValue value="5" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> час фільтрації в 0.1 сек</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="T_PREV">
+              <type>
+                <UDINT />
+              </type>
+            </variable>
+            <variable name="T_STEP1">
+              <type>
+                <UDINT />
+              </type>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE DIVAR :
+STRUCT
+	STA: VAR_STA;
+	PRM: VAR_PRM;
+	V: BOOL;
+	T_FLTSP : UINT := 5;     // час фільтрації в 0.1 сек
+	T_PREV: UDINT;
+	T_STEP1: UDINT;  
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>5cc17279-9c2c-4635-9233-8f8790c66fbc</ObjectId>
+          </data>
+        </addData>
+      </dataType>

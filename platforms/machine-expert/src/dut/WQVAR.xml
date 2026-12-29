@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="WQVAR">
+        <baseType>
+          <struct>
+            <variable name="STA">
+              <type>
+                <derived name="VAR_STA" />
+              </type>
+            </variable>
+            <variable name="PRM">
+              <type>
+                <derived name="VAR_PRM" />
+              </type>
+            </variable>
+            <variable name="V">
+              <type>
+                <WORD />
+              </type>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE WQVAR :
+STRUCT
+	STA: VAR_STA;
+	PRM: VAR_PRM;
+	V: WORD;
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>6c472735-b58e-47f1-917f-519cdc831293</ObjectId>
+          </data>
+        </addData>
+      </dataType>

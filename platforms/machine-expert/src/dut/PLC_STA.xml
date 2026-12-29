@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="PLC_STA">
+        <baseType>
+          <struct>
+            <variable name="ALDIS">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> =1 – є хоча б одна відключена тривога</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="SMLALL">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> =1 – все в режимі в імітації, примушує усі CM перейти в режим імітації</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="SCN1">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> =1 – перший скан</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CMDACK">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> =1 - підтвердження команди, команда пройшла через весь цикл задачі і отримана усіма	</html:xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE PLC_STA :
+STRUCT
+	// не актуально BLK: BOOL; // =1 – є хоча б один заблокований ВМ
+	ALDIS: BOOL; // =1 – є хоча б одна відключена тривога
+	// не актуально FRC: BOOL; // =1 - йде опитування по мережі (MODBUS або аналогічній) засобів віддаленого вводу/виводу
+	SMLALL: BOOL; // =1 – все в режимі в імітації, примушує усі CM перейти в режим імітації
+	// не актуально DISP: BOOL; // =1 – хоча б один елемент в режимі ручного управління
+	SCN1: BOOL; // =1 – перший скан
+	CMDACK: BOOL; // =1 - підтвердження команди, команда пройшла через весь цикл задачі і отримана усіма	
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>df179806-e446-41e9-8a3d-062c239f12fa</ObjectId>
+          </data>
+        </addData>
+      </dataType>

@@ -2,9 +2,6 @@
 
 [English](lvl2_en.md) | [Українська](lvl2_uk.md)
 
-
-
-
 This is a verification plan, not an execution report. Component description: [CM LVL2](../cm/lvl2_en.md). General rules: [PFw2 testing](README_EN.md).
 
 ## Conditions
@@ -42,7 +39,7 @@ For the reviewed `driveFB`, record cycle by cycle: current mode and derived valu
 ## Mirrored simulator checks
 
 1. Compare parameter names, types, directions and actual bindings of the main handler and simulator. Criterion: both use the same instances; differences in FC/FB form, function result and private memory do not violate mirrored parameters.
-2. Without physical control, test simulation entry/exit, call order, SML and forcing priority. Criterion: no unagreed source overwrites the model and no physical action occurs; leaving simulation restores the agreed source.
+2. On a bench with physical outputs isolated, verify call order, `SML` and forcing priority. Inputs retain simulated values unless forced. Output handlers still pass computed values. Simulation itself does not isolate outputs.
 3. Run the main handler and simulator together, issue start/stop and then hold RUN in a failed state. Criterion: the main algorithm forms its own states and alarms; the simulator does not repair them by direct writes.
 4. Assign different delays/positions to two objects, change model-call period and test a missed call. Criterion: isolated memory, timing consistent with defined resolution and no dependence on unagreed access to the control automaton. Mark timing scenarios inapplicable for an instantaneous model.
 

@@ -4,9 +4,6 @@
 
 [English](aivar_en.md) | [Українська](aivar_uk.md)
 
-
-
-
 ## Purpose and use
 
 `AIVAR` represents the measured value in engineering units: pressure, temperature, level, flow, etc. Raw code transformations and filtering are performed before the equipment value is used. This allows the LVL2 to work with the magnitude and its quality through a consistent interface.
@@ -58,12 +55,13 @@ For `FRC = TRUE`, the priority is forcing: the set-value command takes `VARHMI.V
 
 ## Quality and service display
 
-`ALBAD` is copied from `CHBAD`; the stored fault is processed by [common rule](lvl1_en.md). A value in itself does not become reliable because of what lies within the scale.
+`ALBAD` is copied from `CHBAD` only when `SML = FALSE`; the stored fault is processed by [common rule](lvl1_en.md). A value in itself does not become reliable because of what lies within the scale.
+
+**Quality during simulation.** With `STA.SML = TRUE`, preserve the model's `STA.ALBAD` by skipping the assignment from `CHBAD`. Clear `STA.SML` after processing. On the next call without simulation, sample channel quality again. Forcing alone does not override quality. The earlier ST example below copies quality unconditionally and requires adaptation.
 
 `STA.V` is set when the relative position of `V` in the scale exceeds 5 %. This is a compact Boolean feature, not a technological alarm and not a quality feature. `SET` indicates acceptance of installation service command. `VARHMI` publishes `V` and the packaged state; field `VPRC` in the checked `AIFN` is not written, although the percentage is calculated locally.
 
 For pump outlet pressure, LVL2 receives `V` in bars and `ALBAD`, decides whether the value is allowed to be used, and generates the required process alarms. The procedure for matching the scale, time behavior and forcing is given in [plan LVL1](../tests/lvl1_en.md).
-
 
 ## An example of implementation
 

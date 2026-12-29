@@ -4,9 +4,6 @@
 
 [English](wivar_en.md) | [Українська](wivar_uk.md)
 
-
-
-
 ## Purpose and use
 
 `WIVAR` transmits to LVL2 an input 16-bit word: for example, a network drive status word or a device code. It stores the value as `WORD` and adds a quality attribute. The meaning of the bits and codes is interpreted by the equipment or the agreed device profile adapter, not by the universal word handler.
@@ -26,9 +23,15 @@ Table 1. Data and interface
 
 ## Signal processing
 
-Each call is executed by `V := WI`, with no scaling, filtering, or byte shuffling. `STA.V` is equal to `V <> 0`, `ALBAD` is copied from `CHBAD`, `SET` and `SML` are reset. The stored malfunction is processed according to [common rule](lvl1_en.md).
+Under the agreed contract, `WIVAR` supports the same service commands as `WQVAR`. While `STA.FRC` is active, `SET` converts a finite, DINT-representable `VARHMI.V` to `DINT`, clamps it to 0…65535 and stores it as `WORD`. `MIN` selects `16#0000` and `MAX` selects `16#FFFF`. Apply `SET`, `MIN` and `MAX` in that order. The last active command wins.
 
-The handler **does not have forcing or mock value holding branches**. It does not read installation, MIN/MAX, enable or disable forcing service commands. Installing `STA.FRC` or `STA.SML` alone does not protect `V` from subsequent `V := WI`. Such use requires a separately agreed adaptation; not all LVL1 should be attributed the same capabilities.
+`STA.SET` reports whether any of the three commands was accepted during this call. With forcing active and no new command, retain the forced word regardless of `WI` or the simulated value.
+
+With `STA.FRC = FALSE` and `STA.SML = TRUE`, `WIFN` preserves all 16 bits supplied by the model in `VARCFG.V` and skips sampling `WI`. Otherwise normal sampling uses `V := WI` without scaling, filtering or byte reordering. In all modes `STA.V` indicates `V <> 0`.
+
+**Quality during simulation.** With `STA.SML = TRUE`, preserve the model's `STA.ALBAD` by skipping the assignment from `CHBAD`. Clear `STA.SML` after processing. On the next call without simulation, sample channel quality again. Forcing alone does not override quality. The earlier ST example below copies quality unconditionally and requires adaptation.
+
+**Implementation difference.** The example below always executes `V := WI` and clears `SML` and `SET`. It still needs both value forcing and simulation hold.
 
 ## Quality and service display
 
@@ -36,8 +39,7 @@ The handler **does not have forcing or mock value holding branches**. It does no
 
 For example, `16#0005` can mean two bits are set. What states they represent is defined by the device profile. Lack of communication should be conveyed through quality; the numeric value 0 is not a sufficient indication of failure by itself.
 
-Checks for transmission of all bits, quality, and absence of undeclared modes are given in [plan LVL1](../tests/lvl1_en.md).
-
+See the [LVL1 tests](../tests/lvl1_en.md) for sampling, forcing and quality checks.
 
 ## An example of implementation
 

@@ -4,8 +4,7 @@
 
 [English](07_operation_and_changes_en.md) | [Українська](07_operation_and_changes_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of the lifecycle method](README_EN.md) is pending.
 
 During maintenance, it is necessary to understand the state of objects and maintain consistency of requirements, project data, program and operator representation after changes.
 

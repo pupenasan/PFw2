@@ -4,8 +4,7 @@
 
 [English](prmprc_en.md) | [Українська](prmprc_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of procedural, recipe and coordination control](README_EN.md) is pending.
 
 ## Purpose and use
 

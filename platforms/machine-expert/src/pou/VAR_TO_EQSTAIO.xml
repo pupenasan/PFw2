@@ -1,0 +1,145 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pou xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="VAR_TO_EQSTAIO" pouType="function">
+        <interface>
+          <returnType>
+            <BOOL />
+          </returnType>
+          <inputVars>
+            <variable name="N">
+              <type>
+                <USINT />
+              </type>
+              <documentation>
+                <html:xhtml>номер IO </html:xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION VAR_TO_EQSTAIO : bool
+VAR_INPUT
+	N: USINT; //номер IO 
+END_VAR
+VAR
+	BitNo : USINT;
+END_VAR
+VAR_IN_OUT
+	VARSTA : VAR_STA;
+	EQHMISTA: DWORD;
+	EQCORE: MACHCORE; 
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <localVars>
+            <variable name="BitNo">
+              <type>
+                <USINT />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION VAR_TO_EQSTAIO : bool
+VAR_INPUT
+	N: USINT; //номер IO 
+END_VAR
+VAR
+	BitNo : USINT;
+END_VAR
+VAR_IN_OUT
+	VARSTA : VAR_STA;
+	EQHMISTA: DWORD;
+	EQCORE: MACHCORE; 
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+          <inOutVars>
+            <variable name="VARSTA">
+              <type>
+                <derived name="VAR_STA" />
+              </type>
+            </variable>
+            <variable name="EQHMISTA">
+              <type>
+                <DWORD />
+              </type>
+            </variable>
+            <variable name="EQCORE">
+              <type>
+                <derived name="MACHCORE" />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION VAR_TO_EQSTAIO : bool
+VAR_INPUT
+	N: USINT; //номер IO 
+END_VAR
+VAR
+	BitNo : USINT;
+END_VAR
+VAR_IN_OUT
+	VARSTA : VAR_STA;
+	EQHMISTA: DWORD;
+	EQCORE: MACHCORE; 
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inOutVars>
+        </interface>
+        <body>
+          <ST>
+            <html:xhtml>BitNo := (n - 1) MOD 8 ;
+IF VARSTA.DUMMY THEN
+	SetBitDWord (BitNo, FALSE, EQHMISTA);
+	SetBitDWord (BitNo + 8, FALSE, EQHMISTA);
+	SetBitDWord (BitNo + 16, FALSE, EQHMISTA);
+	SetBitDWord (BitNo + 24, TRUE, EQHMISTA);
+ELSE 
+	SetBitDWord (BitNo, VARSTA.V, EQHMISTA);
+	SetBitDWord (BitNo + 8, VARSTA.FRC, EQHMISTA);
+	SetBitDWord (BitNo + 16, VARSTA.ALBADL, EQHMISTA);
+	SetBitDWord (BitNo + 24, FALSE, EQHMISTA);
+	EQCORE.STA.DSBL := EQCORE.STA.DSBL OR NOT VARSTA.ENBL;
+	EQCORE.STA.FRC := EQCORE.STA.FRC OR VARSTA.FRC;
+ 	EQCORE.ALM.AL3:= EQCORE.ALM.AL3 OR VARSTA.ALBADL; 
+END_IF
+
+
+
+
+</html:xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>FUNCTION VAR_TO_EQSTAIO : bool
+VAR_INPUT
+	N: USINT; //номер IO 
+END_VAR
+VAR
+	BitNo : USINT;
+END_VAR
+VAR_IN_OUT
+	VARSTA : VAR_STA;
+	EQHMISTA: DWORD;
+	EQCORE: MACHCORE; 
+END_VAR
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>7b7eec23-ed7f-4f7d-9b9f-6b042d3508e4</ObjectId>
+          </data>
+        </addData>
+      </pou>

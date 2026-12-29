@@ -1,0 +1,72 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="ANALM">
+        <baseType>
+          <struct>
+            <variable name="LOLO">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="LO">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="HI">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="HIHI">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="STEP1">
+              <type>
+                <UINT />
+              </type>
+              <documentation>
+                <html:xhtml> 0 none, 1 LOLO, 2 LO, 3 HI, 4 HIHI</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="T_STEP1">
+              <type>
+                <UDINT />
+              </type>
+              <documentation>
+                <html:xhtml> час у поточному STEP</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="T_PREV">
+              <type>
+                <UDINT />
+              </type>
+              <documentation>
+                <html:xhtml> час попереднього виклику</html:xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE ANALM :
+STRUCT
+	LOLO : BOOL;
+    LO   : BOOL;
+    HI   : BOOL;
+    HIHI : BOOL;
+	STEP1    : UINT;   // 0 none, 1 LOLO, 2 LO, 3 HI, 4 HIHI
+    T_STEP1  : UDINT;  // час у поточному STEP
+    T_PREV  : UDINT;  // час попереднього виклику
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>3361913e-950f-40c2-870b-334d92d77c80</ObjectId>
+          </data>
+        </addData>
+      </dataType>

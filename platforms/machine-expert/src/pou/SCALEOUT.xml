@@ -1,0 +1,120 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pou xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="SCALEOUT" pouType="function">
+        <interface>
+          <returnType>
+            <INT />
+          </returnType>
+          <inputVars>
+            <variable name="SCALEIN">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="RAWMIN">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="RAWMAX">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="SCALEMIN">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="SCALEMAX">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION SCALEOUT : INT
+VAR_INPUT
+	SCALEIN: REAL;
+	RAWMIN: INT;
+	RAWMAX: INT;
+	SCALEMIN: REAL;
+	SCALEMAX: REAL;
+END_VAR
+VAR
+	RAWMINr : REAL;
+	RAWMAXr : REAL;
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <localVars>
+            <variable name="RAWMINr">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="RAWMAXr">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION SCALEOUT : INT
+VAR_INPUT
+	SCALEIN: REAL;
+	RAWMIN: INT;
+	RAWMAX: INT;
+	SCALEMIN: REAL;
+	SCALEMAX: REAL;
+END_VAR
+VAR
+	RAWMINr : REAL;
+	RAWMAXr : REAL;
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+        </interface>
+        <body>
+          <ST>
+            <html:xhtml>IF ABS(SCALEMAX - SCALEMIN) &lt; 0.0001 THEN
+    SCALEOUT := RAWMIN;
+ELSE
+    RAWMINr := INT_TO_REAL(RAWMIN);
+    RAWMAXr := INT_TO_REAL(RAWMAX);
+    SCALEOUT := REAL_TO_INT(
+        (SCALEIN - SCALEMIN) * (RAWMAXr - RAWMINr) / (SCALEMAX - SCALEMIN) + RAWMINr
+    );
+END_IF;</html:xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>FUNCTION SCALEOUT : INT
+VAR_INPUT
+	SCALEIN: REAL;
+	RAWMIN: INT;
+	RAWMAX: INT;
+	SCALEMIN: REAL;
+	SCALEMAX: REAL;
+END_VAR
+VAR
+	RAWMINr : REAL;
+	RAWMAXr : REAL;
+END_VAR
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>c6a2452f-2225-4d28-8a49-909188854a70</ObjectId>
+          </data>
+        </addData>
+      </pou>

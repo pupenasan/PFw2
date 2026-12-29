@@ -2,9 +2,6 @@
 
 [English](program_structure_EN.md) | [Українська](program_structure_UA.md)
 
-
-
-
 ## Purpose
 
 Object models explain the composition of equipment and procedures, but do not define the order of execution of their program handlers. This document combines execution context, I/O, signals, technological coordination, equipment and exchange into a common program cycle.
@@ -24,22 +21,31 @@ Table 1. Subjects of the description of the program structure.
 
 The equipment hierarchy does not imply nesting of handler calls. The parent and child CM can be processed by independent calls in the same task. The order of these calls determines when one object will see the result of another.
 
-## The minimum cycle of the task
+## Minimum single-task cycle
 
-For the current implementation, PLCFN is called once at the beginning of the main loop, before processing equipment. Next, input signals, equipment and outputs are processed.
+Even in a single-task application, `TASKFN` owns the task context `TASK_CFG` and local interface `TASK_HMI`. External clients, including peer PLCs, use one `PLC_HMI` per physical controller. They do not normally access local task structures.
+
+Call the public, parameterless project POU `PLCFN();` once at the start of the scan, then call `TASKFN`. The coordinator publishes the last completed task snapshot and delivers incoming commands. The task handler accepts those commands, updates time and diagnostics, saves the previous pass's area totals in `*_PERM` and `TASK_HMI`, and clears the working accumulators. Input processing, equipment and output processing follow. A contribution from scan `k` reaches `TASK_HMI` in `k+1` and `PLC_HMI` in `k+2`. Client polling adds its own delay.
+
+The earlier parameterized Machine Expert block `PLCFN` combines both roles in one `PLC_CFG` with a flat `PLC_HMI`. Its code illustrates the previous implementation.
+
+Contributions are grouped by `AREAID` in the task’s `AREA` array. Even a single area uses `AREA[0]`. AREA has not yet been tested.
+
+The platform-specific part of `TASKFN` is called `TASKHAL`. A separate POU is optional. A reusable `AREAFN` can handle one area per call.
 
 ```mermaid
 flowchart TB
-    START["Task cycle starts"] --> PLC["PLCFN: services, commands,<br/>previous-pass snapshot<br/>and accumulator clearing"]
-    PLC --> IN["Acquire and process LVL1 inputs"]
-    IN --> EQ["Process LVL2 equipment<br/>and contributions to PLC totals"]
+    START["Task scan starts"] --> PLC["PLCFN() · publish snapshot and distribute commands"]
+    PLC --> TASK["TASKFN · time, commands, area snapshots and clearing"]
+    TASK --> IN["Acquire and process LVL1 inputs"]
+    IN --> EQ["Process equipment and accumulate contributions by area"]
     EQ --> OUT["Process LVL1 outputs<br/>and publish to I/O"]
     OUT --> END["Task cycle ends"]
 ```
 
-Figure 1. The minimum task cycle PFw for the current aggregation method.
+Figure 1. Minimum PFw2 scan sequence.
 
-Abbreviated example of calls in Machine Expert:
+Earlier Machine Expert example with a combined service block
 
 ```pascal
 SYS.PLCFN(PLC := SYS.PLCCFG, PLCHMI := HMI.PLC1);
@@ -58,7 +64,7 @@ Table 2. Functional parts of the extended cycle.
 
 | part | Location and dependencies |
 | --- | --- |
-| Fulfillment services | PLCFN prepares timestamps and general commands and publishes a preliminary summary for a new round of equipment |
+| Runtime services | `PLCFN` coordinates external exchange. `TASKFN` updates local services and area snapshots before equipment runs. |
 | Preparation I/O | Obtaining network values, normalizing formats and diagnostics for consumption by the appropriate LVL1 handlers |
 | Simulation | Compatible with LVL1 and output commands; can use the command of the previous cycle when called before inputs |
 | Inputs LVL1 | Update values and quality before using equipment |
@@ -75,13 +81,19 @@ The data of each object is stored separately. Using a single instance of FB for 
 
 Each control output has an agreed owner. Procedures and coordinators refer to the equipment interface rather than creating a second source to write to the output signal. Consumed single-cycle commands are cleared after transmission to all required receivers.
 
-equipment adds a contribution to the drive once per pass. The next call to PLCFN posts the completed result and clears the drives. Therefore, the general snapshot of PLC and the current state of an individual object can represent different moments of the cycle. See [aggregation](../runtime/eq_to_plcstat_en.md) and [semantics of statistics](../runtime/plc_statistics_en.md).
+Count each equipment source once per pass in its area. Data consumed before the producer runs belong to an earlier pass.
 
-## Several tasks
+## Multitasking considerations
 
-The given minimal cycle describes the coordinated execution of handlers in one task. Passing a shared `PLC_CFG` to multiple calls of the current PLCFN does not form a ready-made multitasking architecture.
+**Status.** Multitasking is an untested design limited to cyclic and periodic tasks.
 
-Separation of tasks requires isolated contexts and drives, consistent sharing of snapshots, lossless delivery of commands and events, and ownership of common time and physical resources. The context structure can be common, but the code for its maintenance can be different. The final composition of the contexts is still being worked out; this document does not establish it.
+Each task acts as a virtual PLC sharing physical resources. Give it its own `TASK_CFG`, `TASK_HMI` and `TASKFN`. `TASK_CFG.ID : UINT` is unique within the physical PLC. Zero identifies the default task and grants no coordination privileges. Other IDs range from 1 to 65535. Context service code may differ across tasks. Explicitly pass the owning task's context to every handler and helper using it, for example via `VAR_IN_OUT`. Avoid hard-coded references to `SYS.PLCCFG`. Each equipment instance, including CM LVL1, runs in exactly one task.
+
+Each task has its own `STA.SCN1`, `PLS` and execution diagnostics. Shared values such as `NOW`, `TQ`, `TQM`, `TQMS` and `STA.SMLALL` may be copied into task contexts. Refresh `TQMS` at least once per invocation. Starting a task must not reset the common time base or retrigger another task's first scan.
+
+Run `PLCFN` only once per scan of the slowest task with a guaranteed recurrence interval that meets HMI refresh and command latency requirements. Call it before that task's `TASKFN`. Generate or write the coordinator for the configured tasks and areas, using direct access to their named HMI structures. Local task interfaces normally remain internal. Task scheduling alone cannot guarantee delivery of short events. Handling stopped tasks or checking snapshot freshness is project-specific.
+
+For each nonzero controller or area command, `PLCFN` writes the code once into every task's matching local HMI field, regardless of previous contents, and clears the external field. A zero external field leaves the local fields unchanged. Each `TASKFN` consumes its own copy. Synchronize reading and clearing in the project to avoid losing a concurrent write. If a slow task misses a superseded command, the operator or peer application can check `STA` and retry when permitted. The contract provides no client arbitration or guaranteed delivery.
 
 ## An example of application organization
 

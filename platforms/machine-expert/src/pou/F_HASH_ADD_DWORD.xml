@@ -1,0 +1,80 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pou xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="F_HASH_ADD_DWORD" pouType="function">
+        <interface>
+          <returnType>
+            <UDINT />
+          </returnType>
+          <inputVars>
+            <variable name="h">
+              <type>
+                <UDINT />
+              </type>
+            </variable>
+            <variable name="v">
+              <type>
+                <DWORD />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION F_HASH_ADD_DWORD : UDINT
+VAR_INPUT
+    h : UDINT;
+    v : DWORD;
+END_VAR
+VAR
+    r1 : UDINT;
+END_VAR</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <localVars>
+            <variable name="r1">
+              <type>
+                <UDINT />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION F_HASH_ADD_DWORD : UDINT
+VAR_INPUT
+    h : UDINT;
+    v : DWORD;
+END_VAR
+VAR
+    r1 : UDINT;
+END_VAR</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+        </interface>
+        <body>
+          <ST>
+            <html:xhtml>r1 := (h XOR DWORD_TO_UDINT(v AND 16#0000FFFF)) * 16#01000193;
+r1 := (r1 XOR DWORD_TO_UDINT(SHR(v, 16) AND 16#0000FFFF)) * 16#01000193;
+
+F_HASH_ADD_DWORD := r1;</html:xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>FUNCTION F_HASH_ADD_DWORD : UDINT
+VAR_INPUT
+    h : UDINT;
+    v : DWORD;
+END_VAR
+VAR
+    r1 : UDINT;
+END_VAR</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>c3e82dc9-425a-476c-8ff3-40843978e44a</ObjectId>
+          </data>
+        </addData>
+      </pou>

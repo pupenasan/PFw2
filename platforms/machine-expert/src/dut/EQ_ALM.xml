@@ -1,0 +1,255 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="EQ_ALM">
+        <baseType>
+          <struct>
+            <variable name="AL1">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="AL2">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="AL3">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="NOPN">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> не відкрився</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="NCLS">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> не закрився</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="NSTRT">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> не запустився</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="NSTP">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> не зупинився</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="SPD">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> швидкість не відповідає дійсній  </html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="LSAH">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> Підпір верхній</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="LSAL">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> Підпір нижній</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="LSA4">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> решітний підпір 4</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="ZSAH">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> Схід стрічки верхній</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="ZSAL">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> Схід стрічки нижній</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CURH">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> високий струм попередження</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CURHH">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> критично високий струм </html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="SNSR">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> помилка датчика, наприклад спрацювання відкритості та закритості</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="LSH">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> верхній рівень</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="USTP">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> довільна зупинка / RUN зник без команди STOP</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="PSA">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> аварія по реле тиску</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="BPS">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> спрацювання датчика вибухової панелі</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="FLWBLCK">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> блокування за потоком в лінії</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="PSAH">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> високий тиск </html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="PSAL">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> низький тиск</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="HAL">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> сигнал аварії від механізму</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="NATSRT">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> ПП/ATS не підтвердив запуск</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="NATSTP">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> ПП/ATS не зупинився</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="UATS">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> ПП/ATS самовільно зник під час роботи</html:xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE EQ_ALM :
+STRUCT
+	AL1 : BOOL;
+	AL2 : BOOL;
+	AL3 : BOOL;
+	NOPN: BOOL; 	// не відкрився
+	NCLS: BOOL; 	// не закрився
+	NSTRT: BOOL; 	// не запустився
+	NSTP: BOOL; 	// не зупинився
+	SPD: BOOL; 		// швидкість не відповідає дійсній  
+	LSAH: BOOL;		// Підпір верхній
+	LSAL: BOOL;		// Підпір нижній
+	LSA4: BOOL;  	// решітний підпір 4
+	ZSAH: BOOL;		// Схід стрічки верхній
+	ZSAL: BOOL;		// Схід стрічки нижній
+	CURH: BOOL;		// високий струм попередження
+	CURHH: BOOL;	// критично високий струм 
+	SNSR: BOOL;		// помилка датчика, наприклад спрацювання відкритості та закритості
+	LSH: BOOL; 		// верхній рівень
+	USTP: BOOL; 	// довільна зупинка / RUN зник без команди STOP
+	PSA: BOOL; 		// аварія по реле тиску
+	BPS: BOOL;  	// спрацювання датчика вибухової панелі
+	FLWBLCK: BOOL; 	// блокування за потоком в лінії
+	PSAH:BOOL;		// високий тиск 
+	PSAL:BOOL; 		// низький тиск
+	HAL: BOOL; 		// сигнал аварії від механізму
+	NATSRT: BOOL; 	// ПП/ATS не підтвердив запуск
+	NATSTP: BOOL; 	// ПП/ATS не зупинився
+	UATS: BOOL; 	// ПП/ATS самовільно зник під час роботи
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>01938966-ef4e-4dcb-8e34-934102cae2b7</ObjectId>
+          </data>
+        </addData>
+      </dataType>

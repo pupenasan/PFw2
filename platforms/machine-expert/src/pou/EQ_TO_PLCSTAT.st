@@ -1,0 +1,43 @@
+(* PFw2 Machine Expert: EQ_TO_PLCSTAT
+   Generated reading view of src/pou/EQ_TO_PLCSTAT.xml; do not edit independently.
+   Copyright (c) 2017 Oleksandr Pupena. MIT License: repository LICENSE.txt. *)
+
+PROGRAM EQ_TO_PLCSTAT
+VAR_INPUT
+	alcrit_prev: BOOL;
+	alwrn_prev: BOOL;
+	albad_prev: BOOL;
+END_VAR
+VAR_IN_OUT
+	EQC: MACHCORE;
+END_VAR
+
+(* Implementation *)
+IF EQC.ALM.AL1 THEN 
+	sys.PLCCFG.CNTALM := sys.PLCCFG.CNTALM + 1;
+END_IF;
+IF EQC.ALM.AL2 THEN
+	sys.PLCCFG.CNTWRN := sys.PLCCFG.CNTWRN + 1;
+END_IF;
+IF EQC.ALM.AL3 THEN
+	sys.PLCCFG.CNTBAD := sys.PLCCFG.CNTBAD + 1;
+END_IF;
+IF EQC.STA.FRC THEN 
+	sys.PLCCFG.CNTFRC := sys.PLCCFG.CNTFRC + 1;
+END_IF
+IF EQC.STA.MAN THEN 
+	sys.PLCCFG.CNTMAN := sys.PLCCFG.CNTMAN + 1;
+END_IF	
+IF EQC.STA.BLCK THEN
+	sys.PLCCFG.CNTBLCK := sys.PLCCFG.CNTBLCK + 1;	
+END_IF
+IF EQC.ALM.AL1 AND NOT alcrit_prev THEN 
+	sys.PLCCFG.ALM1.NWALM := TRUE;	
+END_IF
+IF EQC.ALM.AL2 AND NOT alwrn_prev THEN
+	sys.PLCCFG.ALM1.NWWRN := TRUE;
+END_IF
+IF EQC.ALM.AL3 AND NOT albad_prev THEN 
+	sys.PLCCFG.ALM1.NWBAD := TRUE;	
+END_IF
+END_PROGRAM

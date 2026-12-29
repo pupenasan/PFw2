@@ -8,7 +8,7 @@ Table 1. Common concepts and example program entities
 
 | Concept | Example realization |
 | --- | --- |
-| Execution context and common PLC services | `PLC_CFG`, `PLCFN`, `PLC_STA`, `PLC_ALM1`, `PLS` |
+| Task, area and PLC services | `TASK_CFG`, `TASKFN`, `TASK_HMI`, `AREA_CFG`, `AREA_HMI`, `PLCFN`, `PLC_HMI` |
 | Signal object, its value, quality and processing modes | `DIVAR`, `DQVAR`, `AIVAR`, `AQVAR`, `WIVAR`, `WQVAR`, `DWIVAR`, `VAR_STA` |
 | Signal handler | `DIFN`, `DQFN`, `AIFN`, `AQFN`, `WIFN`, `WQFN`, `DWIFN` |
 | Common basic-control object core | `MACHCORE`, `EQ_STA`, `EQ_CMD`, `EQ_ALM` |
@@ -16,7 +16,7 @@ Table 1. Common concepts and example program entities
 | Equipment-state aggregator | `EQ_TO_PLCSTAT` |
 | I/O and system-service adaptation at HAL | I/O mapping, quality normalization, and platform-service provision |
 
-The current PLC service combines execution-context and PLC-wide responsibilities. Separate task contexts may share a data structure with different servicing code; do not require the same FB for every task. Task-context composition is unresolved. HAL is a boundary of provided abstractions, not all PLCFN or LVL1 functionality.
+Each task owns its TASK_CFG and TASK_HMI. Keep equipment logic independent of task count. See [runtime-contract.md](runtime-contract.md) for cycle order, area snapshots and command routing.
 
 ## Data and interaction inventory
 

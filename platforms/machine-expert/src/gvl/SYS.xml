@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='utf-8'?>
+<globalVars xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="SYS">
+        <variable name="PLCCFG">
+          <type>
+            <derived name="PLC_CFG" />
+          </type>
+        </variable>
+        <variable name="PLCFN">
+          <type>
+            <derived name="PLCFN" />
+          </type>
+        </variable>
+        <variable name="VAR_STA_ZERO">
+          <type>
+            <derived name="VAR_STA" />
+          </type>
+        </variable>
+        <variable name="EQ_STA_ZERO">
+          <type>
+            <derived name="EQ_STA" />
+          </type>
+        </variable>
+        <variable name="EQ_CMD_ZERO">
+          <type>
+            <derived name="EQ_CMD" />
+          </type>
+        </variable>
+        <variable name="SMLON">
+          <type>
+            <BOOL />
+          </type>
+        </variable>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+            <Attributes>
+              <Attribute Name="qualified_only" Value="" />
+            </Attributes>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>{attribute 'qualified_only'}
+VAR_GLOBAL
+	PLCCFG: PLC_CFG;
+	PLCFN: PLCFN;
+	VAR_STA_ZERO: VAR_STA;
+	EQ_STA_ZERO: EQ_STA;
+	EQ_CMD_ZERO: EQ_CMD;
+	SMLON: BOOL;
+END_VAR
+	</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>01644b6e-1aa5-4060-a51f-e881648d2d09</ObjectId>
+          </data>
+        </addData>
+      </globalVars>

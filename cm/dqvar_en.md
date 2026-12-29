@@ -4,9 +4,6 @@
 
 [English](dqvar_en.md) | [Українська](dqvar_uk.md)
 
-
-
-
 ## Purpose and use
 
 `DQVAR` represents a discrete command from equipment to output: engine start, valve opening, or work permit. The value of `V` is formed by the owner of LVL2; the LVL1 handler transfers it to the I/O adapter and accompanies it with quality and service marks.
@@ -30,7 +27,11 @@ Table 1. Data and interface
 
 On the first scan, the time is initialized, `T_STEP1` is reset, and `ENBL := TRUE` is set. Without forcing, the value of `V` is transferred to `DQ`. When changing the value, the internal time storage is reset; then it increases by the time base difference.
 
-forcing is handled similarly to `DIVAR`: `STA.SET` is assumed to be `STA.V`, otherwise the retained value is used; service commands MIN/MAX set 0/1. After processing, `STA.V` returns the output, `ALBAD` receives `CHBAD`, and `SET` and `SML` are reset. `T_PREV`, service publication and fault memory are being updated.
+When forcing is active, `STA.SET` requests the value in `STA.V`. Otherwise the handler retains the forced value. Service commands MIN and MAX select 0 and 1. `STA.V` follows the output. Clear `SET` and `SML` after processing.
+
+`DQFN` continues to return the computed command via `VAR_OUTPUT` during simulation. The project must provide any required physical isolation.
+
+**Quality during simulation.** With `STA.SML = TRUE`, preserve the model's `STA.ALBAD` by skipping the assignment from `CHBAD`. Clear `STA.SML` after processing. On the next call without simulation, sample channel quality again. Forcing alone does not override quality. The earlier ST example below copies quality unconditionally and requires adaptation.
 
 The `T_STEP1` is handler memory, not a motor or valve timer. Statistics and technological time durations are kept by the corresponding equipment object.
 
@@ -42,12 +43,11 @@ As a general rule, an output not used by the owner should not receive technologi
 
 ## Service display and example
 
-`VARHMI.V` contains 0.0/1.0, `STA` is formed by joint mapping; `VPRC` is not updated. Output inversion is not performed by this algorithm. The output quality reflects the `CHBAD` input; it does not prove the actual functioning of the executive mechanism.
+`VARHMI.V` contains 0.0/1.0, `STA` is formed by joint mapping; `VPRC` is not updated. Output inversion is not performed by this algorithm. Outside simulation, output quality reflects the `CHBAD` input; it does not prove the actual functioning of the executive mechanism.
 
 For example, LVL2 of the pump forms `CSTRT.V`, and `DQFN` passes it to the output adapter. Other algorithms should interact with the pump through its command interface without creating a second owner of the `CSTRT`.
 
 Checks for output, forcing, and safe shutdown limits are given in [plan LVL1](../tests/lvl1_en.md).
-
 
 ## An example of implementation
 

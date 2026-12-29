@@ -4,9 +4,6 @@
 
 [English](wqvar_en.md) | [Українська](wqvar_uk.md)
 
-
-
-
 ## Purpose and use
 
 The `WQVAR` transmits the 16-bit command word or code from the LVL2 to the I/O adapter. For example, equipment forms the control word for a network drive. The value of its bits belongs to the device profile; the universal handler does not mean start or crash reset commands for an arbitrary device.
@@ -32,7 +29,11 @@ With active forcing, the service installation converts `VARHMI.V` to `DINT`, lim
 
 The post-conversion constraint does not guarantee the correctness of `REAL_TO_DINT` itself for an excessive, non-numeric, or otherwise invalid input value. The service interface must pass valid finite numbers; boundary transformations should be checked on the platform.
 
-`STA.V` is formed as `V <> 0`, `SET` indicates the accepted set-value command, `ALBAD` is copied from `CHBAD`, `SML` is reset. There is no separate output isolation branch in the simulation. The recorded malfunction is processed according to a common rule.
+`STA.V` is formed as `V <> 0`, `SET` indicates the accepted set-value command, `ALBAD` is copied from `CHBAD` only when `SML = FALSE`, `SML` is reset. There is no separate output isolation branch in the simulation. The recorded malfunction is processed according to a common rule.
+
+`WQFN` continues to return the computed command via `VAR_OUTPUT` during simulation. The project must provide any required physical isolation.
+
+**Quality during simulation.** With `STA.SML = TRUE`, preserve the model's `STA.ALBAD` by skipping the assignment from `CHBAD`. Clear `STA.SML` after processing. On the next call without simulation, sample channel quality again. Forcing alone does not override quality. The earlier ST example below copies quality unconditionally and requires adaptation.
 
 ## Application and service display
 
@@ -41,7 +42,6 @@ The post-conversion constraint does not guarantee the correctness of `REAL_TO_DI
 Zero is the actual value for the inactive output in this example. Whether it is safe for a particular device is determined by the integration. By itself, a typical word handler does not prove this.
 
 For example, LVL2 forms the desired combination of bits in `CMD.V`, and `WQFN` passes the word to the adapter. Team confirmation comes separately [WIVAR](wivar_en.md) and evaluated equipment. Checks are given in [plan LVL1](../tests/lvl1_en.md).
-
 
 ## An example of implementation
 

@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="DQVAR">
+        <baseType>
+          <struct>
+            <variable name="STA">
+              <type>
+                <derived name="VAR_STA" />
+              </type>
+            </variable>
+            <variable name="PRM">
+              <type>
+                <derived name="VAR_PRM" />
+              </type>
+            </variable>
+            <variable name="V">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="T_PREV">
+              <type>
+                <UDINT />
+              </type>
+            </variable>
+            <variable name="T_STEP1">
+              <type>
+                <UDINT />
+              </type>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE DQVAR :
+STRUCT
+	STA: VAR_STA;
+	PRM: VAR_PRM;
+	V: BOOL;
+	T_PREV: UDINT;
+	T_STEP1: UDINT;  
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>e62fb605-9653-4b0a-a474-164596db7266</ObjectId>
+          </data>
+        </addData>
+      </dataType>

@@ -1,0 +1,85 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pou xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="SetBitDWord" pouType="function">
+        <interface>
+          <returnType>
+            <DWORD />
+          </returnType>
+          <inputVars>
+            <variable name="BitNo">
+              <type>
+                <USINT />
+              </type>
+            </variable>
+            <variable name="V">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION SetBitDWord : DWORD
+VAR_INPUT
+	BitNo : USINT;
+    V : BOOL;
+END_VAR
+VAR_IN_OUT
+	DWValue : DWORD;
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <inOutVars>
+            <variable name="DWValue">
+              <type>
+                <DWORD />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION SetBitDWord : DWORD
+VAR_INPUT
+	BitNo : USINT;
+    V : BOOL;
+END_VAR
+VAR_IN_OUT
+	DWValue : DWORD;
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inOutVars>
+        </interface>
+        <body>
+          <ST>
+            <html:xhtml>IF V THEN
+    DWValue := DWValue OR SHL(DWORD#1, BitNo);
+ELSE
+    DWValue := DWValue AND NOT SHL(DWORD#1, BitNo);
+END_IF;
+SetBitDWord := DWValue;</html:xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>FUNCTION SetBitDWord : DWORD
+VAR_INPUT
+	BitNo : USINT;
+    V : BOOL;
+END_VAR
+VAR_IN_OUT
+	DWValue : DWORD;
+END_VAR
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>1f053160-d7cd-4112-b1b2-c3e656d92e90</ObjectId>
+          </data>
+        </addData>
+      </pou>

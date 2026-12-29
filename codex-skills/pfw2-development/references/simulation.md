@@ -8,9 +8,9 @@ The main handler continues executing control, readiness checks, alarms and its s
 
 For a drive, the main handler owns CSTRT while the simulator derives RUN, optionally with start/stop delay or failure scenarios. Keep per-object simulator memory isolated; do not use private LVL1/main-handler memory as arbitrary simulator storage. Reading an explicitly documented output-signal timing interface is a separate permitted dependency.
 
-Document call order, data availability, forcing priority, entry/exit behavior, initial conditions, dummy handling and how simulation prevents physical I/O overwrites or real output actuation. A simulator-before-inputs-before-equipment sequence may use the previous cycle's output. These are recommendations, not evidence that every existing simulator already meets them.
+Document call order, data age and forcing priority. A simulator before input processing may use the previous output command. Process simulation belongs with the equipment where that process occurs. Mirroring facilitates generation and is recommended. Test-only simulator calls may be omitted in production. See [LVL1 rules](lvl1-vars.md) for quality and output handling.
 
-One reviewed drive FB/function pair has mirrored ID/EQCFG/EQHMI and RMT/LRUN/QYS/CSTRT/RUN/RDY parameters, immediate RUN := CSTRT, and SML on all those signals including CSTRT. Treat immediate response and all-signal marking as example-specific choices, not universal requirements. Detailed human guidance is in the documentation repository's cm/lvl2_uk.md; validation procedures are in tests/lvl2_uk.md. This reference remains self-contained.
+One reviewed drive FB/function pair has mirrored ID/EQCFG/EQHMI and RMT/LRUN/QYS/CSTRT/RUN/RDY parameters, immediate RUN := CSTRT, and SML on all those signals including CSTRT. Treat immediate response and all-signal marking as example-specific choices, not universal requirements. Detailed human guidance is in the documentation repository's cm/lvl2_simulation_uk.md, linked from the cm/lvl2_uk.md overview; validation procedures are in tests/lvl2_uk.md. This reference remains self-contained.
 
 LVL2 simulation functions should simulate equipment behavior from commands, feedback signals, position, and time, not from the internal state of the main equipment state machine when enough external information is available.
 

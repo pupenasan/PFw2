@@ -4,8 +4,7 @@
 
 [English](README_EN.md) | [Українська](README.md)
 
-
-
+> **Deferred.** The final procedural, recipe and coordination contracts will address equipment and recipe elements, batch execution and results. The agreed [equipment access rules](../general/equipment_hierarchy_EN.md) still apply. PATH and ROUTE illustrate one implementation.
 
 procedural control organizes the execution of technological work: prepare equipment, perform processing, wait for the result, complete work or transfer the process to the intended state due to deviations. For example, a valve executes an open command, and a fill procedure decides when to open it, how much product to wait, and how to finish filling.
 

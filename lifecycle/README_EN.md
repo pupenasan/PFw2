@@ -4,8 +4,7 @@
 
 [English](README_EN.md) | [Українська](README.md)
 
-
-
+> **Deferred.** The stages, deliverables and change management rules remain under review. This guide and its running example present a working method.
 
 This is a practical guide to the development, implementation and maintenance of the PLC and SCADA/HMI programs. It explains the desired results, the organization of work and the use of PFw2. Technical works are considered at [demonstration installation](example_en.md) with tanks T1/T2 and dispensers D1/D2.
 
@@ -95,6 +94,7 @@ Table 2. Types of works and their results.
 | [Interfaces and behavior](03_interfaces_and_behavior_en.md) | Type contracts, parameters, behavior and signal binding |
 | [Summary of masterdata](04_project_data_en.md) | Validated accumulated data for manual or automated deployment |
 | [Implementation](05_implementation_en.md) | Application PLC and SCADA/HMI |
+| [Plant simulation](../examples/simulation/README_EN.md) | Process response and simulated feedback for checking the control sequence. |
 | [Inspection and commissioning](06_verification_and_commissioning_en.md) | Test results and assessment of readiness for use |
 | [Operation and modifications](07_operation_and_changes_en.md) | Coordinated maintenance and system updates |
 | [PLC layout and hardware bindings](hardware_configuration_en.md) | List of I/O, Device configuration, channel and address map |

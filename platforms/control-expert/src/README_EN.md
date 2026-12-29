@@ -2,8 +2,7 @@
 
 [English](README_EN.md) | [Українська](README.md)
 
-
-
+> **Example scope.** The parameterized `PLCFN` and global `SYS.PLCCFG` belong to the earlier implementation. Its tests do not validate [separate task and coordinator services](../../../runtime/plcfn_en.md) with AREA.
 
 ## Current state
 
@@ -22,4 +21,4 @@ Order of dependencies:
 3. `dfb/PLCFN.xdb`.
 4. `sections/PFw2_Main.xst` is a demo integration that stands for `PLC`, `PLCHMI`, `PFW_PLCFN`. To the project with entities of the same name, import only after checking their composition; do not overwrite third-party code.
 
-On Control Expert 16.4 / M580 checked import, instance availability, full compilation (0 errors, 0 warnings) and save. Details — [the protocol](../../../tests/control_expert_environment_en.md). There are no PLCFN runtime checks yet; the shell was not transferred to the simulator.
+On Control Expert 16.4 / M580 checked import, instance availability, full compilation (0 errors, 0 warnings) and save. Details — [the protocol](../tests/control_expert_environment_en.md). There are no PLCFN runtime checks yet; the shell was not transferred to the simulator.

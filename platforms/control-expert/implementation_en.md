@@ -2,8 +2,7 @@
 
 [English](implementation_en.md) | [Українська](implementation_uk.md)
 
-
-
+> **Example scope.** The parameterized `PLCFN` and global `SYS.PLCCFG` belong to the earlier implementation. Its tests do not validate [separate task and coordinator services](../../runtime/plcfn_en.md) with AREA.
 
 ## Purpose and status
 
@@ -87,4 +86,4 @@ The consolidated library does not include hardware configuration, passwords, lic
 
 At the 3 stage, check the import of nested DDT and the first DFB, time adapter, initialization and diagnostics. At stages 4–5 — the external memory of objects, two objects with a common handler, the result through the output of DFB and the order of signals. At stage 6 — conversion, buffer integrity and limited test write through OPC UA. At stage 8 — import into a clean project and reproducibility of the kit.
 
-Detailed procedures are stored in [tests](../../tests/README_EN.md). This list represents the direction of checks, not a protocol of successful component tests.
+Detailed procedures are stored in [Control Expert tests](tests/README_EN.md). This list represents the direction of checks, not a protocol of successful component tests.

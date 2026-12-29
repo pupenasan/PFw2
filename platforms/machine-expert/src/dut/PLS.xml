@@ -1,0 +1,173 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="PLS">
+        <baseType>
+          <struct>
+            <variable name="P100MS">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 100 мс</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="P200MS">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 200 мс</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="P500MS">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 500 мс</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="P1S">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 с</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="P2S">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 2 с</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="P5S">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 5 с</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="P10S">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 10 с</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="P60S">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> 1 хв</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="M1S">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> меандр з періодом 1 с (0.5 с + 0.5 с)</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="M2S">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> меандр з періодом 2 с (1 с + 1 с)</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="b10">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="b11">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="NEWMIN">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> =1 (на один цикл основної задачі) – початок хвилини</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="NEWHR">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> =1 (на один цикл основної задачі) – початок години</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="NEWDAY">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> =1 (на один цикл основної задачі) – початок доби</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="NEWSHIFT">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml> =1 (на один цикл основної задачі) – початок зміни</html:xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE PLS :
+STRUCT
+	/// 100 мс
+	P100MS: BOOL;
+	/// 200 мс
+	P200MS: BOOL;
+	/// 500 мс
+	P500MS: BOOL;
+	/// 1 с
+	P1S: BOOL;
+	/// 2 с
+	P2S: BOOL;
+	/// 5 с
+	P5S: BOOL;
+	/// 10 с
+	P10S: BOOL;
+	/// 1 хв
+	P60S: BOOL;
+	/// меандр з періодом 1 с (0.5 с + 0.5 с)
+	M1S: BOOL;
+	/// меандр з періодом 2 с (1 с + 1 с)
+	M2S: BOOL;
+	b10: BOOL;
+	b11: BOOL;
+	/// =1 (на один цикл основної задачі) – початок хвилини
+	NEWMIN: BOOL;
+	/// =1 (на один цикл основної задачі) – початок години
+	NEWHR: BOOL;
+	/// =1 (на один цикл основної задачі) – початок доби
+	NEWDAY: BOOL;
+	/// =1 (на один цикл основної задачі) – початок зміни
+	NEWSHIFT: BOOL;
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>3d2b5e34-a06e-456b-899a-8b21fbbd4dab</ObjectId>
+          </data>
+        </addData>
+      </dataType>

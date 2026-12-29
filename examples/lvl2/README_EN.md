@@ -2,8 +2,7 @@
 
 [English](README_EN.md) | [Українська](README.md)
 
-
-
+> **Example scope.** The parameterized `PLCFN` and global `SYS.PLCCFG` belong to the earlier implementation. Its tests do not validate [separate task and coordinator services](../../runtime/plcfn_en.md) with AREA.
 
 For [DRV](../../cm/drv_en.md) used off-the-shelf `driveFB`, `drive_CFG`, `drive_HMI` and `driveSml` from verified exports. Executed operators have been carried over without changes.
 

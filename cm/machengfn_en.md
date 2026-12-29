@@ -4,9 +4,6 @@
 
 [English](machengfn_en.md) | [Українська](machengfn_uk.md)
 
-
-
-
 ## Purpose
 
 The construction of the automaton itself — the selection of states, conditions, actions and interaction with modes and alarms — is described separately: [state machines equipment](../general/FSM_EN.md).
@@ -17,7 +14,7 @@ The `MachEngFN` performs the common part of the automaton: selects an allowed tr
 
 The single argument to `CORE : MACHCORE` is passed as `IN_OUT`. The function changes `STEP1`, `T_STEP1`, `T_PREV`, `STA.P0` and in the initialization part of `TRANS`. The result of `UINT` is the **previous state number** and the current state is contained in `CORE.STEP1` after the call.
 
-The `SYS.PLCCFG.TQMS` time base has units of milliseconds and is provided [PLC services](../runtime/plcfn_en.md). `T_PREV` represents the previous call, not the start of the state. `T_STEP1` accumulates its duration. The first call of the object must have an agreed initialization of the temporary memory; a later introduced object cannot be initialized only by the old first scan PLC.
+The `TASK_CFG.TQMS` (`SYS.PLCCFG.TQMS` in the example) time base has units of milliseconds and is provided [PLC services](../runtime/plcfn_en.md). `T_PREV` represents the previous call, not the start of the state. `T_STEP1` accumulates its duration. The first call of the object must have an agreed initialization of the temporary memory; a later introduced object cannot be initialized only by the old first scan PLC.
 
 ## Work order
 

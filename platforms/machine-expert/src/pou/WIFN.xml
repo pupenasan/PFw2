@@ -1,0 +1,124 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pou xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="WIFN" pouType="function">
+        <interface>
+          <returnType>
+            <BOOL />
+          </returnType>
+          <inputVars>
+            <variable name="ID">
+              <type>
+                <UDINT />
+              </type>
+              <initialValue>
+                <simpleValue value="0" />
+              </initialValue>
+            </variable>
+            <variable name="CHBAD">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="WI">
+              <type>
+                <WORD />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION WIFN : BOOL
+VAR_INPUT
+	ID : UDINT :=0;
+	CHBAD: BOOL;
+	WI : WORD;
+END_VAR
+VAR_IN_OUT
+	VARCFG : WIVAR;
+	VARHMI: VARHMI;
+END_VAR;
+VAR
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <inOutVars>
+            <variable name="VARCFG">
+              <type>
+                <derived name="WIVAR" />
+              </type>
+            </variable>
+            <variable name="VARHMI">
+              <type>
+                <derived name="VARHMI" />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION WIFN : BOOL
+VAR_INPUT
+	ID : UDINT :=0;
+	CHBAD: BOOL;
+	WI : WORD;
+END_VAR
+VAR_IN_OUT
+	VARCFG : WIVAR;
+	VARHMI: VARHMI;
+END_VAR;
+VAR
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inOutVars>
+        </interface>
+        <body>
+          <ST>
+            <html:xhtml>VARCFG.V := WI;
+VARHMI.V := UINT_TO_REAL(WORD_TO_UINT(VARCFG.V));
+
+VARCFG.STA.V := VARCFG.V &lt;&gt; 0;
+VARCFG.STA.SET := FALSE;
+VARCFG.STA.ALBAD := CHBAD;
+VARCFG.STA.SML := FALSE;
+
+// latch ALBAD
+IF (VARCFG.STA.ENBL AND VARCFG.STA.ALBAD AND SYS.PLCCFG.TQ &gt;= 10) THEN
+	VARCFG.STA.ALBADL := TRUE;
+ELSIF NOT VARCFG.STA.ENBL OR VARCFG.STA.CMDACK THEN
+	VARCFG.STA.ALBADL := FALSE;
+END_IF;
+
+VARCFG.STA.CMDACK := FALSE;
+
+VARHMI.STA := VARSTA_TO_HMI(VARCFG.STA);
+
+WIFN := TRUE;</html:xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>FUNCTION WIFN : BOOL
+VAR_INPUT
+	ID : UDINT :=0;
+	CHBAD: BOOL;
+	WI : WORD;
+END_VAR
+VAR_IN_OUT
+	VARCFG : WIVAR;
+	VARHMI: VARHMI;
+END_VAR;
+VAR
+END_VAR
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>9b5303bc-5034-4ea7-848d-6e3cd8cc05b4</ObjectId>
+          </data>
+        </addData>
+      </pou>

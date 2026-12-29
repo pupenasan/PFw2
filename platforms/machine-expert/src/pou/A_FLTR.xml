@@ -1,0 +1,119 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pou xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="A_FLTR" pouType="function">
+        <interface>
+          <returnType>
+            <REAL />
+          </returnType>
+          <inputVars>
+            <variable name="IN">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="dT1">
+              <type>
+                <UDINT />
+              </type>
+              <documentation>
+                <html:xhtml>час між викликами в мс</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="T_FLT">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <html:xhtml>час фільтрації в c</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="VALPRV">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <html:xhtml>значення з поепереднього та для наступного виклику</html:xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION A_FLTR : REAL
+VAR_INPUT
+	IN: REAL;
+	dT1: UDINT; //час між викликами в мс
+	T_FLT:REAL; //час фільтрації в c
+	VALPRV: REAL; //значення з поепереднього та для наступного виклику
+END_VAR
+VAR
+	dTr: REAL;
+END_VAR
+VAR_IN_OUT
+	
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <localVars>
+            <variable name="dTr">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION A_FLTR : REAL
+VAR_INPUT
+	IN: REAL;
+	dT1: UDINT; //час між викликами в мс
+	T_FLT:REAL; //час фільтрації в c
+	VALPRV: REAL; //значення з поепереднього та для наступного виклику
+END_VAR
+VAR
+	dTr: REAL;
+END_VAR
+VAR_IN_OUT
+	
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+        </interface>
+        <body>
+          <ST>
+            <html:xhtml>IF T_FLT &lt;= 0.0 THEN
+    A_FLTR := IN;
+ELSE
+    dTr := UDINT_TO_REAL(dT1);
+    A_FLTR := VALPRV + dTr / (T_FLT * 0.001 + dTr) * (IN - VALPRV);
+END_IF;</html:xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>FUNCTION A_FLTR : REAL
+VAR_INPUT
+	IN: REAL;
+	dT1: UDINT; //час між викликами в мс
+	T_FLT:REAL; //час фільтрації в c
+	VALPRV: REAL; //значення з поепереднього та для наступного виклику
+END_VAR
+VAR
+	dTr: REAL;
+END_VAR
+VAR_IN_OUT
+	
+END_VAR
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>72f36492-0cd0-4593-addc-a157640e43ad</ObjectId>
+          </data>
+        </addData>
+      </pou>

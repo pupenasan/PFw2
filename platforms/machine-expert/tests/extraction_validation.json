@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-27T08:24:55+00:00",
+  "package_version": "0.1.0",
+  "verification_scope": "offline extraction integrity; no IDE/controller execution",
+  "python_version": "Python 3.14.7",
+  "unit_tests": {
+    "command": "python -m unittest discover -s platforms/machine-expert/tests -p test_library.py -v",
+    "executed": 10,
+    "failures": 0,
+    "errors": 0
+  },
+  "source_verification": {
+    "source_objects_matched": 47,
+    "algorithm_changes": 0
+  },
+  "build_check": {
+    "dut": 23,
+    "pou": 23,
+    "gvl": 1,
+    "derived_files": 51,
+    "import_sha256": "231d317b2643deb6f6156b2fa2a829847e4249777b00af700788b6fb630a5705",
+    "external_types": [
+      "BLINK",
+      "CmpIecTask.Task_Info2",
+      "RTC",
+      "RTS_IEC_RESULT",
+      "SYSTIMEDATE"
+    ],
+    "external_calls": [
+      "IecTaskGetCurrent",
+      "IecTaskGetInfo3",
+      "SysTimeRtcConvertUtcToDate",
+      "SysTimeRtcGet"
+    ],
+    "global_references": [
+      "PLCCFG"
+    ]
+  },
+  "ide_import": "not run",
+  "ide_compilation": "not run",
+  "runtime_tests": "not run"
+}

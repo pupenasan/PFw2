@@ -1,0 +1,288 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="PLC_CFG">
+        <baseType>
+          <struct>
+            <variable name="STA">
+              <type>
+                <derived name="PLC_STA" />
+              </type>
+            </variable>
+            <variable name="CMDPRG">
+              <type>
+                <UINT />
+              </type>
+            </variable>
+            <variable name="CMDHMI">
+              <type>
+                <UINT />
+              </type>
+              <initialValue>
+                <simpleValue value="0" />
+              </initialValue>
+              <documentation>
+                <html:xhtml>широкомовні команди HMI</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="PRM1">
+              <type>
+                <UINT />
+              </type>
+            </variable>
+            <variable name="PRM2">
+              <type>
+                <UINT />
+              </type>
+            </variable>
+            <variable name="PLS">
+              <type>
+                <derived name="PLS" />
+              </type>
+            </variable>
+            <variable name="ALM1">
+              <type>
+                <derived name="PLC_ALM1" />
+              </type>
+            </variable>
+            <variable name="ALM2">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="TQ">
+              <type>
+                <UDINT />
+              </type>
+            </variable>
+            <variable name="TQM">
+              <type>
+                <UDINT />
+              </type>
+              <documentation>
+                <html:xhtml> загальний час роботи ПЛК з моменту пуску (в хвилинах)</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="NOW">
+              <type>
+                <array>
+                  <dimension lower="0" upper="3" />
+                  <baseType>
+                    <UINT />
+                  </baseType>
+                </array>
+              </type>
+              <documentation>
+                <html:xhtml> Години передачі змін (максимум 3 зміни): SHIFT[0] – кількість змін SHIFT[1] – передача 1-ї зміни (BCD 16hhmm) SHIFT[2] – передача 2-ї зміни (BCD 16hhmm)  SHIFT[3] – передача 3-ї зміни (BCD 16hhmm)</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CNTALM">
+              <type>
+                <UINT />
+              </type>
+            </variable>
+            <variable name="CNTWRN">
+              <type>
+                <UINT />
+              </type>
+              <documentation>
+                <html:xhtml> лічильник кількостіактивних тривог попередження</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CNTBAD">
+              <type>
+                <UINT />
+              </type>
+              <documentation>
+                <html:xhtml> лічильник кількостіактивних тривог недостовірність</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CNTFRC">
+              <type>
+                <UINT />
+              </type>
+              <documentation>
+                <html:xhtml> лічильник кількостіфорсованих об'єктів</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CNTMAN">
+              <type>
+                <UINT />
+              </type>
+              <documentation>
+                <html:xhtml> лічильник кількості механінзмів в ручному режимі</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CNTBLCK">
+              <type>
+                <UINT />
+              </type>
+              <documentation>
+                <html:xhtml> лічильник кількості заблокованих механінзмів</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="TSK_LTIME">
+              <type>
+                <UINT />
+              </type>
+              <documentation>
+                <html:xhtml> плинний (останній) час задачі в мілісекундах</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="TSK_MAXTIME">
+              <type>
+                <UINT />
+              </type>
+              <documentation>
+                <html:xhtml> максимальний час задачі в мілісекундах</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="STA_PERM">
+              <type>
+                <DWORD />
+              </type>
+              <documentation>
+                <html:xhtml> повторює STA, який був на початку виклику функції</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="ALM1_PERM">
+              <type>
+                <WORD />
+              </type>
+              <documentation>
+                <html:xhtml> повторює ALM1, який був на початку виклику функції</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="ALM2_PERM">
+              <type>
+                <WORD />
+              </type>
+              <documentation>
+                <html:xhtml> повторює ALM1, який був на початку виклику функції</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CNTALM_PERM">
+              <type>
+                <UINT />
+              </type>
+              <initialValue>
+                <simpleValue value="0" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> лічильник кількості активних тривог аварія</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CNTWRN_PERM">
+              <type>
+                <UINT />
+              </type>
+              <initialValue>
+                <simpleValue value="0" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> лічильник кількостіактивних тривог попередження</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CNTBAD_PERM">
+              <type>
+                <UINT />
+              </type>
+              <initialValue>
+                <simpleValue value="0" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> лічильник кількостіактивних тривог недостовірність</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CNTFRC_PERM">
+              <type>
+                <UINT />
+              </type>
+              <initialValue>
+                <simpleValue value="0" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> лічильник кількостіфорсованих об'єктів</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CNTMAN_PERM">
+              <type>
+                <UINT />
+              </type>
+              <initialValue>
+                <simpleValue value="0" />
+              </initialValue>
+              <documentation>
+                <html:xhtml> лічильник кількості ВМ в ручному режимі</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CNTBLCK_PERM">
+              <type>
+                <UINT />
+              </type>
+              <documentation>
+                <html:xhtml> лічильник кількості заблокованих механінзмів</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="NOWns">
+              <type>
+                <UDINT />
+              </type>
+              <documentation>
+                <html:xhtml> нс (наносекунди) для плинного астрономічного часу </html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="TQMS">
+              <type>
+                <UDINT />
+              </type>
+              <documentation>
+                <html:xhtml> мілісекундний лічильник, скидається при старті або після переповнення</html:xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE PLC_CFG :
+STRUCT
+	STA: PLC_STA;
+	CMDPRG: UINT;
+	CMDHMI: UINT :=0; //широкомовні команди HMI
+	PRM1: UINT;
+	PRM2: UINT;
+	PLS: PLS;
+	ALM1: PLC_ALM1;
+	ALM2: INT;
+	TQ: UDINT; // 
+	TQM: UDINT; // загальний час роботи ПЛК з моменту пуску (в хвилинах)
+	NOW: ARRAY[0..3] OF UINT; // Години передачі змін (максимум 3 зміни): SHIFT[0] – кількість змін SHIFT[1] – передача 1-ї зміни (BCD 16hhmm) SHIFT[2] – передача 2-ї зміни (BCD 16hhmm)  SHIFT[3] – передача 3-ї зміни (BCD 16hhmm)
+	CNTALM: UINT; 
+	CNTWRN: UINT; // лічильник кількостіактивних тривог попередження
+	CNTBAD: UINT; // лічильник кількостіактивних тривог недостовірність
+	CNTFRC: UINT; // лічильник кількостіфорсованих об'єктів
+	CNTMAN: UINT; // лічильник кількості механінзмів в ручному режимі
+	CNTBLCK: UINT; // лічильник кількості заблокованих механінзмів
+	
+	TSK_LTIME: UINT; // плинний (останній) час задачі в мілісекундах
+	TSK_MAXTIME: UINT;// максимальний час задачі в мілісекундах
+	STA_PERM: DWORD; // повторює STA, який був на початку виклику функції
+	ALM1_PERM: WORD; // повторює ALM1, який був на початку виклику функції
+	ALM2_PERM: WORD; // повторює ALM1, який був на початку виклику функції
+	CNTALM_PERM: UINT := 0; // лічильник кількості активних тривог аварія
+	CNTWRN_PERM: UINT := 0;// лічильник кількостіактивних тривог попередження
+	CNTBAD_PERM: UINT := 0; // лічильник кількостіактивних тривог недостовірність
+	CNTFRC_PERM: UINT := 0; // лічильник кількостіфорсованих об'єктів
+	CNTMAN_PERM: UINT := 0; // лічильник кількості ВМ в ручному режимі
+	CNTBLCK_PERM: UINT; // лічильник кількості заблокованих механінзмів
+	NOWns: UDINT; // нс (наносекунди) для плинного астрономічного часу 
+	TQMS: UDINT; // мілісекундний лічильник, скидається при старті або після переповнення
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>bce2598d-7501-44fa-a5b1-8ddbe996d692</ObjectId>
+          </data>
+        </addData>
+      </dataType>

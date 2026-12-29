@@ -1,0 +1,103 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pou xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="F_EQBUF_HASH" pouType="function">
+        <interface>
+          <returnType>
+            <UDINT />
+          </returnType>
+          <inputVars>
+            <variable name="BUF">
+              <type>
+                <derived name="EQ_BUF" />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION F_EQBUF_HASH : UDINT
+VAR_INPUT
+	BUF : EQ_BUF;
+END_VAR
+VAR
+    h : UDINT; 
+    i : INT;
+    x : DINT;
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <localVars>
+            <variable name="h">
+              <type>
+                <UDINT />
+              </type>
+            </variable>
+            <variable name="i">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="x">
+              <type>
+                <DINT />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION F_EQBUF_HASH : UDINT
+VAR_INPUT
+	BUF : EQ_BUF;
+END_VAR
+VAR
+    h : UDINT; 
+    i : INT;
+    x : DINT;
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+        </interface>
+        <body>
+          <ST>
+            <html:xhtml>h := 16#811C9DC5;
+h := F_HASH_ADD_DWORD(h, UDINT_TO_DWORD(BUF.ID));
+h := F_HASH_ADD_DWORD(h, UDINT_TO_DWORD(BUF.REQID));
+h := (h XOR UINT_TO_UDINT(BUF.CMD)) * 16#01000193;
+h := F_HASH_ADD_DWORD(h, BUF.PRM[0]);
+h := F_HASH_ADD_DWORD(h, BUF.PRM[1]);
+
+// R_PRM як фіксована точка, наприклад 0.001
+FOR i := 0 TO 31 DO
+    x := REAL_TO_DINT(BUF.R_PRM[i] * 1000.0);
+    h := (h XOR DINT_TO_UDINT(x)) * 16#01000193;
+END_FOR
+
+F_EQBUF_HASH := h;
+
+</html:xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>FUNCTION F_EQBUF_HASH : UDINT
+VAR_INPUT
+	BUF : EQ_BUF;
+END_VAR
+VAR
+    h : UDINT; 
+    i : INT;
+    x : DINT;
+END_VAR
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>0d1ba22b-6388-4631-9d53-5895800bab24</ObjectId>
+          </data>
+        </addData>
+      </pou>

@@ -1,0 +1,96 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="AIVAR">
+        <baseType>
+          <struct>
+            <variable name="STA">
+              <type>
+                <derived name="VAR_STA" />
+              </type>
+            </variable>
+            <variable name="V">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="LORAW">
+              <type>
+                <INT />
+              </type>
+              <initialValue>
+                <simpleValue value="4000" />
+              </initialValue>
+            </variable>
+            <variable name="HIRAW">
+              <type>
+                <INT />
+              </type>
+              <initialValue>
+                <simpleValue value="20000" />
+              </initialValue>
+            </variable>
+            <variable name="LOENG">
+              <type>
+                <REAL />
+              </type>
+              <initialValue>
+                <simpleValue value="0.0" />
+              </initialValue>
+            </variable>
+            <variable name="HIENG">
+              <type>
+                <REAL />
+              </type>
+              <initialValue>
+                <simpleValue value="100.0" />
+              </initialValue>
+            </variable>
+            <variable name="T_FLTSP">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <html:xhtml> AI - час фільтрації в секундах</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="T_PREV">
+              <type>
+                <UDINT />
+              </type>
+            </variable>
+            <variable name="STEP1">
+              <type>
+                <UINT />
+              </type>
+            </variable>
+            <variable name="T_STEP1">
+              <type>
+                <UDINT />
+              </type>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE AIVAR :
+STRUCT
+	STA: VAR_STA;
+	V: REAL;
+	LORAW: INT := 4000;
+	HIRAW: INT :=20000;
+	LOENG: REAL := 0.0;
+	HIENG: REAL := 100.0;
+	T_FLTSP : REAL;  // AI - час фільтрації в секундах
+	T_PREV: UDINT;
+	STEP1: UINT;
+	T_STEP1: UDINT;  
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>85771f28-197d-45ef-be63-e4c504464e67</ObjectId>
+          </data>
+        </addData>
+      </dataType>

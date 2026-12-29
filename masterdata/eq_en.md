@@ -4,8 +4,7 @@
 
 [English](eq_en.md) | [Українська](eq_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of master data and generation](README_EN.md) is pending.
 
 Table table represents specific equipment objects. One line connects the technological designation of the object with its engineering name, description and type. Additional information may describe the property's ownership, characteristics, equipment, and documentation.
 
@@ -24,9 +23,29 @@ The detailed format of the designations and the rules for their uniqueness and m
 
 `EQTNAME` is selected only from the existing values ​​of `eqtype.EQTNAME`. An arbitrary name without a corresponding type entry is not allowed. This is a directory of application equipment types, not an assumption of a ready-made fixed catalog LVL2 in the framework.
 
+## Operator area assignment
+
+`AREA` is part of the baseline design and remains untested. Configure at least one area. Assign `AREAID` explicitly only at Unit level or above. A blank value inherits the parent area. With no inherited value use `AREAID = 0`. An explicit zero overrides a parent's assignment. For example, a Unit under a Process Cell with `AREAID = 2` can explicitly belong to area 0. With `3` areas the valid indices are 0, 1 and 2. Each object belongs to one area. Lower levels, including CM LVL1, inherit the owner's area.
+
+## Task selection for code generation
+
+A single-task project can omit `eq.TASKID`. All calls then belong to the default task.
+
+### Multitasking considerations
+
+**Note.** This untested design covers cyclic and periodic tasks only.
+
+The optional `eq.TASKID` field selects the task in which to place the equipment handler call during code generation. A missing column or blank value defaults to `0` (the main task). Values `1…65535` identify other tasks by their `TASK_CFG.ID` within the physical PLC. Do not add `TASKID` to equipment runtime structures.
+
+During code generation, CM LVL1 inherits its owner's task through `tag.EQNAME`. Additional consumers do not affect task selection. Do not add a separate `TASKID` field to `tag`. PFw2 multitasking is a theoretical design and has not been tested in practice.
+
 ## Numeric identifier of the software object
 
 The `N` field has been removed from the `eq` contract, including additional fields. The numeric `ID` of the program object is derived from `EQNAME` and does not require a separate output column. It can be calculated in the validation tools or report for reconciliation and collision checking. Renaming changes the hash regardless of whether it was stored in the table.
+
+Check generated `ID` values within each physical PLC, across all tasks and areas. CM LVL2 and higher equipment share one namespace. All CM LVL1 types share a second namespace. The same value may occur in different namespaces or on different controllers. When combining data, include the PLC identity and distinguish namespaces where needed.
+
+[The ID contract](../general/object_data_and_exchange_EN.md) reserves `ID = 0` for equipment and process variables. Reject a zero hash or a collision in the same namespace during generation. Report the PLC, namespace, ID and affected names. Never renumber automatically. A rename changes the hash. Zero remains valid for `TASK_CFG.ID` and `AREAID`.
 
 The location of the hash calculation is not defined by this contract. For example, it might be calculated by the application preparation tool and passed to the handler as `ID`. Do not assume that it is necessarily calculated by PLC itself. This decision applies to the new contract `eq`; porting to existing applications requires validation of their ID consumers. The status of columns of the same name in other tables is considered separately.
 

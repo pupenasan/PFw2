@@ -12,4 +12,4 @@
 - [Спільне ядро MACHCORE](machcore_uk.md) та [обробник автомата MachEngFN](machengfn_uk.md).
 - [Рольова ієрархія обладнання](../general/equipment_hierarchy_UA.md).
 
-Контекст виконання, PLCFN та загальна статистика PLC описані в [runtime](../runtime/README.md). Загальний порядок виконання — у [структурі програми](../general/program_structure_UA.md). Процедурні й маршрутні елементи — у [proc](../proc/program_entities_uk.md).
+Контекст задачі, координатор ПЛК та статистика областей описані в [runtime](../runtime/README.md). Загальний порядок виконання — у [структурі програми](../general/program_structure_UA.md). Процедурні й маршрутні елементи — у [proc](../proc/program_entities_uk.md).

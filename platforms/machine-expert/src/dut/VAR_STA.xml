@@ -1,0 +1,145 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="VAR_STA">
+        <baseType>
+          <struct>
+            <variable name="V">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>0 - значення біту для булевого </html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="FRC">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>1 = 1 – значення форсоване</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="DISAL">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>2 =1 – Тривога виведена з експлуатації</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="ENBL">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>3 =1 – змінна задіяна</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="DUMMY">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>4 = 1 - змінна є template/dummy-заглушкою, не відповідає за реальний канал</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="ALBAD">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>10 – є якась помилка каналу</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="INBUF">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>11 = 1 – обєкт завантажений в буфер</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="ALBADL">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>12 latch: була помилка каналу, скидається через ACK/reset</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CMDACK">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>13 - команда скинути latched службові стани LVL1</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CMDLOAD">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>15 =1 - завантажити  в буфер</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="VPREV">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>=1 - попереднє значення булевої величини</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="SML">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>=1 - TRUE</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="SET">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>=1 - у режимі FRC команда виставлення значення VAL з VAR а не VARHMI  </html:xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE VAR_STA :
+STRUCT
+	V:BOOL;		//0 - значення біту для булевого 
+	FRC: BOOL; //1 = 1 – значення форсоване
+	DISAL: BOOL; //2 =1 – Тривога виведена з експлуатації
+	ENBL: BOOL; //3 =1 – змінна задіяна
+	DUMMY: BOOL; //4 = 1 - змінна є template/dummy-заглушкою, не відповідає за реальний канал
+	//5
+	//6
+	//7
+	//8
+	//9
+	ALBAD: BOOL; //10 – є якась помилка каналу
+	INBUF: BOOL; //11 = 1 – обєкт завантажений в буфер
+	ALBADL: BOOL; //12 latch: була помилка каналу, скидається через ACK/reset
+	CMDACK: BOOL; //13 - команда скинути latched службові стани LVL1
+	//14
+	CMDLOAD: BOOL; //15 =1 - завантажити  в буфер
+	//без HMI
+	VPREV: BOOL; //=1 - попереднє значення булевої величини
+	SML: BOOL; //=1 - TRUE
+	SET: BOOL; //=1 - у режимі FRC команда виставлення значення VAL з VAR а не VARHMI  
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>56b8fcf2-4a4f-4256-94f4-dfb8e0887f85</ObjectId>
+          </data>
+        </addData>
+      </dataType>

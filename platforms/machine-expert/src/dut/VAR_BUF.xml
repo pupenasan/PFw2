@@ -1,0 +1,192 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="VAR_BUF">
+        <baseType>
+          <struct>
+            <variable name="ID">
+              <type>
+                <UDINT />
+              </type>
+              <documentation>
+                <html:xhtml> 0 Унікальний ідентифікатор завантаженої в буфер змінної</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="REQID">
+              <type>
+                <UDINT />
+              </type>
+              <documentation>
+                <html:xhtml> 2 Унікальний ідентифікатор запитаної в буфер змінної</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CMD">
+              <type>
+                <UINT />
+              </type>
+              <documentation>
+                <html:xhtml> 4 команда   </html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="STA">
+              <type>
+                <WORD />
+              </type>
+              <documentation>
+                <html:xhtml> 5 статус + біт команди завантаження в буфер</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="PRM">
+              <type>
+                <WORD />
+              </type>
+              <documentation>
+                <html:xhtml> 6 бітові параметри</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="STEP1">
+              <type>
+                <UINT />
+              </type>
+              <documentation>
+                <html:xhtml> 7 номер кроку</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="T_STEP1">
+              <type>
+                <UDINT />
+              </type>
+              <documentation>
+                <html:xhtml> 8 час кроку в мілісекундах</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="V">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <html:xhtml> 10 масштабоване значення</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="VRAW">
+              <type>
+                <DINT />
+              </type>
+              <documentation>
+                <html:xhtml> 12 сире значення</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="LORAW">
+              <type>
+                <DINT />
+              </type>
+              <documentation>
+                <html:xhtml> 14 AI/AO - сире значення мінімуму</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="HIRAW">
+              <type>
+                <DINT />
+              </type>
+              <documentation>
+                <html:xhtml> 16 AI/AO - сире значення максимуму</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="LOENG">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <html:xhtml> 18 AI/AO - інженерне значення мінімуму</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="HIENG">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <html:xhtml> 20 AI/AO - інженерне значення максимуму</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="T_FLTSP">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <html:xhtml> 22 AI - час фільтрації в секундах</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="HIHISP">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <html:xhtml> 24 AI - уставка тривоги HIHI</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="HISP">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <html:xhtml> 26 AI - уставка тривоги HI</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="LOSP">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <html:xhtml> 28 AI - уставка тривоги LO</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="LOLOSP">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <html:xhtml> 30 AI - уставка тривоги LOLO</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="RESPID">
+              <type>
+                <UDINT />
+              </type>
+              <documentation>
+                <html:xhtml> 32 Унікальний ідентифікатор завантаженої в буфер змінної, дублю ID для перевірки цілісності</html:xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE VAR_BUF :
+STRUCT
+    ID : UDINT;         // 0 Унікальний ідентифікатор завантаженої в буфер змінної
+    REQID: UDINT;       // 2 Унікальний ідентифікатор запитаної в буфер змінної
+    CMD : UINT;         // 4 команда   
+	STA : WORD;         // 5 статус + біт команди завантаження в буфер
+    PRM : WORD;         // 6 бітові параметри
+	STEP1 : UINT;       // 7 номер кроку
+	T_STEP1 : UDINT;   	// 8 час кроку в мілісекундах
+    V : REAL;        	// 10 масштабоване значення
+    VRAW : DINT;       	// 12 сире значення
+    LORAW : DINT;       // 14 AI/AO - сире значення мінімуму
+    HIRAW : DINT;       // 16 AI/AO - сире значення максимуму
+    LOENG : REAL;       // 18 AI/AO - інженерне значення мінімуму
+    HIENG : REAL;       // 20 AI/AO - інженерне значення максимуму
+    T_FLTSP : REAL;     // 22 AI - час фільтрації в секундах
+	HIHISP : REAL;      // 24 AI - уставка тривоги HIHI
+    HISP : REAL;        // 26 AI - уставка тривоги HI
+    LOSP : REAL;        // 28 AI - уставка тривоги LO
+    LOLOSP : REAL;      // 30 AI - уставка тривоги LOLO
+	RESPID : UDINT;     // 32 Унікальний ідентифікатор завантаженої в буфер змінної, дублю ID для перевірки цілісності
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>9844b630-dcc9-4d10-89c9-8a03afaeec49</ObjectId>
+          </data>
+        </addData>
+      </dataType>

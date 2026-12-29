@@ -2,8 +2,7 @@
 
 [English](procedural_components_en.md) | [Українська](procedural_components_uk.md)
 
-
-
+> **Deferred.** The [procedural control contract](../proc/README_EN.md) is under review. These checks apply to the examples described here.
 
 ## Purpose and status
 

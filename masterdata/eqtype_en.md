@@ -4,8 +4,7 @@
 
 [English](eqtype_en.md) | [Українська](eqtype_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of master data and generation](README_EN.md) is pending.
 
 Table table describes the types of equipment to which specific objects belong. One line represents one type: its symbolic identifier, human-readable name, and purpose. Specific types are chosen for the application; this table does not establish a ready-made catalog of types or the availability of their software handlers.
 

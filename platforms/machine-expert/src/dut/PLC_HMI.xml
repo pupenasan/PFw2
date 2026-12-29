@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="PLC_HMI">
+        <baseType>
+          <struct>
+            <variable name="STA">
+              <type>
+                <DWORD />
+              </type>
+            </variable>
+            <variable name="ALM">
+              <type>
+                <WORD />
+              </type>
+            </variable>
+            <variable name="CMD">
+              <type>
+                <UINT />
+              </type>
+            </variable>
+            <variable name="CNTALM">
+              <type>
+                <UINT />
+              </type>
+            </variable>
+            <variable name="CNTWRN">
+              <type>
+                <UINT />
+              </type>
+            </variable>
+            <variable name="CNTBAD">
+              <type>
+                <UINT />
+              </type>
+            </variable>
+            <variable name="CNTFRC">
+              <type>
+                <UINT />
+              </type>
+            </variable>
+            <variable name="CNTMAN">
+              <type>
+                <UINT />
+              </type>
+            </variable>
+            <variable name="CNTBLCK">
+              <type>
+                <UINT />
+              </type>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE PLC_HMI :
+STRUCT
+	STA: DWORD;
+	ALM: WORD;
+	CMD: UINT;
+	CNTALM: UINT;
+	CNTWRN: UINT;
+	CNTBAD: UINT;
+	CNTFRC: UINT;
+	CNTMAN: UINT;
+	CNTBLCK: UINT;
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>1a79e774-42b5-4f82-92ee-03fa8553d387</ObjectId>
+          </data>
+        </addData>
+      </dataType>

@@ -4,6 +4,7 @@
 
 [English](phase_en.md) | [Українська](phase_uk.md)
 
+> **Deferred.** Final agreement on [the scope of procedural, recipe and coordination control](README_EN.md) is pending.
 
 ## Purpose and use
 

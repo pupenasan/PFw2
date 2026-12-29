@@ -4,8 +4,7 @@
 
 [English](example_en.md) | [Українська](example_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of the lifecycle method](README_EN.md) is pending.
 
 The example shows the application of PFw on a complete technological task: from the description of the installation to the control of mechanisms, coordination of their work and subsequent changes.
 
@@ -54,8 +53,14 @@ An "Initialize Steps" command is also provided to return the sequence to the ini
 
 The involvement of agitators in the cycle, the detailed sequence of measuring the dose, the moment of closing the heating after exposure and the response to failures are not disclosed in the initial description. We are working on these issues in the meantime [problem analysis](01_requirements_en.md). We consider the place of the technological sequence in the program separately from the basic control of the mechanisms.
 
+## Using the plant throughout the lifecycle
+
+Use the sequence above for [requirements](01_requirements_en.md). From Figure 1 identify [equipment](02_equipment_model_en.md), define [interfaces](03_interfaces_and_behavior_en.md) and assemble [master data](04_project_data_en.md). Use the [plant simulator](../examples/simulation/README_EN.md) during [implementation](05_implementation_en.md) and [verification](06_verification_and_commissioning_en.md). Revisit these artifacts when [changing the system](07_operation_and_changes_en.md).
+
+The diagram shows the physical ingredient paths. The current model can test routing and dispenser emptying. Extend it before checking the effects of ingredients on product volume and composition.
+
 ## Limits of the current description
 
-The target platform, physical I/O, the names of all software objects and the composition of operator screens still need to be clarified. The recipe fields are set above; the permissible limits of their values ​​have yet to be defined. The installation description alone does not mean ready classification of tanks and dispensers as CM or EM. For this we use [model Equipment PFw](../general/equipment_hierarchy_EN.md) and consider their duties in [example models](02_equipment_model_en.md).
+[Machine Expert](../platforms/machine-expert/README_EN.md) is the first reproduction platform; the process task remains shared across platforms. Physical I/O, all software-object names and operator-screen scope still need clarification. The recipe fields are set above; the permissible limits of their values ​​have yet to be defined. The installation description alone does not mean ready classification of tanks and dispensers as CM or EM. For this we use [model Equipment PFw](../general/equipment_hierarchy_EN.md) and consider their duties in [example models](02_equipment_model_en.md).
 
 The next job is [analysis of the task and formation of requirements](01_requirements_en.md).

@@ -2,9 +2,6 @@
 
 [English](object_data_and_exchange_EN.md) | [Українська](object_data_and_exchange_UA.md)
 
-
-
-
 ## Purpose of demarcation
 
 Controlling equipment PLC requires current values, states, commands, settings, statistics, and working memory algorithms. Only part of this data is always needed by the operator and external systems. For example, the drive state is always needed on the mnemonic, and the rated current is usually viewed or changed during setup.
@@ -34,7 +31,7 @@ Table 1. Data content and method of access
 
 The name "real-time data" in this context refers to real-time exchange. It does not, by itself, establish a guaranteed network latency or polling period.
 
-## Containing CFG
+## Contents of CFG
 
 An example of the organization of this data for equipment is given in [general description CM LVL2](../cm/lvl2_en.md): common core, type-specific data, instance isolation, and parametric interface.
 
@@ -48,6 +45,8 @@ Access inside PLC also has limits: having a field in a structure does not give a
 
 The suffix `HMI` in the names of structures and interfaces indicates their main use — exchange with SCADA/HMI systems. At the same time, this interface is also used for exchange with other external clients, such as IoT gateways and integration applications. Such clients use the same agreed data and command contract; the name `HMI` does not limit its customers to operator interfaces.
 
+Peer PLCs and external applications may also use `*_HMI`. Write `CMD` once, observe the expected `STA` reaction and retry only when the action can safely be repeated. A cleared command does not confirm execution. Another client can overwrite a pending command. PFw2 does not arbitrate writers. Use `PLC_HMI.STA` for controller state and area or equipment fields for the respective target. Place `FRC` controls where operators need them, with project-defined access.
+
 `*_HMI` is a compact external object contract. It transmits values, states, alarms, modes and commands required by the operator and external systems. Its composition depends on the type of equipment and monitoring and control needs.
 
 The HMI representation does not cover the entire runtime state of PLC and does not copy the entire structure of `*_CFG`. Bits can be packed into words, and internal fields can be combined into consistent characters. Thus, the internal implementation can be changed while maintaining the external contract.
@@ -58,7 +57,7 @@ The parameter may also be required in a continuous exchange, for example for dis
 
 There is a separate mechanism for LVL1: `VARHMI` is used for mapping to display and debug buffers, not as a stand-alone operator contract for each variable. Details are given in [description LVL1](../codex-skills/pfw2-development/references/lvl1-vars.md).
 
-## ID, object type and reject CLSID
+## ID, object type and the scope of CLSID
 
 In PFw2, instance identity and instance type have different purposes.
 
@@ -74,7 +73,11 @@ The generator uses the equipment name for equipment, and the variable name for t
 
 In the old PACFramework, the `ID + CLSID` pair was also used to recognize an object occupying a shared buffer. This mechanism is not automatically ported to PFw2. `CLSID` Residual declarations in historical template procedural types are not a general equipment PFw2 identification rule.
 
-## Access parameters via buffer
+Check generated `ID` values within each physical PLC, across all tasks and areas. CM LVL2 and higher equipment share one namespace. All CM LVL1 types share a second namespace. The same value may occur in different namespaces or on different controllers. When combining data, include the PLC identity and distinguish namespaces where needed.
+
+`ID = 0` is reserved in both namespaces. Reject a zero hash or a collision in the same namespace during generation. Report the PLC, namespace, ID and affected names. Never renumber automatically. A rename changes the hash. Zero remains valid for `TASK_CFG.ID` and `AREAID`.
+
+## Parameter access through a buffer
 
 A parametric buffer is a data transport. The client reads the parameters of the selected equipment, checks the response and saves it locally for viewing and editing. To apply changes, the client forms a separate record request. It is not necessary to hold the buffer while the configuration window is open.
 
@@ -86,7 +89,7 @@ Table 2. Access parameters via buffer
 | --- | --- |
 | `ID : UDINT` | The identifier of the equipment whose data is transferred |
 | `REQID : UDINT` | The request or version marker of the published data |
-| `CMD : UINT` | Clipboard command |
+| `CMD : UINT` | Buffer command |
 | `PRM[0..1] : DWORD` | Integer and bit parameter slots |
 | `R_PRM[0..31] : REAL` | Valid parameter slots |
 | `HASH : UDINT` | Checksum according to the buffer algorithm |

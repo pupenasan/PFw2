@@ -4,16 +4,15 @@
 
 [English](05_implementation_en.md) | [Українська](05_implementation_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of the lifecycle method](README_EN.md) is pending.
 
 Agreed objects, interfaces and design data receive programmatic and operator representation.
 
-**Status: working structure; the target platform of the new example has not yet been selected.**
+**Status: working structure. [Machine Expert](../platforms/machine-expert/README_EN.md) is the first platform selected for reproducing the shared example; its self-contained package and imports are still in preparation.**
 
 ## Input data
 
-Needed [object contracts](03_interfaces_and_behavior_en.md), [project data](04_project_data_en.md), implementation environment and applicable components of PFw. The general basis is in [manual](../PFw2_guide_EN.md).
+Needed [object contracts](03_interfaces_and_behavior_en.md), [project data](04_project_data_en.md), implementation environment and applicable components of PFw. The general basis is in [manual](../guide/README_EN.md).
 
 Physical exchange requires matching results [layout of PLC and hardware bindings](hardware_configuration_en.md). If they are still being worked out, we separate the work with the agreed simulated signals from the unfinished connection of the real I/O.
 
@@ -39,4 +38,4 @@ We need to get a reproducible application from an agreed set of data and compone
 
 ## Questions for processing
 
-You need to choose the platform, deployment method, simulation tools, HMI composition and example transfer format.
+For Machine Expert, prepare the simulator project, whole-library import, adapted masterdata, both deployment routes and HMI scope. See the [platform section](../platforms/machine-expert/README_EN.md) for sequence and status. Reproduce the shared example for other platforms subsequently.

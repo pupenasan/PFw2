@@ -1,0 +1,79 @@
+(* PFw2 Machine Expert: WQFN
+   Generated reading view of src/pou/WQFN.xml; do not edit independently.
+   Copyright (c) 2017 Oleksandr Pupena. MIT License: repository LICENSE.txt. *)
+
+FUNCTION WQFN : BOOL
+VAR_INPUT
+	ID : UDINT :=0;
+	CHBAD: BOOL;
+END_VAR
+VAR_IN_OUT
+	VARCFG : WQVAR;
+	VARHMI: VARHMI;
+END_VAR;
+VAR_OUTPUT
+	WQ : WORD;
+END_VAR
+VAR
+	dSetValue : DINT;
+    bSetFromHMI : BOOL;
+END_VAR
+
+(* Implementation *)
+IF VARHMI.STA.13 THEN
+    VARCFG.STA.FRC := TRUE;
+END_IF;
+
+IF VARHMI.STA.14 THEN
+    VARCFG.STA.FRC := FALSE;
+END_IF;
+
+bSetFromHMI := FALSE;
+
+IF VARCFG.STA.FRC THEN
+    IF VARHMI.STA.10 THEN
+        dSetValue := REAL_TO_DINT(VARHMI.V);
+
+        IF dSetValue < 0 THEN
+            dSetValue := 0;
+        ELSIF dSetValue > 65535 THEN
+            dSetValue := 65535;
+        END_IF;
+
+        VARCFG.V := UINT_TO_WORD(DINT_TO_UINT(dSetValue));
+        bSetFromHMI := TRUE;
+    END_IF;
+
+    IF VARHMI.STA.11 THEN
+        VARCFG.V := 0;
+        bSetFromHMI := TRUE;
+    END_IF;
+
+    IF VARHMI.STA.12 THEN
+        VARCFG.V := 16#FFFF;
+        bSetFromHMI := TRUE;
+    END_IF;
+ELSIF NOT VARCFG.STA.ENBL THEN
+    VARCFG.V := 0;
+END_IF;
+
+WQ := VARCFG.V;
+
+VARCFG.STA.V := VARCFG.V <> 0;
+VARCFG.STA.SET := bSetFromHMI;
+VARCFG.STA.ALBAD := CHBAD;
+VARCFG.STA.SML := FALSE;
+
+//latch ALBAD
+IF (VARCFG.STA.ENBL AND VARCFG.STA.ALBAD AND SYS.PLCCFG.TQ>=10) THEN 
+	VARCFG.STA.ALBADL := TRUE;
+ELSIF NOT VARCFG.STA.ENBL OR VARCFG.STA.CMDACK THEN
+	VARCFG.STA.ALBADL := FALSE;
+END_IF; 
+VARCFG.STA.CMDACK := FALSE;
+
+VARHMI.V := UINT_TO_REAL(WORD_TO_UINT(VARCFG.V));
+VARHMI.STA := VARSTA_TO_HMI(VARCFG.STA);
+
+WQFN := TRUE;
+END_FUNCTION

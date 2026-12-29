@@ -2,8 +2,7 @@
 
 [English](plcfn_legacy_review_en.md) | [Українська](plcfn_legacy_review_uk.md)
 
-
-
+> **Historical method.** See the [TASKFN and PLCFN test plan](plcfn_en.md) for current responsibilities.
 
 ## Conclusion and review limits
 
@@ -13,7 +12,7 @@ The inspected text contains **no completed automatic test suitable for direct mi
 
 Native Unity Pro archives contain a `TST_PLCFN` section name; the MachineStruxure project contains `TS_PLCFN` and test-code strings. Full bodies and actual integration of those sections were not recovered/checked. Do not conclude that all binary projects lack automatic tests. Acceptance requires text exports of test sections/data, including call order.
 
-Under the author's instruction, no ready test code has been migrated. This document records contents, defects and discussion points. A [separate document](plcfn_control_expert_en.md) develops the new Control Expert suite; current general criteria are in the [PLCFN plan](plcfn_en.md).
+Under the author's instruction, no ready test code has been migrated. This document records contents, defects and discussion points. A [separate document](../platforms/control-expert/tests/plcfn_control_expert_en.md) develops the new Control Expert suite; current general criteria are in the [PLCFN plan](plcfn_en.md).
 
 ## Inspected sources
 

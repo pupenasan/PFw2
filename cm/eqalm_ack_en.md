@@ -9,7 +9,9 @@
 
 ## Purpose
 
-acknowledgment allows the object to reset the memory of the specified alarm reasons and transmit the acknowledgment request to subordinate LVL1. It is not a start command, mode change, or proof of failure.
+In the simplified model, `16#2004` acknowledges alarms and resets latched alarm causes. Code `16#2005` is reserved for a separate reset if the project handles acknowledgement and reset independently.
+
+`EQALM_ACK` clears the specified cause bits and forwards the acknowledgement request to subordinate LVL1 objects. Acknowledgement does not start equipment, change its mode or prove that a fault has cleared.
 
 ## Interface and result
 
@@ -21,7 +23,11 @@ This is an explicit list, not a cleanup operation of the entire structure. The f
 
 ## Procedure for use
 
-For a specific object, the request can be targeted or general. In the adopted numerical interface, the address acknowledgment has the code `16#2007`, the general one - `16#7007`. These values ​​belong to this command interface; the source of the general request in other contexts may be different.
+Unblocking is a separate command. Codes `16#2007` and `16#7007` request local and broadcast unblocking respectively.
+
+**Note.** In the simplified model, unblocking may also acknowledge alarms. Acknowledgement alone does not clear the block. In this example the unblock handler also calls `EQALM_ACK`.
+
+When a composite CM LVL2, EM, Unit or Process Cell receives `16#2004` (acknowledge), `16#2007` (unblock) or `16#2005` (separate reset, if implemented), propagate the action to subordinate equipment under the group command rules. The project specifies recipients, propagation depth and execution conditions for each action. The example below shows one object handling an unblock request. Forwarding `ACK` to LVL1 illustrates only one step in command propagation.
 
 ```st
 IF EQHMI.CMD = 16#2007 OR SYS.PLCCFG.CMDHMI = 16#7007 THEN

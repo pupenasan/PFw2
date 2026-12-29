@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="VARHMI">
+        <baseType>
+          <struct>
+            <variable name="V">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="STA">
+              <type>
+                <WORD />
+              </type>
+            </variable>
+            <variable name="VPRC">
+              <type>
+                <UINT />
+              </type>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE VARHMI :
+STRUCT
+	V: REAL;
+	STA: WORD;
+	VPRC: UINT;
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>46b4a5dc-ba3d-4bb3-b376-ea74a03a5c33</ObjectId>
+          </data>
+        </addData>
+      </dataType>

@@ -1,0 +1,99 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="MACHCORE">
+        <baseType>
+          <struct>
+            <variable name="STA">
+              <type>
+                <derived name="EQ_STA" />
+              </type>
+              <documentation>
+                <html:xhtml>бітові статуси</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="ALM">
+              <type>
+                <derived name="EQ_ALM" />
+              </type>
+              <documentation>
+                <html:xhtml>бітові тривоги</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="CMD">
+              <type>
+                <derived name="EQ_CMD" />
+              </type>
+              <documentation>
+                <html:xhtml>бітові команди</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="PRM">
+              <type>
+                <derived name="VAR_PRM" />
+              </type>
+              <documentation>
+                <html:xhtml>бітові параметри</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="STEP1">
+              <type>
+                <UINT />
+              </type>
+              <documentation>
+                <html:xhtml> номер стану</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="T_STEP1">
+              <type>
+                <UDINT />
+              </type>
+              <documentation>
+                <html:xhtml> час стану</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="T_PREV">
+              <type>
+                <UDINT />
+              </type>
+              <documentation>
+                <html:xhtml> попередній час виклику в мс</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="TRANS">
+              <type>
+                <array>
+                  <dimension lower="0" upper="7" />
+                  <dimension lower="0" upper="7" />
+                  <baseType>
+                    <BOOL />
+                  </baseType>
+                </array>
+              </type>
+              <documentation>
+                <html:xhtml> спрацюв умов переходу з кроку i на j</html:xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE MACHCORE :
+STRUCT
+	STA: EQ_STA; //бітові статуси
+	ALM: EQ_ALM; //бітові тривоги
+	CMD: EQ_CMD; //бітові команди
+	PRM: VAR_PRM; //бітові параметри
+	STEP1: UINT; // номер стану
+	T_STEP1: UDINT; // час стану
+	T_PREV: UDINT; // попередній час виклику в мс
+	TRANS: ARRAY [0..7,0..7] OF BOOL; // спрацюв умов переходу з кроку i на j
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>a50e1995-6bf5-4a57-bea6-f918ee770004</ObjectId>
+          </data>
+        </addData>
+      </dataType>

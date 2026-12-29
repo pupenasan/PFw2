@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pou xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="SCALEIN" pouType="function">
+        <interface>
+          <returnType>
+            <REAL />
+          </returnType>
+          <inputVars>
+            <variable name="RAWIN">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="RAWMIN">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="RAWMAX">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="SCALEMIN">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="SCALEMAX">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION SCALEIN : REAL
+VAR_INPUT
+	RAWIN: REAL;
+	RAWMIN: REAL;
+	RAWMAX: REAL;
+	SCALEMIN: REAL;
+	SCALEMAX: REAL;
+END_VAR
+VAR
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+        </interface>
+        <body>
+          <ST>
+            <html:xhtml>SCALEIN := (RAWIN - RAWMIN) * (SCALEMAX - SCALEMIN)/(RAWMAX - RAWMIN) + SCALEMIN;</html:xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>FUNCTION SCALEIN : REAL
+VAR_INPUT
+	RAWIN: REAL;
+	RAWMIN: REAL;
+	RAWMAX: REAL;
+	SCALEMIN: REAL;
+	SCALEMAX: REAL;
+END_VAR
+VAR
+END_VAR
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>847e0c80-a346-44b2-b096-730e9f41dd73</ObjectId>
+          </data>
+        </addData>
+      </pou>

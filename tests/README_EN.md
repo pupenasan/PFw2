@@ -2,14 +2,13 @@
 
 [English](README_EN.md) | [Українська](README.md)
 
-
-
-
-This folder holds verification plans, acceptance criteria, manual and automated test procedures, and test examples for framework components.
+This folder holds shared verification plans, acceptance criteria and platform-independent component scenarios. Concrete platform procedures, test code, imports, runners and actual result records belong under `platforms/<platform>/tests/`. This index retains links to them.
 
 ## Component verification
 
-- [Control Expert environment](control_expert_environment_en.md) — procedure and actual initial report for compilation, the local simulator and OPC UA.
+- [Machine Expert tests](../platforms/machine-expert/tests/README_EN.md) — 10 executed offline extraction checks, 47 source-matched objects and the IDE/runtime verification plan.
+
+- [Control Expert environment](../platforms/control-expert/tests/control_expert_environment_en.md) — procedure and actual initial report for compilation, the local simulator and OPC UA.
 
 - [DRV, VLVD and VLVA examples](lvl2_examples_en.md) — configurations, outputs, feedback, modes, timing, simulation and parameters.
 
@@ -25,14 +24,15 @@ This folder holds verification plans, acceptance criteria, manual and automated 
 
 - [CM LVL1](lvl1_en.md) — seven variable types, quality, modes, scaling, time processing, outputs and service representation.
 
-- [PLCFN](plcfn_en.md) — time services, initialization, commands, statistics publication and a test-program example.
+- [TASKFN and PLCFN](plcfn_en.md) — task timing, commands, snapshots and external publication.
 - [Legacy PLCFN test review](plcfn_legacy_review_en.md) — all 10 old checks, platform sources, completeness, defects and migration decisions.
-- [PLCFN test implementation for Control Expert](plcfn_control_expert_en.md) — working document for discussing each test; [agent and import](control-expert/plcfn_agent/README_EN.md), [first live command-transport PASS](control-expert/plcfn_agent/validation_en.md) through a direct Python OPC UA client in the author's corrected project. A complete export of these corrections has not yet been reconciled.
-- [EQ_TO_PLCSTAT](eq_to_plcstat_en.md) — equipment contributions, new alarm groups and PLCFN interaction.
+- [PLCFN test implementation for Control Expert](../platforms/control-expert/tests/plcfn_control_expert_en.md) — working document for discussing each test; [agent and import](../platforms/control-expert/tests/plcfn_agent/README_EN.md), [first live command-transport PASS](../platforms/control-expert/tests/plcfn_agent/validation_en.md) through a direct Python OPC UA client in the author's corrected project. A complete export of these corrections has not yet been reconciled.
+- [EQ_TO_PLCSTAT](eq_to_plcstat_en.md) — area contributions and interaction with TASKFN and PLCFN.
+- [Preparation plant](simulation/plant_en.md) — verifying a port of the simulator and individual input forcing.
 
 ## Organization rule
 
-A component's purpose, contract and implementation example belong in its thematic document. Detailed testing is kept separately in `tests/`; the component document retains a short section with a link. Do not maintain two independent copies of one procedure.
+A component's purpose, contract and implementation example belong in its thematic document. Keep detailed testing separate: shared criteria and scenarios under `tests/`, concrete implementation checks and results under `platforms/<platform>/tests/`. Component and package descriptions link to them. Do not maintain two independent copies of one procedure.
 
 Each component verification plan must include:
 
@@ -48,7 +48,7 @@ Separate contract checks from checks of a particular implementation mechanism. F
 
 Distinguish individual-component tests, integration of several components and verification on the target platform. Simulator testing does not replace accuracy and diagnostics checks on the actual runtime.
 
-Test code in Markdown is an example. Its presence does not mean automatic execution has been configured. When separate executable files become available, keep them under `tests/`, grouped by component or platform with run instructions. Do not create empty directories for suites that have not been implemented.
+Test code in Markdown is an example. Its presence does not mean automatic execution has been configured. Keep executable platform tests, run instructions, test imports and results together under `platforms/<platform>/tests/`, grouped by component where useful. Do not create empty directories for suites that have not been implemented.
 
 ## Results
 

@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dataType xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="VAR_PRM">
+        <baseType>
+          <struct>
+            <variable name="INVERS">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>0 =1 - необхідна інверсія</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="ALLOENBL">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>1 =1</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="ALHIENBL">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>2 =1</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="ALLOLOENBL">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>3 =1</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="ALHIHIENBL">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>4 =1</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="ALQALENBL">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>5 =1</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="VARDSBL">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <html:xhtml>6 =1</html:xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>TYPE VAR_PRM :
+STRUCT
+	INVERS: BOOL; //0 =1 - необхідна інверсія
+	ALLOENBL: BOOL; //1 =1
+	ALHIENBL: BOOL; //2 =1
+	ALLOLOENBL: BOOL; //3 =1
+	ALHIHIENBL: BOOL; //4 =1
+    ALQALENBL: BOOL; //5 =1
+    VARDSBL: BOOL; //6 =1
+END_STRUCT
+END_TYPE
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>06e907b2-b147-4138-9ccd-49a9a263e8d9</ObjectId>
+          </data>
+        </addData>
+      </dataType>

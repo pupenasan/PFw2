@@ -4,6 +4,8 @@ For the equipment behavior model and design method, read [equipment-state-machin
 
 LVL2 equipment aggregates LVL1 variables into a coherent equipment object and owns equipment control logic, technological alarms, simulation, dummy-variable adaptation, compact HMI state, and subordinate-state aggregation.
 
+Apply the [eight aggregate status flags and group command rules](equipment-hierarchy.md#aggregated-equipment-status) to composite CM LVL2. Keep descendant indications distinct from the CM's own mode and state, even for identical flag names such as MAN or BLCK.
+
 PFw2 should standardize interaction patterns with LVL1, HMI, buffers, commands, configuration, and interfaces. It should not require one fixed global list of LVL2 classes.
 
 The framework materials include an initial example set based on the first version: DRV, VLVD and VLVA. These illustrate construction principles without imposing a required catalog. See [lvl2-types/README.md](lvl2-types/README.md) for routing and preparation status; do not equate existing patterns with complete implementations.
@@ -26,7 +28,7 @@ The general human description in `cm/lvl2_uk.md` covers role, functional respons
 - Apply force values before dependent technological alarm calculations. Rebuild diagnostic aggregates before final output/blocking decisions according to the type's latency contract; preserve observed source deviations separately.
 - Keep I/O numbering consistent between command dispatch and status packing. HMI clients include external integrations. Show actual BLCK separately from alarm aggregates and trace group causes to signals.
 - Capture previous alarm groups before recomputation, then publish consistent current state via the aggregator. CNTALM/CNTWRN/CNTBAD count equipment with an active group, not individual bits. Composite CM accounting must avoid double counting.
-- Define parameter ranges/units, application timing, symmetric buffer mapping and explicit persistence scope. Mirror the simulator parameter interface while separating state ownership; retain the constraints in simulation.md.
+- Define parameter ranges/units, application timing, symmetric buffer mapping and explicit persistence scope. Mirror the simulator parameter interface while separating state ownership; retain the constraints in simulation.md. Detailed human simulation guidance is in `cm/lvl2_simulation_uk.md` in the documentation repository.
 - A type document covers purpose/configurations, interfaces, memory, commands/modes, outputs, states/time, alarms/ACK, HMI/I/O mapping, parameter exchange, simulation, implementation example and a separate test-plan link. Share common guidance by reference rather than duplicating it.
 
 ## Function Block Instance Rule

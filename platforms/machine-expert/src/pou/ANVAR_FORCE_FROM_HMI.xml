@@ -1,0 +1,94 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pou xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="ANVAR_FORCE_FROM_HMI" pouType="function">
+        <interface>
+          <returnType>
+            <BOOL />
+          </returnType>
+          <inputVars>
+            <variable name="HMI_VALUE">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="EPS">
+              <type>
+                <REAL />
+              </type>
+              <initialValue>
+                <simpleValue value="0.01" />
+              </initialValue>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION ANVAR_FORCE_FROM_HMI : BOOL
+VAR_INPUT
+    HMI_VALUE : REAL;
+    EPS : REAL := 0.01;
+END_VAR
+VAR_IN_OUT
+    STA : VAR_STA;
+    V : REAL;
+END_VAR</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <inOutVars>
+            <variable name="STA">
+              <type>
+                <derived name="VAR_STA" />
+              </type>
+            </variable>
+            <variable name="V">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION ANVAR_FORCE_FROM_HMI : BOOL
+VAR_INPUT
+    HMI_VALUE : REAL;
+    EPS : REAL := 0.01;
+END_VAR
+VAR_IN_OUT
+    STA : VAR_STA;
+    V : REAL;
+END_VAR</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inOutVars>
+        </interface>
+        <body>
+          <ST>
+            <html:xhtml>IF STA.FRC AND NOT STA.SET AND ABS(V - HMI_VALUE) &gt; EPS THEN
+    V := HMI_VALUE;
+    STA.SET := TRUE;
+    ANVAR_FORCE_FROM_HMI := TRUE;
+ELSE
+    ANVAR_FORCE_FROM_HMI := FALSE;
+END_IF</html:xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>FUNCTION ANVAR_FORCE_FROM_HMI : BOOL
+VAR_INPUT
+    HMI_VALUE : REAL;
+    EPS : REAL := 0.01;
+END_VAR
+VAR_IN_OUT
+    STA : VAR_STA;
+    V : REAL;
+END_VAR</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>25d33c2e-7105-43b0-8d39-0962eeea902f</ObjectId>
+          </data>
+        </addData>
+      </pou>

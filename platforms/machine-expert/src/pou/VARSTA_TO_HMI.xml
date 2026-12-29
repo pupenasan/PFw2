@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pou xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="VARSTA_TO_HMI" pouType="function">
+        <interface>
+          <returnType>
+            <WORD />
+          </returnType>
+          <inputVars>
+            <variable name="STA">
+              <type>
+                <derived name="VAR_STA" />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION VARSTA_TO_HMI : WORD
+VAR_INPUT
+	STA: VAR_STA;
+END_VAR
+VAR
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+        </interface>
+        <body>
+          <ST>
+            <html:xhtml>VARSTA_TO_HMI.0 := STA.V;		//0 - значення біту для булевого 
+VARSTA_TO_HMI.1 := STA.FRC; 	//1 = 1 – значення форсоване
+VARSTA_TO_HMI.2 := STA.DISAL; 	//2 =1 – Тривога виведена з експлуатації
+VARSTA_TO_HMI.3 := STA.ENBL; 	//3 =1 – змінна задіяна
+VARSTA_TO_HMI.4 := STA.ALBAD; 	//4 =1 - є помилка каналу
+VARSTA_TO_HMI.5 := FALSE; 		//5 
+VARSTA_TO_HMI.6 := FALSE; 		//6 
+VARSTA_TO_HMI.7 := FALSE; 		//7 
+VARSTA_TO_HMI.8 := FALSE; 		//8 
+VARSTA_TO_HMI.9 := FALSE; 		//9 
+VARSTA_TO_HMI.10:= FALSE;	 	//10 =1 команда виставити вказане значення при форсуванні
+VARSTA_TO_HMI.11:= FALSE; 		//11 =1 команда MIN при форсуванні
+VARSTA_TO_HMI.12:= FALSE;		//12 =1 команда MAX при форсуванні
+VARSTA_TO_HMI.13:= FALSE;		//13 =1 команда форсування
+VARSTA_TO_HMI.14:= FALSE;		//14 =1 команда дефорсування
+VARSTA_TO_HMI.15:= FALSE; 		//15 - 
+</html:xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>FUNCTION VARSTA_TO_HMI : WORD
+VAR_INPUT
+	STA: VAR_STA;
+END_VAR
+VAR
+END_VAR
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>060d514f-5127-4c2f-96c2-b768514d9758</ObjectId>
+          </data>
+        </addData>
+      </pou>

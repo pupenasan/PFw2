@@ -4,8 +4,7 @@
 
 [English](01_requirements_en.md) | [Українська](01_requirements_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of the lifecycle method](README_EN.md) is pending.
 
 The purpose of the analysis for the PLC programmer is to find out the composition of the installation, the available signals and the desired behavior and prepare the basis for the decomposition and design data. We accept the information already specified in the original problem as inputs; we write down contradictions and issues that need to be clarified separately.
 

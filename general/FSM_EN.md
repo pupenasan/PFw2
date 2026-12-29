@@ -9,6 +9,10 @@ A state machine is needed to unambiguously describe the behavior of equipment ov
 
 This document describes the construction of equipment PFw2 machines. Object data and interfaces are described in [CM LVL2](../cm/lvl2_en.md), working memory — in [MACHCORE](../cm/machcore_en.md), the specific driver of transitions — y [MachEngFN](../cm/machengfn_en.md). There is no single mandatory set of states for all types of equipment.
 
+For EMs, Units and Process Cells, the recommendation is to define an equipment operational state machine only for **aggregated basic control**. It coordinates several mechanisms using the same rules as a composite CM LVL2. When the same equipment entity also performs procedural control, it can implement both functions. There is no need to introduce a separate CM LVL2 solely to host the state machine.
+
+For example, a Unit uses two pumps for circulation. On a circulation request, the basic control state machine selects an available pump, waits for running feedback and switches pumps under the conditions specified in the design. The equipment phase requests circulation when needed and monitors its actual status. The phase may remain in the same state throughout a pump changeover. Its state machine follows the separate [procedural control rules](../proc/control_model_en.md).
+
 ## Functional elements and general condition
 
 After [decomposition equipment](equipment_decomposition_EN.md) for each type mean interface and functional elements. A functional element has clear responsibilities and interacts with other elements through agreed data. His automaton is in one of the states defined for him at each moment of time.

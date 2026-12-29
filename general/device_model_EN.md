@@ -4,207 +4,128 @@
 
 [English](device_model_EN.md) | [Українська](device_model_UA.md)
 
+Status: working description of the separate Device model in PFw2. The main text presents the agreed principles and masterdata contracts; conceptual notes are collected at the end. The presence of a device or interface in the description does not imply a complete and verified software implementation.
 
+## Purpose of the model
 
+Developing a control system requires information about the controllers, input/output modules and network devices in use, the data they provide, and how that data is linked to technological signals. This representation supports hardware configuration, signal binding, channel-capacity checks, commissioning and application maintenance.
 
-## Purpose
+**Device is a separate model of hardware configuration and interfaces in PFw2.** It describes device types and project instances, their hardware relationships, available data and technological-variable bindings. For example, for a water supply pump, the model makes it possible to locate the digital output module carrying its start command or the interface of a networked variable-frequency drive carrying the corresponding command and status data.
 
-The water supply pump has a technological purpose, and the controller, the output module and the network frequency converter ensure the reception and transmission of its signals. Hardware design, I/O binding, and diagnostics require a separate presentation of these tools.
+The conceptual sources are AutomationML (Automation Markup Language) and AR APC (Application Recommendation Automation Project Configuration). They provide ideas for representing engineering objects, interfaces and relationships; specifications and the recommendation package are available in the [official AutomationML collection](https://www.automationml.org/about-automationml/specifications/). Class mappings and exchange formats remain separate topics for development.
 
-**The Device model describes the types and design instances of hardware devices in a configuration, their ownership, data interfaces, and relationships with process variables.** It helps explain the system composition, prepare the configuration, and find the source of the unreliable signal. The project instance represents the device in the control system; Accounting for a specific physical product is explained separately [description of Physical Asset](physical_assets_EN.md).
+## Objects and relationships
 
-## Make a decision
+### Device type, instance and interface
 
-**Device is a separate model of PFw2 hardware configuration and interfaces.** It describes device types, project instances, hardware ownership, available data, and process signal bindings. Its selection does not introduce a new LVL or changes to the current hierarchy CM LVL1/LVL2.
+A device type defines the common properties of devices of the same kind and the representation of their data in the program. Examples include an analog input module type, a controller type or a networked variable-frequency drive type. The manufacturer's model designation may serve as the type name when it is unambiguous within the application.
 
-The main sections contain a working description, agreed principles and clearly defined boundaries of the existing example. Classification of Device as CM, analogy with former LVL0, mapping with ISA-88/ISA-95/ISA-106 and AML mappings remain thoughts and are not implementation rules.
+A device instance in the configuration has its own designation, type, place in the system and bindings. Two modules of the same type in different positions have separate data and channels. The position designation may remain unchanged after the installed product is replaced; identification of the specific physical instance is described in the [Physical Asset model](physical_assets_EN.md).
 
-Two mandatory fields `devtp` and the target principle of a separate named data type for each device type have been agreed. For `devs`, the basic fields of belonging and typification have been agreed; position and address fields are optional. The full interface contract and addressing are still being finalized. Separate sheet `devtpio` is not included in the new contract; the name of the PLC representation type is specified in `devtp.DEVPLCTYPE` if necessary. The existing example is not considered a full implementation of the target principle.
+A device's data interface describes the available channel values, commands, states and diagnostic data. An interface element may be a digital input bit, a numeric analog channel value or a named value exchanged over a network. For example, `0`, `AI0`, `ECUR` and `CMD` may designate different elements of their respective interfaces. An element need not have a numeric channel number, and not every device service field is a technological variable.
 
-## Device type, instance, and interface
+A data interface should be distinguished from a network interface or physical connection port. The former defines the meaning of the available data, while connection information explains how that data is accessed.
 
-The device type denotes the common properties of devices of the same type and the representation of their data in the program. Examples are analog input module type, PLC type, or network frequency converter type. The manufacturer's model designation may serve as a type name when this is unambiguous within the application.
+### Hardware relationships
 
-A device instance in the configuration has its own designation, place in the system, and bindings. Two modules of the same type in different positions have a common type, but separate data instances and channels. Their state and physical addresses should not be confused. The position designation may remain the same after replacing the installed product; it does not in itself identify a physical asset.
-
-The device interface describes the available exchange data: channel values, command and status words, available diagnostics. A discrete module can represent channels by bits of a word, an analog one by separate numerical fields, a network drive by a set of command and status data. Not every device field is a technology variable.
-
-## Hardware ownership
-
-In the model, we distinguish several types of connections. A device can contain a module, a module can provide a channel, a network interface can connect to a network, and a process variable can receive values ​​from a channel. These are different relationships: the hardware tree itself does not describe network connections or signal bindings.
-
-For an example with local and remote modules, the following distinction is useful:
+The configuration distinguishes membership in a station, device or group, and the particular module or interface. A device may contain modules, and a module may provide channels. Network connections and signal bindings are other kinds of relationships; a hardware composition tree does not replace them.
 
 ```text
-PLC/station — STN
-└── device, island or local group — DEVNAME
-    └── specific module — MODNAME
+Controller or station
+└── device, island or local group
+    └── module or exchange representation
         └── channel or interface element
 ```
 
-Diagram 1. Hardware belonging in the tabular example.
+Diagram 1. Hardware relationships and access to interface elements.
 
-Diagram scheme explains the existing designations and does not establish the same mandatory depth for all devices. A network device can provide an interface without separate variable modules. The way these cases are represented in `devs` is still being agreed upon.
+Diagram 1 distinguishes the objects without prescribing the same physical depth for every device. In masterdata, `STN` designates the station, `DEVNAME` the device or group, and `MODNAME` the particular module or interface. For a network device, `DEVNAME` may designate the device itself and `MODNAME` its exchange representation. There is no need to add a separate replaceable module to every such device.
 
-For a replacement module, the installation location relative to the parent device is important; for the built-in part — its belonging to an integral product. Place of installation, exchange address, type of product and designation of a specific instance have different meanings. Moving a module to another position should not automatically equate to changing its type.
+Installation position, communication address, product type and instance designation have different meanings. Moving a module to another position does not by itself change its type. Address and position formats depend on the device and configuration concerned.
 
-Hardware ownership is different from technological ownership: the PLC or cabinet does not become the technological parent of the pump just because it serves it. Replacing the module or moving the channel does not in itself change the technological role of the signal.
+### Software representation of the interface
 
-## A separate data type for each type of device
+**A separate named data type is intended for each device type to represent its interface in the program.** Each project instance of the device receives its own instance of this data. The data layout must match the device's available channels and service information: equal memory size does not imply equal meaning.
 
-In the device type directory, the data type name PLC can be explicitly specified in the additional field `devtp.DEVPLCTYPE`. It differs from `DEVTNAME`, which indicates the hardware type. Field agreed as optional; the method of obtaining the name in its absence is still being negotiated. The detailed contract is given in [description of devtp](../masterdata/devtp_en.md).
+The representation may use a structure, array, derived type or another facility supported by the chosen platform. Shared helper types may be reused while retaining a separate named representation for each device type. This principle does not require a separate function block for every device.
 
-**For each type of device, it is supposed to create a separate named data type that represents its interface in the program.** A specific instance of the device receives its own instance of this data type.
+The program data type name may be specified explicitly in the optional `devtp.DEVPLCTYPE` field. It differs from `DEVTNAME`, which designates the hardware type. No rule has yet been established for deriving the name when the field is absent. Entering the name in masterdata does not create the data type or confirm that it matches the device. This is a target principle: the data types in the existing example are not all considered to have been brought into line with it. See the [devtp contract](../masterdata/devtp_en.md) for details.
 
-This allows you to describe the available channels and service data and check the interface binding compliance. The same memory size does not mean the same content: the word of discrete inputs and the word of discrete outputs have different purposes.
+## Interaction with other models
 
-```text
-Device type → separate data type for its interface
-Device instance → its own instance of that data
-```
+The Equipment model describes the technological purpose and behavior of equipment. Device describes the hardware side of its signals. Hardware relationships do not define technological membership: one input module may serve several mechanisms, while one mechanism may use data from several devices.
 
-Diagram 2. Correspondence of types and instances in the Device model.
+### Technological-variable binding
 
-The model does not determine whether to implement a type as a struct, array, derived type, or other platform-supported means. Shared helper types can be reused; a separate named representation of type device is maintained. Type names, mapping rules and required masterdata fields are still being negotiated. This rule does not automatically add a new required field to `devtp` and does not require a separate FB for each device.
+For hardware input/output (I/O), a technological-variable binding identifies a particular module or interface and an available element of its data. In masterdata, this is the `MODNAME` and `CHNAME` pair. `MODNAME` is selected from the device inventory, while `CHNAME` contains the textual designation of a channel or interface element according to the device type.
 
-The composition of the data must correspond to the specified device interface. There is no need to invent channels or diagnostic fields that the device does not provide, or include the entire technological state of the equipment here.
+For example, pump running feedback may be bound to a digital module bit or to a status-data element of a networked drive. After the appropriate mapping and conversion, the LVL1 variable handler provides the agreed interface used by LVL2 equipment. Replacing the hardware source does not by itself change the technological role of the running feedback.
 
-## Communication with signals and equipment
+Several distinct input variables may reference the same hardware point. Each remains a separate variable, but a repeated binding does not create another physical channel. An internal variable may have no hardware binding.
 
-A technology variable has a role, type LVL1, and an association with a data source or receiver. The Device model describes the hardware side of this communication, Equipment — the purpose of the signal in the technology.
+Station, device and, where applicable, cabinet information is obtained from the description of the particular module or interface. The channel-status source is specified according to the implementation; a channel designation alone does not define the address of a diagnostic bit. Detailed rules for bindings, the `CHTYPE` classifier and the `CHSTA` status source are given in the [tag contract](../masterdata/tag_en.md).
 
-For example, confirmation of drive operation can come from a bit of a discrete module or from a status word of a network device. At the I/O interface, mapping, format conversion and quality acquisition are performed, after which LVL2 uses the agreed interface of LVL1. Changing the source does not change the proof-of-work role.
+### Platform capabilities and physical assets
 
-Table 1. Type value in related models.
+Device describes the specific configuration and available data. The [platform abstraction model](platform_abstraction_EN.md) defines common interfaces for using controller and runtime capabilities. This boundary is denoted HAL (Hardware Abstraction Layer). Physical communication, drivers and diagnostic normalization are described for the relevant implementation.
 
-| Subject | Example of content |
-| --- | --- |
-| Type of equipment | The behavior of the drive mixer, its commands and states |
-| Device type | I/O or frequency converter module interface |
-| Type of technological variable | Signal representation as `DIVAR`, `DQVAR`, `AIVAR`, etc |
-| Data type of the device interface | Software representation of available hardware data |
+[Physical Asset](physical_assets_EN.md) represents a specific physical product and is a model external to PFw2. Masterdata and other implementation descriptions may contain asset references. After replacement with a compatible module, the configuration position and bindings may remain unchanged while the reference to the installed asset changes. Storing such a reference does not require passing it into every controller data structure.
 
-The interface of one device can serve several technological objects, and one object can use the signals of several devices. Correspondence to each other is not allowed.
+### Channel quality and remote data
 
-## Conceptual sources
+A peer PLC can be a Device providing a data interface. Use its exposed HMI data for controller-to-controller exchange. For example, PLC2 can read a temperature value and quality from PLC1 via Modbus TCP and bind its own LVL1 variable to that value. Consider both remote quality and the local link when forming `CHBAD`.
 
-The ideas of AutomationML and AR APC — Automation Project Configuration were used to develop the hardware configuration and interfaces. The public specifications and guidance package are available at [the official AutomationML collection](https://www.automationml.org/about-automationml/specifications/). These are conceptual sources; ready interchangeability of the AML is not claimed by this description. A comparison of concepts is collected separately in the reflection section.
+Set `CHBAD` according to the validity of the individual channel. A station outage affects all channels depending on the lost connection. A module failure affects its unreliable channels. A single-channel fault should affect that channel alone. Leave valid channels unaffected by unrelated device diagnostics.
 
-## Use for debugging and HMI
+The HAL adapter maps diagnostics to `CHBAD`. For example, an `IOSTA` word can hold one status bit per channel. If only module status is available, supply it to the affected channels. Neither the name nor the word layout is mandatory. Hardware determines their format and acquisition. PFw2 requires no universal `DEVICE_CFG`, `DEVICE_HMI` or `DEVICEFN` for this purpose. Define `PLCERR` sources in the project. Bad quality by itself does not replace the signal value. Equipment determines its response.
 
-The hardware representation helps to go from the technological signal to its source: find the device, module and channel, see the binding and available diagnostics. During development, it is advisable to check channel ownership, transmission direction, value representation, and quality attribute source. Diagnostic values ​​are taken from the agreed interface of a specific device.
+## Using the model
 
-The service view can show a hardware tree and links to signals and documentation. For the operator, the main technological navigation of Equipment remains; a service review of the equipment is required to find the cause of the malfunction. A physical product passport reference can be added via an external asset as needed by the application.
+During application preparation, the model is used to describe hardware, data interfaces and technological-variable bindings. The signal inventory and technological roles may be developed before final addresses are available. For hardware I/O, the binding fields must be ready before generating the code that uses them. The [hardware configuration workflow](../lifecycle/hardware_configuration_en.md) explains where this work fits into application development.
 
-This description refers to the concept and use. The list of fields, driver algorithm, check procedures and confirmation of performed runtime tests are not set by it.
+### Channel capacity and use
+
+A device type has a channel capacity; used hardware points and the remaining balance are tracked for each specific instance. The current budget covers digital inputs and outputs (`DI`, `DQ`) and analog inputs and outputs (`AI`, `AQ`). Capacity depends on the device type and configuration; for configurable channels, the project developer chooses how capacity is accounted for.
+
+Occupied channels are counted by distinct hardware points of the relevant class. Several input variables on one point occupy one channel. A channel is free for program binding when it is available and no variable is bound to it. A bound reserve-variable record also occupies a point for this count. This does not indicate whether an electrical connection is present or absent.
+
+Zero capacity means that there are no channels of the relevant class; a blank capacity means that the count is unspecified. No remaining balance is calculated when capacity is unknown. For known capacity, an occupied-point count exceeding capacity is a consistency error; the negative calculated balance is retained to expose it.
+
+Budgeting does not require filling the technological-variable inventory with records for every free channel. A count check also does not confirm the existence of every specified channel: valid designations are checked against the device interface. Detailed rules and calculated fields are given in the [devs description](../masterdata/devs_en.md#budget-and-free-channels), with example formulas in a [separate document](../masterdata/channel_budget_sheets_en.md).
+
+### Commissioning and service views
+
+The hardware representation helps trace a technological signal to its source: identify the device, module and channel, and check the binding and available diagnostics. Commissioning checks cover data direction, value representation and the source of the quality indication according to the particular device interface.
+
+A human-machine interface (HMI) may provide a hardware service tree and links to signals, diagnostics and documentation. Equipment-based technological navigation remains the primary view for the operator. This service view is a use of the model; the specific screens and diagnostic mechanisms are defined by the application.
 
 ## Representation in masterdata
 
-Descriptions of Device-model objects should be clear regardless of the table editor. masterdata store the necessary project information about these objects.
+Masterdata stores project definitions of device types, their instances and variable bindings. The main contracts are listed in Table 1. Detailed field inventories and entry rules are maintained in the respective table descriptions.
 
-Table 2. Device model tables and their status.
+Table 1. Representation of the Device model in masterdata.
 
-| Table | Subject | Status |
-| --- | --- | --- |
-| [`devtp`](../masterdata/devtp_en.md) | Types of hardware devices | Agreed by `DEVTNAME`, `DEVTDESCR` |
-| [`devs`](../masterdata/devs_en.md) | Specific devices, modules and their affiliation | Mandatory `STN`, `DEVNAME`, `MODNAME`, `MODTYPE`; position and addressing are optional |
-| `tag` | Technological variables and bindings to device data | Binding fields are still being negotiated |
+| Table | Subject and agreed information |
+| --- | --- |
+| [`devtp`](../masterdata/devtp_en.md) | Device types: mandatory `DEVTNAME`, `DEVTDESCR`; optional `DEVPLCTYPE` and capacities `DICNT`, `DQCNT`, `AICNT`, `AQCNT` |
+| [`devs`](../masterdata/devs_en.md) | Particular modules or interfaces: mandatory `STN`, `DEVNAME`, `MODNAME`, `MODTYPE`; position, addressing and calculated balances `DIFREE`, `DQFREE`, `AIFREE`, `AQFREE` are optional |
+| [`tag`](../masterdata/tag_en.md) | Project variable definitions: `MODNAME` and textual `CHNAME` specify the hardware binding, with membership context obtained from `devs`; hardware fields apply where I/O is present |
 
-In the original example, sheet `devtpio` preferably maps the device type to the view type via `IOTNAME`; this is a historical representation that is not part of the new contract. In the new contract, an additional `devtp.DEVPLCTYPE` is provided for the PLC-type name, and the composition and interface are described together with the data type. Some of the example devices use a common `WORD` base, others use separate structures. `WORD` reuse should not be submitted as an already executed rule of a separate named type for each device. The transition requires separate changes and verification of bindings; this document does not fulfill them.
+The new contract has no separate `devtpio` sheet: the program data type name is specified in `devtp.DEVPLCTYPE` where needed, and the interface layout is described with the data type. The origin and limits of the previous representation are explained in the [devtp description](../masterdata/devtp_en.md#the-corresponding-data-type). This decision does not by itself change existing project sources.
 
-## Limits of the job description
+### Multitasking considerations
 
-[Model of physical assets](physical_assets_EN.md) is external to PFw2. masterdata and other implementation descriptions may contain references to assets. This preserves the distinction between configuration item and physical product and does not introduce required fields into current Device contracts.
+**Deferred until platform review.** Task assignment for I/O channels and configuration checks remain open. Multitasking is an untested design for cyclic and periodic tasks.
 
-Device model differs from [abstraction models from the platform](platform_abstraction_EN.md): it describes the composition and interfaces of the devices, and HAL is the boundary through which the PFw code receives the necessary signals and services PLC. The Device description does not create a universal diagnostic protocol or a ready-made driver for each device. Bit values, quality normalization, and software maintenance require their own contracts.
+How should master data specify which task services the channels so that the actual PLC configuration can be checked against the design?
 
-Individual channel level CM LVL0 is not restored. Channels describe hardware anchor points; process signals remain CM LVL1. The technology logic uses LVL1 through LVL2.
+Consider a group of channels within a module first. Depending on the platform, assignment may also apply to a whole module or an individual channel. The task servicing a channel may differ from the task processing its associated CM LVL1 variable. This difference alone does not indicate a configuration error.
 
-## Reflections and questions for further discussion
+The assignment level, data representation and verification criteria remain open. `devs.TASKID` has not been adopted.
 
-**Status: exploratory considerations, not accepted PFw2 rules.** Further mappings, alternative names, and possible integration directions are reserved for discussion. They do not change the decision about a separate Device model and do not establish new classes, levels, fields or runtime mechanisms.
+## Conceptual notes
 
-### Device, CM and analogy with LVL0
+**Note. This section requires another detailed review and further work.** These considerations preserve the discussion context; they are neither additional implementation rules nor a list of unresolved tasks in the working model.
 
-ISA-88 allows consideration of the control entity of the device within CM; CM covers interfaces to physical equipment and may contain other CM. From this, it is possible to investigate the classification of specific Device-entities, but the decision "each Device is a separate CM" is not accepted. Likewise, the opposite general prohibition to treat Device as CM is not accepted.
-
-In the data path, the hardware interface precedes the technology variable LVL1, which is used by LVL2. This gives reason to compare the Device part of responsibility with the former LVL0. However, the data path is not the same as the technology ownership tree, and the analogy itself does not return LVL0 as the program layer. The need for own cyclic maintenance, states, commands and universal diagnostics of the Device requires a separate discussion.
-
-### Communication with AutomationML ideas and AR APC
-
-AutomationML provides a means of formalized representation of engineering objects, their properties, composition and relationships for exchange between tools. Role classes, interface classes, system unit templates, and instance hierarchies are used for such representation. The source of these concepts is the AutomationML specifications, primarily Architecture and General Requirements and Communication, available in [the official list of specifications](https://www.automationml.org/about-automationml/specifications/).
-
-**AR APC — Application Recommendation Automation Project Configuration** — applies these tools to automation project configuration data and its exchange between ECAD and PLC tools. The official name refers to **automation project configuration**; `Device` is the name of a separate class, not of the entire model. AR APC covers hardware data, hardware-oriented tags, and networks. A description and recommendation package is given in the AR – Automation Project Configuration section of the same [official list](https://www.automationml.org/about-automationml/specifications/).
-
-Therefore, by expanding the description to the full configuration of networks, tags and inter-instrumental exchange, the name **"Control system hardware configuration model"** is possible. This is a suggestion for the name PFw2, not the literal name AR APC. The name "Automation Project Configuration Model" corresponds to Automation Project Configuration, but in PFw2 it would need an explicit limitation of the subject, so as not to confuse it with the configuration of Equipment, procedures and recipes.
-
-#### Correspondence of concepts
-
-Table 3. Landmarks AR APC for developing the Device-model PFw2.
-
-| The concept of AR APC | Content in recommendations | Using PFw2 as a reference |
-| --- | --- | --- |
-| `AutomationProject` | Project configuration context | Configuration boundaries and shared identity context |
-| `Device` | A container of hardware elements, such as a station or field device | Grouping of equipment; not necessarily a separate physical product |
-| `DeviceItem` | Hardware element: CPU, rack, module or submodule; allows nesting | Equipment composition, installation position and built-in parts |
-| `Channel` | I/O module channel interface | Hardware anchor point with data type, direction, number, and width |
-| `Tag`, `TagTable` | Hardware-oriented variables and their grouping in the context of CPU | Communication of the software designation of the signal with the hardware source or receiver |
-| `Subnet`, `CommunicationInterface`, `Node`, `CommunicationPort`, `IoSystem` | Network configuration and relationship of communication objects | Further description of networks separately from the tree of the equipment composition |
-
-Table 3 explains the conceptual mapping. It does not set ready mapping of PFw2 fields to AML classes. In particular, the word device in PFw2 is now used more broadly than the class `Device` in AR APC: the specific module is closer to `DeviceItem`. Do not mechanically equate all entries `devs` to `Device` or all types `devtp` to role classes AML.
-
-#### Ideas for the development of PFw2
-
-A useful basis is the separation of typical descriptions and specific instances, a clear presentation of interfaces and connections, as well as the separation of hardware composition from network topology and technological belonging. For example, the relationship of a channel to a tag must be stored explicitly: the same name or calculated address does not in itself replace such a relationship.
-
-For repeated exchange between ECAD, masterdata and PLC, it is necessary to agree on the identification of objects and owners of information. Instance Designation, Product Part Number, Module Position, I/O Address, and Exchange ID have different roles. The rules of their comparison and preservation after renaming still require a separate contract. In particular, the internal PFw `ID` derived from the name should not be automatically identified with the object ID AML.
-
-Tabular representation is a way of working with such information. The presence of device, channel and tag tables does not yet prove support for AML import, reverse export or change reconciliation. Object mapping, update rules, retention of developer-added information, and conflict handling must be defined and tested separately.
-
-**AutomationML and AR APC are conceptual sources for the development of this model. This description does not claim compliance with the PFw2 recommendation AR APC or the availability of an off-the-shelf AML adapter.** The hardware configuration ideas also do not restore the historical level CM LVL0.
-
-### Correlation with equipment ISA-88/ISA-106 and external assets
-
-#### Technological detailing and hardware implementation
-
-For detailing technological equipment below Unit, the main reference point of PFw2 is ISA-88. Models and practices ISA-106 are used after a separate mapping of concepts: its lower levels are not considered identical to CM/EM ISA-88. In particular, the difference between EM and CM, nested CM and their relationships with procedures explains [Equipment model](equipment_hierarchy_EN.md). Splitting CM into LVL2 and LVL1 is a way of detailing PFw2, not separate levels ISA-88.
-
-IEC 62264-1:2013, §5.3.5–5.3.8 describes the Work Unit and its branch variants as a lower typical planning boundary. §5.3.6 explicitly states that lower Unit components, including equipment, sensors, and actuators, are outside the scope of IEC 62264. Therefore, ISA-95 is not used here as the source of the CM/EM decomposition. At the same time, this does not prohibit presenting information about a specific physical product in the external asset model.
-
-Names also require delimitation: **Device in PFw2/AR APC does not automatically equate to device physical model ISA-106**. In the ISA-106 model, device can represent a technological object, such as a pump; our Device description focuses on hardware configuration and control interfaces. An overview of physical, requirement and implementation models ISA-TR106 is given in [materials ISA on the automation of procedures](https://www.isa.org/intech-home/2016/september-october/features/automating-procedures-in-the-continuous-process). Exact matching of objects requires a mapping of their roles, not just the same word device.
-
-Differences between physical model ISA-106 and models ISA-88/ISA-95 are discussed in [author's article on ISA-106](references_EN.md#isa-106-decomposition-of-equipment-and-procedural-control). The author draws attention to the boundary between the physical Device and external software logic, which is different from the approach of CM ISA-88, and recommends to agree on concepts beforehand. This is the author's analytical position. The above 2016 material explains the early ISA-TR106 and does not replace such a comparison with the later revision standard.
-
-#### ISA-95 as integration context and physical assets
-
-**For the Device model, correspondence to one class ISA-95 is not established.** It describes the engineering configuration of equipment, and ISA-95 distinguishes role equipment and physical assets. Comparisons are made according to the content of a separate object and the needs of integration.
-
-According to IEC 62264-2:2013, §5.2, the Equipment role model represents equipment in the context of its role. In §5.3, Physical Asset represents a physical instance; §5.3.8 describes the relationship of the role with the asset and the period of their correspondence. This distinction is also explained in [OPC UA - model mappings ISA-95, section 8](https://reference.opcfoundation.org/specs/OPC-10030/8).
-
-Table 4. Comparison of Device-model items with concepts ISA-95.
-
-| The subject of the PFw2 description | Correlation with ISA-95 | Comparison limit |
-| --- | --- | --- |
-| The technological role of equipment, which is served by the equipment | Role-playing Equipment is a conceptual reference | Does not automatically map each CM PFw2 to a separate object or level ISA-95 |
-| A physical PLC, module, sensor, or transducer is installed | Can be represented as a Physical Asset in an external system | The configuration record must explicitly refer to the corresponding physical instance if such integration is required |
-| The position of the module, its design designation and bindings | Part of the hardware configuration; may be associated with objects ISA-95 | An item does not become a role-playing Equipment just because it persists after a module is replaced |
-| Device type and its software interface | It is possible to use type characteristics when describing asset classes | `devtp` does not automatically equate to Physical Asset Class or Equipment Class; a separate contract is required |
-| Channel, tag, address, network interface | Engineering data that can specify integration relationships | Not automatically entered as a separate Equipment or Physical Asset |
-
-#### Is there PLC or equipment module ISA-95
-
-In the usual technical description, the PLC and the module are hardware equipment. But the word **Equipment** in role model ISA-95 has a special meaning. The mere fact of having a physical device or a persistent label does not define its role in this model.
-
-If the integration project identifies a control role as a separate role Equipment, it must be explicitly described in the selected model and associated with the physical asset. This is a separate decision about the scope and detail of the integration. PFw2 does not require PLC, each module or channel to be added to the Equipment technology hierarchy.
-
-For example, the module in the position `DI_MODULE_01` provides a signal channel for confirming the operation of the pump. The technological role of the pump is Equipment PFw2, the channel position and binding is Device, and the specific installed module is Physical Asset. These relationships do not mean that the physical module is itself a pump or that the module position is a separate production unit ISA-95.
-
-#### Data owners and device replacement
-
-The Device model is responsible for representing the configuration and interface. The external asset register is responsible for the identity of a specific product and other information accepted in it. masterdata may contain reference fields between them; [replacement rule and example](physical_assets_EN.md) listed separately.
-
-After replacing with a compatible module, the position, interface type, and bindings may be preserved, but the physical asset match may change. If the interface of the new device is different, the data type and structure, channels, directions, units and signal quality are checked. Substitution accounting does not replace this check.
-
-### Open contract issues
-
-Next, it is necessary to clarify the details of the implementation of the corresponding data types, channel addressing, the presentation of devices without technological I/O and the difference between a physical device and an auxiliary software source. The service record of the internal memory in the original example does not in itself prove that such memory belongs to the physical device.
+- **Analogy with the former LVL0.** In the signal path, the hardware interface precedes LVL1, which is used by LVL2. This explains the analogy between part of Device's responsibilities and the former LVL0. A data path is not automatically a technological containment tree; the accepted decision introduces no additional LVL and does not change the current CM LVL1/LVL2 hierarchy.
+- **Mappings to standards.** Mappings to AutomationML/AR APC classes and ISA-88, ISA-95 and ISA-106 concepts may be developed for a specific study or integration. They are outside the current working contract of the Device model. Identical names do not establish identical objects; the author's analysis of ISA-106 differences is listed in the [source collection](references_EN.md#isa-106-decomposition-of-equipment-and-procedural-control).

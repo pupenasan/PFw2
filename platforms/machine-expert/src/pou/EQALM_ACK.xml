@@ -1,0 +1,72 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pou xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="EQALM_ACK" pouType="function">
+        <interface>
+          <returnType>
+            <BOOL />
+          </returnType>
+          <inOutVars>
+            <variable name="EQCORE">
+              <type>
+                <derived name="MACHCORE" />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION EQALM_ACK : bool
+VAR_IN_OUT
+	EQCORE: MACHCORE;
+END_VAR
+VAR
+END_VAR
+</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inOutVars>
+        </interface>
+        <body>
+          <ST>
+            <html:xhtml>EQCORE.ALM.SPD := FALSE;
+EQCORE.ALM.NSTRT := FALSE;
+EQCORE.ALM.NSTP := FALSE;
+EQCORE.ALM.USTP := FALSE;
+EQCORE.ALM.LSAH := FALSE;
+EQCORE.ALM.LSAL := FALSE;
+EQCORE.ALM.LSA4 := FALSE;
+EQCORE.ALM.CURHH := FALSE;
+EQCORE.ALM.ZSAH := FALSE;
+EQCORE.ALM.ZSAL:= FALSE;
+EQCORE.ALM.SNSR:= FALSE;
+EQCORE.ALM.LSH := FALSE;
+EQCORE.ALM.PSA := FALSE;
+EQCORE.ALM.BPS := FALSE;
+EQCORE.ALM.FLWBLCK := FALSE;
+EQCORE.ALM.HAL := FALSE;
+EQCORE.ALM.NOPN := FALSE;
+EQCORE.ALM.NCLS := FALSE;
+EQCORE.ALM.NATSRT := FALSE;
+EQCORE.ALM.NATSTP := FALSE;
+EQCORE.ALM.UATS := FALSE;
+
+EQCORE.CMD.ACK := TRUE;
+</html:xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>FUNCTION EQALM_ACK : bool
+VAR_IN_OUT
+	EQCORE: MACHCORE;
+END_VAR
+VAR
+END_VAR
+</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>3d3b18bb-b60f-4ece-9783-63c21f27363c</ObjectId>
+          </data>
+        </addData>
+      </pou>

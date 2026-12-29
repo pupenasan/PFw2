@@ -1,0 +1,162 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pou xmlns="http://www.plcopen.org/xml/tc6_0200" xmlns:html="http://www.w3.org/1999/xhtml" name="MachEngFN" pouType="function">
+        <interface>
+          <returnType>
+            <UINT />
+          </returnType>
+          <inOutVars>
+            <variable name="CORE">
+              <type>
+                <derived name="MACHCORE" />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION MachEngFN : UINT;
+VAR_INPUT
+END_VAR
+VAR_IN_OUT
+	CORE: MACHCORE;
+END_VAR
+VAR
+	dT1: UDINT; //час з попереднього виклику в мс
+	n: UINT; //максимальний номер кроку
+    STEP1_PREV: UINT; //попередній крок
+	i: UINT;
+	j: UINT;
+	isdbg: BOOL;
+END_VAR</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inOutVars>
+          <localVars>
+            <variable name="dT1">
+              <type>
+                <UDINT />
+              </type>
+              <documentation>
+                <html:xhtml>час з попереднього виклику в мс</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="n">
+              <type>
+                <UINT />
+              </type>
+              <documentation>
+                <html:xhtml>максимальний номер кроку</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="STEP1_PREV">
+              <type>
+                <UINT />
+              </type>
+              <documentation>
+                <html:xhtml>попередній крок</html:xhtml>
+              </documentation>
+            </variable>
+            <variable name="i">
+              <type>
+                <UINT />
+              </type>
+            </variable>
+            <variable name="j">
+              <type>
+                <UINT />
+              </type>
+            </variable>
+            <variable name="isdbg">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <html:xhtml>FUNCTION MachEngFN : UINT;
+VAR_INPUT
+END_VAR
+VAR_IN_OUT
+	CORE: MACHCORE;
+END_VAR
+VAR
+	dT1: UDINT; //час з попереднього виклику в мс
+	n: UINT; //максимальний номер кроку
+    STEP1_PREV: UINT; //попередній крок
+	i: UINT;
+	j: UINT;
+	isdbg: BOOL;
+END_VAR</html:xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+        </interface>
+        <body>
+          <ST>
+            <html:xhtml>//функція для обробки автомату стану до n станів на базі переходів
+//0-й стан завжди вважати як стан ініціалізації
+n:=7;
+CORE.STA.P0 := FALSE;
+STEP1_PREV:= CORE.STEP1;
+
+//визначення часу між викликами функції по різниці між мілісікундним лічильником та часом який пройшов з попереднього виклику 
+dT1 := SYS.PLCCFG.TQMS - CORE.T_PREV;
+//підрахунок часу стану та обмеження його по верхній межі діапазону
+CORE.T_STEP1 := CORE.T_STEP1 + dT1;
+
+IF CORE.STEP1&gt;n THEN CORE.STEP1:=0; END_IF;
+//обробка переходів
+//чистка усіх переходів крім початкового
+IF (CORE.STEP1 = 0) THEN 
+	FOR i:=1 TO n DO
+		FOR j:=1 TO n DO
+			CORE.TRANS[i,j]:=FALSE;
+		END_FOR
+	END_FOR
+END_IF;
+FOR i:=1 TO n DO
+	IF CORE.STEP1 = i THEN CONTINUE; END_IF;
+	IF CORE.TRANS[CORE.STEP1, i] THEN 
+		CORE.STA.P0:=TRUE;
+		CORE.T_STEP1:=0;
+		CORE.STEP1:=i;
+		EXIT ;
+	END_IF
+END_FOR
+
+
+IF CORE.T_STEP1 &gt; 16#7FFF_FFFF THEN
+    CORE.T_STEP1 := 16#7FFF_FFFF;
+END_IF;
+CORE.T_PREV := SYS.PLCCFG.TQMS;
+
+MachEngFN := STEP1_PREV;
+</html:xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <html:xhtml>FUNCTION MachEngFN : UINT;
+VAR_INPUT
+END_VAR
+VAR_IN_OUT
+	CORE: MACHCORE;
+END_VAR
+VAR
+	dT1: UDINT; //час з попереднього виклику в мс
+	n: UINT; //максимальний номер кроку
+    STEP1_PREV: UINT; //попередній крок
+	i: UINT;
+	j: UINT;
+	isdbg: BOOL;
+END_VAR</html:xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>ded74b1a-930e-4392-a27f-6dbe44579cef</ObjectId>
+          </data>
+        </addData>
+      </pou>

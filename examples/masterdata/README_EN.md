@@ -4,6 +4,8 @@
 
 [English](README_EN.md) | [Українська](README.md)
 
+> **Deferred.** The final master data format is pending. This example illustrates data preparation.
+
 The initial dataset represents tanks T1/T2, dosing vessels D1/D2, their mechanisms and the shared selector valve. It applies the [masterdata contract](../../masterdata/README_EN.md) to the [working equipment decomposition](../../lifecycle/02_equipment_model_en.md).
 
 The shared working document is [“Приклад майстерданих” in Google Sheets](https://docs.google.com/spreadsheets/d/1fZHMFGRi8OCMXQcwpQgeUOq84O2mZyQGyKAb2d3qy8s/edit). `data.json` records the initial data and formulas for reproduction. Later changes to the shared document require a coordinated snapshot update; independent versions should not be maintained as two current sources of truth.
@@ -47,7 +49,7 @@ Unused-channel records from the old list were not transferred to `tag`. Availabl
 
 This example calculates `TAGNAME` as `EQNAME_ITEMNAME`. Changing the inputs changes the name; automatic naming of every tag is not a universal requirement. Derived fields have notes and a different text color to distinguish them from manual input.
 
-`COUNTUNIQUEIFS` counts unique `CHNAME` values for a fixed station, module and class. Yellow highlighting indicates a shared binding. Conflicting `CHTYPE`, duplicate tag names and invalid type-interface references are errors. Shared output bindings require separate verification of a single writer or explicit arbitration.
+`COUNTUNIQUEIFS` counts unique `CHNAME` values for a fixed station, module and class. Yellow highlighting indicates a shared binding. Conflicting `CHTYPE`, duplicate tag names and invalid type-interface references are errors. For repeated output bindings, verify that only one owner controls the output.
 
 In this spreadsheet's balance formulas, the `COUNTUNIQUEIFS` ranges are passed through `INDIRECT`; this variant was verified after creating native Google Sheets tables. Blank capacity is checked before subtraction, and lookup errors are not replaced by zero balances. Adding types, equipment or modules also requires updating the initial edition's corresponding dropdown lists.
 

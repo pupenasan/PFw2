@@ -4,8 +4,7 @@
 
 [English](tag_en.md) | [Українська](tag_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of master data and generation](README_EN.md) is pending.
 
 One row of the table describes a specific process variable LVL1. Its symbolic designation — tag — is stored in `TAGNAME`. The object itself combines type, value, quality and service data; the masterdata record represents its project description, purpose, relationships, and settings. Read more — [description LVL1](../cm/lvl1_en.md).
 
@@ -89,6 +88,18 @@ This is not a closed list of valid values. Other designations may be recommended
 
 Communication is set through `EQNAME` and `ITEMNAME`. First, a specific equipment is selected, then the interface signal of its type. Tagging does not replace this explicit communication.
 
+For an equipment signal, `EQNAME` identifies the sole owner of the CM LVL1 variable and `ITEMNAME` defines its role in the owner's interface. Specify additional consumers in project code. Do not duplicate the `tag` row or add fields for these consumers. If automatic generation of these links becomes necessary, their representation in master data can be agreed separately.
+
+The sole owner specified by `tag.EQNAME` supplies the variable’s `AREAID`, including `0`. Other consumers do not affect assignment. The AREA model is untested.
+
+### Multitasking considerations
+
+**Note.** Multitasking is an untested design limited to cyclic and periodic tasks.
+
+During code generation, CM LVL1 inherits its [owner's task](eq_en.md) through `tag.EQNAME`. Additional consumers do not affect task selection. Do not add a separate `TASKID` field to `tag`.
+
+### Signal ownership
+
 Table 4. Variable communication fields with equipment and automatically received information.
 
 | field | Contents | Filling rule |
@@ -114,7 +125,7 @@ In the original example, equipment was searched for `EQID`, and `EQNAME` was obt
 In the current version, bindings to channels are set when preparing the application; dynamic channel mapping during program execution is not provided. Input channels are not resources for exclusive use by one consumer: one input can be tied to several variables. This rule does not grant multiple variables the right to write independently to the same output.
 
 1. **Inputs:** multiple LVL1 variables can read one channel. Each has a unique `TAGNAME`, its own processing settings and, if necessary, its own communication with equipment. For example, one input can give two variables with different filtering; it's not two channels.
-2. **Outputs:** one physical channel recorder by default. If there are multiple requests, they are reconciled by an explicit arbitration algorithm that produces a single output result. Row order and the last entry rule are non-arbitrary.
+2. **Outputs.** Each physical output has one writer. Only the owner of a CM LVL1 output controls it and supplies its process setpoint `V`. Other consumers, including those in other tasks, may read exposed fields and send permitted commands but cannot set `V` themselves.
 3. **Budget:** the number of channels means the set of unique hardware points, not the number of variables. Relinking the login does not increase the budget.
 4. **Checks:** The common link must be explicitly shown and control the consistency of the common channel characteristics in all related lines. Proprietary filtering, inversion, or scaling of variables may differ as per their contracts; conflicting characteristics of one physical channel should not be hidden by repeated lines.
 
@@ -140,7 +151,7 @@ This contract does not introduce a separate inversion field. Agreed rules of val
 
 - empty field — use the default settings of the corresponding type and implementation;
 - one pair of parentheses, such as `(0..100)`, specifies the engineering range, leaving the raw range as the default;
-- two pairs of parentheses — explicitly set both ranges in the order `(сирий мінімум..сирий максимум)(інженерний мінімум..інженерний максимум)`, for example `(0..10000)(0..100)`;
+- two pairs of parentheses — explicitly set both ranges in the order `(raw min..raw max)(engineering min..engineering max)`, for example `(0..10000)(0..100)`;
 - `-1` for `DI` and `DQ` is a discrete signal inversion.
 
 Support for these rules in a specific masterdata application is checked separately. The very approval of the format does not mean its full implementation in the existing generator.
@@ -156,5 +167,9 @@ The service field of the original example `PRCINOUT` is not included in the new 
 `OWNR` is also excluded from contract `tag`, including additional fields.
 
 Field `N` is also excluded from contract `tag`, including additional fields. Numerical software `ID` is a derivative of `TAGNAME`; a separate column of output data is not required for it. For reconciliation and collision checking, the hash can be calculated in the validation tools or report. The place of calculation is not determined by the contract: for example, the application preparation tool can pass the finished `ID` to the handler. Renaming a variable can change its numeric identifier and requires reconciliation of dependencies. Migration of an existing application requires a separate verification of ID consumers; this solution by itself does not delete the column of the original project.
+
+Check generated `ID` values within each physical PLC, across all tasks and areas. CM LVL2 and higher equipment share one namespace. All CM LVL1 types share a second namespace. The same value may occur in different namespaces or on different controllers. When combining data, include the PLC identity and distinguish namespaces where needed.
+
+[The ID contract](../general/object_data_and_exchange_EN.md) reserves `ID = 0` for equipment and process variables. Reject a zero hash or a collision in the same namespace during generation. Report the PLC, namespace, ID and affected names. Never renumber automatically. A rename changes the hash. Zero remains valid for `TASK_CFG.ID` and `AREAID`.
 
 In the current example, `CHTYPE` also contains the attribute of the network source, and the generator derives the type LVL1 from it. This is an example description, not a complete contract of all possible field extensions. Project fields can be supplemented by [general rules of expansion](README_EN.md#expanding-the-composition-of-the-fields).

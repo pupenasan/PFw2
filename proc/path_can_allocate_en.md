@@ -4,8 +4,7 @@
 
 [English](path_can_allocate_en.md) | [Українська](path_can_allocate_uk.md)
 
-
-
+> **Deferred.** Final agreement on [the scope of procedural, recipe and coordination control](README_EN.md) is pending.
 
 ## Purpose and use
 
