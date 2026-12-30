@@ -4,7 +4,7 @@
 
 [English](procedure_en.md) | [Українська](procedure_uk.md)
 
-> **Deferred.** Final agreement on [the scope of procedural, recipe and coordination control](README_EN.md) is pending.
+> [Equipment procedural control contract](README_EN.md). Recipe control and routing are deferred.
 
 An equipment procedural element performs a complete technological action using equipment. Its lifecycle must be equally clear to the operator, coordination program and algorithm: a start command begins preparation, process conditions govern execution, and completion or deviation moves the element into the corresponding state.
 
@@ -48,7 +48,7 @@ Value `0` is initialization. Table 1 represents this mechanism, not universal st
 
 Pause temporarily suspends work; hold has a separate algorithm to preserve the process and prepare continuation. The phase author describes their specific technological distinction. The legacy engine supports `PAUSE → PAUSING → PAUSED`, `RESUME → RUNNING`, `HOLD → HOLDING → HELD`, `RESTART → RESTARTING → RUNNING`. It does not automatically restore the previous step.
 
-Normal termination uses completion through `COMPLETING`, while `STOP` invokes a separate stop algorithm through `STOPPING`. `ABORT` has its own purpose and does not confirm equipment stopping. Verify exact permitted transitions, conditions and priorities in the implementation; Figure 1 shows the normal path, not a full transition matrix.
+Normal termination uses completion through `COMPLETING`, while `STOP` invokes a separate stop algorithm through `STOPPING`. `ABORT` has its own purpose and does not confirm equipment stopping. Figure 1 shows the normal path. The [PROC_MACH description](proc_mach_en.md) distinguishes command priorities from the transitions in the example.
 
 `WRK` groups `STARTING`, `RUNNING`, `COMPLETING`, `RESTARTING`. `NOTWRK` groups `IDLE`, `COMPLETE`, `STOPPED`, `ABORTED`. They are not complements: pause, hold and transitional stopping states belong to neither. Do not substitute `WRK` for `NOT NOTWRK`.
 
@@ -58,7 +58,7 @@ Normal termination uses completion through `COMPLETING`, while `STOP` invokes a 
 
 `T_STEP2` gives current-step duration in milliseconds. Reset it on step changes; it is zero in idle. `T_STEP1` gives accumulated execution time in `RUNNING`, not time since procedure startup or a universal state timer. The current engine resets it in `IDLE` and `HELD` and does not accumulate it outside `RUNNING`. Accuracy and publication order are in the [implementation specifics](implementation_en.md).
 
-`TMIN` and `TMAX` set execution-time limits in milliseconds. `PRM.AMINENBL` and `PRM.AMAXENBL` enable their checks. The existing engine latches `TMINERR` during normal exit from `STARTING`/`RUNNING` toward completion when `T_STEP1` is too small; it latches `TMAXERR` in `RUNNING` when `T_STEP1 >= TMAX`. These flags reset in `IDLE`. They do not automatically cause `STOP` or `HOLD`; the application defines the reaction.
+`TMIN` and `TMAX` set execution-time limits in milliseconds. `PRM.AMINENBL` and `PRM.AMAXENBL` enable their checks. The existing engine latches `TMINERR` during normal exit from `STARTING`/`RUNNING` toward completion when `T_STEP1` is too small; it latches `TMAXERR` in `RUNNING` when `T_STEP1 >= TMAX`. Only the earlier example resets these flags in `IDLE`. The contract uses [alarm acknowledgment](proc_mach_en.md) via `16#2004`. They do not automatically cause `STOP` or `HOLD`; the application defines the reaction.
 
 ## Data and interfaces
 
@@ -66,14 +66,16 @@ Table 2. Purpose of procedural-element data.
 
 | Representation | Contents and use |
 | --- | --- |
-| `PROC_CFG` | Internal instance memory: `ID`, legacy `CLSID`, structured `STA`, `CMD`, `PRM`, `STEP1/STEP2`, `T_STEP1/T_STEP2`, `T_DELAY`, `TMIN/TMAX`, `T_PREV`, `ROUTE_NMB` |
+| `PROC_CFG` | Internal instance memory: structured `STA`, `CMD`, `PRM`, `STEP1/STEP2`, `T_STEP1/T_STEP2`, `T_DELAY`, `TMIN/TMAX`, `T_PREV`, `ROUTE_NMB` |
 | `STAPRC` | Command availability, timing diagnostics, modes, enablement, individual states and `WRK/NOTWRK` groups |
-| `CMDPRC` | `ABORT/HOLD/PAUSE/RESET/RESTART/RESUME/START/STOP` commands, `CMPLT`, `ENBL`, state-algorithm completion flags and `HL_RUNNING_CMPLT` request |
+| `CMDPRC` | `ABORT/HOLD/PAUSE/RESET/RESTART/RESUME/START/STOP`, `ACK` commands, `CMPLT`, `ENBL`, state-algorithm completion flags and `HL_RUNNING_CMPLT` request |
 | `PRMPRC` | Timing-diagnostic enables and reserved positions; listing reserves defines no additional behavior |
 | `PROC_HMI` | Compact exchange: `STA: DWORD`, `CMD: UINT`, `PRM: WORD`, `STEP1/STEP2: UINT`, `T_STEP1/T_STEP2: UDINT`, `IO[0..9]: REAL` |
 | Application parameters | Technological-work parameters; the checked example also uses `PRC_PARA4` containing four `REAL` values |
 
-`PROC_CFG` holds runtime state, commands and service timing alongside settings. Passing it through `IN_OUT` does not make every field configuration or persistent parameters. `ROUTE_NMB` belongs to route selection, not mandatory content of every procedure. Legacy `CLSID`, reserved fields and `PROC_BUF` do not establish a universal PFw2 typing or buffering contract.
+`PROC_CFG` holds runtime state, commands and service timing alongside settings. Passing it through `IN_OUT` does not make every field configuration or persistent parameters. `ROUTE_NMB` belongs to route selection, not mandatory content of every procedure. Reserved fields and `PROC_BUF` are specific to the earlier implementation.
+
+By default, `PROC_CFG` omits `ID` and `CLSID`. See the [historical note on PROC_CFG](proc_cfg_en.md#implementation-example) for an optional extension for batch applications.
 
 Describe every used `IO[i]` and `PARA*` for its phase type: name, units, exchange direction, range, update rules and application time. These are not physical I/O channels. Slots have no universal meaning across all phases.
 
@@ -94,7 +96,7 @@ A packed buffer bit does not establish operational configuration exchange. Curre
 
 The element has a program-command interface in `CFG.CMD` and a numeric HMI command. The engine combines them, resets pulse commands/completion flags after processing and clears `HMI.CMD`. Deliver a command before it is cleared. A held program request regenerated each cycle can act repeatedly; account for this in coordination.
 
-Table 4. HMI commands handled by the current mechanism.
+Table 4. Procedural element HMI commands under the PFw2 contract.
 
 | Code | Purpose |
 | --- | --- |
@@ -102,18 +104,35 @@ Table 4. HMI commands handled by the current mechanism.
 | 2, 3 | `RESUME`, `PAUSE` |
 | 4, 5, 6 | `RESET`, `RESTART`, `HOLD` |
 | 7, 8 | `STOP`, `ABORT` |
-| 9 | Service forced completion; action depends on the automaton branch |
+| 9 | Normal completion request `CMPLT`. Allowed by default in `RUNNING`, `PAUSED` and `HELD`. Additional effects of code 9 in the [example](proc_mach_en.md) depend on the state. |
 | `16#0102` | Automatic: `MAN=FALSE`, `SEMI=FALSE` |
 | `16#0103` | Manual: `MAN=TRUE`, `SEMI=FALSE` |
 | `16#0104` | Toggle `MAN`, clearing `SEMI` |
 | `16#0105` | Semiautomatic: `MAN=FALSE`, `SEMI=TRUE` |
+| `16#2004` | Acknowledge the element’s own alarms under the [CMDPRC contract](cmdprc_en.md)  (not implemented in the earlier example) |
 | `16#0200` | `NEXT`, handled by the step transition before the engine clears the command |
 
-Program `START`, `RESUME`, `RESTART`, `RESET` are separate requests. Combined HMI button code 1 does not similarly combine program commands. From a terminal state, one HMI command 1 returns the current engine to `IDLE`; it does not restart execution in the same call.
+The `ENCMD_*` flags must reflect the transitions allowed from the current state for the actions assigned to the HMI buttons. For a multifunction button, check the action it performs in that state.
+
+For both program and HMI commands, `START` from `IDLE`, `RESUME` from `PAUSED` and `RESTART` from `HELD` require `CMD.ENBL = TRUE`. In `COMPLETE`, `STOPPED` and `ABORTED`, `RESET` is independent of `CMD.ENBL`. Apply the same rule to `STA.ENCMD_START` based on the current action of HMI button code 1. In `RUNNING`, both program and HMI commands can request `PAUSE` regardless of `CMD.ENBL`. Loss of permission alone does not initiate a pause.
+
+When enabled, the standard HMI button (code 1) selects one action by state. It requests START in IDLE, RESUME in PAUSED, RESTART in HELD and RESET to IDLE in COMPLETE, STOPPED or ABORTED. Starting after a reset requires another command. Program requests for START, RESUME, RESTART and RESET remain separate.
+
+**Note.** By default, a delay in COMPLETE triggers an automatic RESET to IDLE. The project defines the delay. If a consumer such as a batch engine must confirm receipt of the result, disable timed reset and wait for RESET after confirmation. The delay does not limit the actions in COMPLETING. STOPPED and ABORTED require RESET. In these states HMI button code 1 requests RESET only.
+
+By default, `CMPLT` can trigger a transition to `COMPLETING` only from `RUNNING`, `PAUSED` and `HELD`. In `PAUSED` and `HELD`, completion requires no prior `RESUME` or `RESTART`.
+
+The `PROC_MACH` example also allows this transition from `STARTING`, `PAUSING`, `HOLDING` and `RESTARTING`. This can interrupt the current state algorithm, so the developer explicitly defines any such exceptions in the project.
+
+By default, accept `START` only in `IDLE`. In `COMPLETING` and `STOPPING`, it does not interrupt completion or stopping. The developer may explicitly define project-specific exceptions for these two states.
+
+Discard any `START` received in `COMPLETE`, even if the delay expires during the same call. A new `START` is required after the transition to `IDLE`.
 
 Technological logic handles route-selection codes and other application commands before `PROC_MACH`. Old buffer read/write, `OK/CANCEL` or arbitrary step-jump comments do not establish processing of those commands.
 
 ## `PROC_TRANS_A` transitions
+
+[Direct transitions through PROC_TRANS_A](proc_trans_a_en.md#why-direct-transitions-are-supported) are a standard way to add a state transition or select an entry point within a state.
 
 The handler receives condition `COND`, target `TOSTEP` and `CFG/HMI` data. The current rule is:
 
@@ -125,13 +144,17 @@ This is actual semantics, not operator confirmation through `COND AND NEXT`. Imp
 
 For `TOSTEP=1`, the handler sets the completion flag of the corresponding current transitional/working state. This is not a transition to an idle step. For `TOSTEP>1`, it writes `STEP2=TOSTEP` and `STEP1=TOSTEP/1000`, so it can change state too. Application logic owns target validity. A trigger with `TOSTEP=0` leaves the target unchanged but resets step time; do not use this as an ordinary transition.
 
-The handler controls `NEXT` availability, disables `OK/CANCEL` and resets step time when triggered. Current `CMDNEXT` is a `VAR_OUTPUT` indicating the mode-dependent trigger. The nominal `UINT` result is unassigned in the body; do not use it as a transition flag.
+Under the PFw2 contract, `PROC_TRANS_A` treats an operator response to a message (`OK` or `CANCEL`) as a normal transition condition (`COND`). Application logic specifies which response satisfies each transition. The example does not yet implement response handling.
+
+In the example, the handler controls `NEXT` availability, disables `OK/CANCEL` and resets step time when triggered. Current `CMDNEXT` is a `VAR_OUTPUT` indicating the mode-dependent trigger. The nominal `UINT` result is unassigned in the body; do not use it as a transition flag.
 
 ## Processing order
 
 The application handler calculates prerequisites and equipment states, executes the current state/step logic, forms CM commands/completion flags and finally calls `PROC_MACH`. The engine consumes commands, performs transitions, updates status, publishes common HMI data and services timing fields.
 
-Call `PROC_TRANS_A` in the required step before the engine. After a direct `STEP1` change, some state flags update only in `PROC_MACH`; subsequent logic in the same call must respect this order. Several transition helpers can see the same uncleared HMI command. Do not assume “one command — one step” without checking algorithm structure.
+Call `PROC_TRANS_A` in the required step before the engine. After a direct `STEP1` change, some state flags update only in `PROC_MACH`; subsequent logic in the same call must respect this order. In `MAN` and `SEMI` the first handler accepting `NEXT` clears that command only. The earlier example defers clearing it until `PROC_MACH`.
+
+When `PROC_TRANS_A` uses an `OK` or `CANCEL` response for a transition, it immediately clears `HMI.CMD` so the next step cannot reuse that response. The handler leaves unused responses unchanged.
 
 Cyclic invocation applies to the element handler as a whole. Stopping calls when it is “not working” stops command, HMI and timing service. Calling lower procedures from an upper procedure only while active also violates this principle.
 

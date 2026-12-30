@@ -64,12 +64,11 @@ The project defines the sources of controller faults and emergency-stop indicati
 A general PLC-status component available on the main HMI pages is recommended. It should show:
 
 - the presence of alarms, warnings, and bad-quality states;
-- the presence of unacknowledged alarms at each level;
 - whether at least one actuator is in manual mode;
 - whether at least one object is forced or blocked;
 - counts of equipment with the corresponding alarms and states.
 
-For example, use `M` for manual mode, `F` for forcing, `W` for warnings, `A` for alarms, and `E` for bad quality. Choose colors and flashing behavior according to the project's HMI rules. An unacknowledged alarm may flash; after acknowledgment, its indication may remain steady while the alarm is active.
+For example, use `M` for manual mode, `F` for forcing, `W` for warnings, `A` for alarms, and `E` for bad quality. Choose colors and flashing behavior according to the project's HMI rules.
 
 The general indication helps identify a condition but does not replace the alarm list or the individual equipment page. The component should provide navigation to the objects contributing to the corresponding summary.
 
@@ -338,7 +337,6 @@ Table 7. Area alarm flags
 | Fields | Purpose |
 | --- | --- |
 | `NWALM`, `NWWRN`, `NWBAD` | A new active alarm group has appeared; set by aggregation, cleared by `TASKFN` |
-| `ALMNACK`, `WRNNACK`, `BADNACK` | Unacknowledged-alarm flags; copied and cleared |
 | `EMCYSTP` | General emergency-stop flag; copied and cleared |
 | `PLCERR` | Project-defined controller fault |
 | `BELLMAN`, `BELLPROCSTRT` | Manual-start and procedure-start signaling requests; copied and cleared |
@@ -352,16 +350,21 @@ Table 8. Packed area alarm bits
 | Bit | Source |
 | --- | --- |
 | 0 | `CNTALM > 0` |
-| 1, 2 | `NWALM`, `ALMNACK` |
+| 1 | `NWALM` |
+| 2 | Reserved |
 | 3 | `CNTWRN > 0` |
-| 4, 5 | `NWWRN`, `WRNNACK` |
+| 4 | `NWWRN` |
+| 5 | Reserved |
 | 6 | `CNTBAD > 0` |
-| 7, 8 | `NWBAD`, `BADNACK` |
+| 7 | `NWBAD` |
+| 8 | Reserved |
 | 9 | `EMCYSTP` |
 | 10, 11, 12 | `BELLMAN`, `BELLPROCSTRT`, `BELLON` |
 | 13 | `FALSE` |
 | 14 | `PLCERR` |
 | 15 | Reserved |
+
+The default `AREA_CFG.ALM` has no separate flags for unacknowledged alarms. Bits 2, 5 and 8 in `AREA_CFG.ALM_PERM` and the corresponding `ALM` words in `TASK_HMI` and `PLC_HMI` are reserved for extended acknowledgment. Exclude them from cross-task aggregation and HMI indications.
 
 Bits 1, 4 and 7 are copied with the local word. HMI polling cannot reliably capture these one-scan events. The coordinator clears those bits during cross-task aggregation. The previous example used bit 15 for `CONHIERR`. Other bit numbers are unchanged.
 
@@ -459,7 +462,7 @@ Use the latest completed snapshot from each task, once per aggregation. Sum `CNT
 
 For each `PLC_HMI.AREA[i].STA`, OR corresponding task bits 2 (blocked), 3 (`DSBL`), 7 (forced) and 9 (manual). Ignore reserved bits. Controller-wide `SMLALL` appears at bit 8 of `PLC_HMI.STA`.
 
-For `PLC_HMI.AREA[i].ALM`, OR the active group bits 0, 3, 6 and unacknowledged bits 2, 5, 8. Force single-scan bits 1, 4, 7 to FALSE on each merge. Their local values remain available in `TASK_HMI.AREA[i].ALM`. A client cannot rely on seeing a one-scan event. Use a separate delivery mechanism if lossless event reporting is required.
+For `PLC_HMI.AREA[i].ALM`, OR the active group bits 0, 3 and 6. Force single-scan bits 1, 4, 7 to FALSE on each merge. Their local values remain available in `TASK_HMI.AREA[i].ALM`. A client cannot rely on seeing a one-scan event. Use a separate delivery mechanism if lossless event reporting is required.
 
 OR bits 9 (`EMCYSTP`), 10 (`BELLMAN`), 11 (`BELLPROCSTRT`), 12 (`BELLON`) and 14 (`PLCERR`) independently. This accommodates multiple emergency-stop or sounder buttons. Exclude bit 15. Combine latched sound requests per area independently of the counter calculation.
 

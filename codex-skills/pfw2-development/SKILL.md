@@ -11,6 +11,22 @@ Use this skill when working on PFw2/PACFramework-v2 concepts, architecture, data
 
 PFw2 is platform-independent. Treat PLC programming environments, controller families, code-generation formats, libraries, and platform-specific syntax as implementation adapters or examples, not as parts of the PFw2 core. Preserve the reusable object semantics and contracts while adapting their representation to the selected platform.
 
+## Design principles
+
+Apply the nine PFw2 design principles when reviewing or designing a solution.
+
+1. Plan for future expansion. Preserve the boundaries between independently changing parts.
+2. Identify the equipment capability or process action each automation requirement serves. Process goals include cleaning equipment, verifying its operation and preparing it for maintenance. Procedural control is one way to implement a process regardless of its purpose.
+3. Consider moving to a different PLC platform. Keep platform access behind the HAL.
+4. Generate repetitive artifacts from shared engineering data, then verify the outputs.
+5. Schedule independent handlers separately and coordinate through data. Account for call order and data age.
+6. Model objects and their interactions. Separate instance data from shared behavior. Language-level classes are optional.
+7. For basic equipment control, prefer a passive observer for operating state. Distinguish commands, output requests, estimates and feedback. Do not extend this advice to procedural state machines.
+8. Give commissioning staff the diagnostics, controls and parameter access needed for routine checks without reading PLC code.
+9. Test with models before checking the plant. Simulation alone does not isolate physical outputs.
+
+For examples, see `general/principles_UA.md` and `general/principles_EN.md` in the documentation repository.
+
 ## Public Package Boundary
 
 Use impersonal exposition throughout project documentation rather than first-person plural narration ("we distinguish", "we record"). In Ukrainian, use forms such as "сигнали об'єднують", "результати фіксують", and "межі перевіряють"; for recommendations, use "слід розрізняти", "варто перевірити", or "доцільно виділити". Choose wording that preserves whether a statement describes an approach or recommends an action; do not turn descriptions into new requirements. Name a concrete actor directly when appropriate: "the valve processes the command" or "the procedure takes the state into account". Apply the same neutral style in English without forcing passive constructions.

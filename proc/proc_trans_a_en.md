@@ -1,16 +1,26 @@
 [PFw2](../README.md) > [procedural control](README_EN.md) > [List of entities](program_entities_en.md)
 
-# PROC_TRANS_A — phase step transition
+# PROC_TRANS_A — transitions between steps and states
 
 [English](proc_trans_a_en.md) | [Українська](proc_trans_a_uk.md)
 
-> **Deferred.** Final agreement on [the scope of procedural, recipe and coordination control](README_EN.md) is pending.
+> [Equipment procedural control contract](README_EN.md). Recipe control and routing are deferred.
 
 ## Purpose and use
 
-The handler matches the technological transition condition with the manual advance mode, changes the step and prepares the completion of the state algorithm for PROC_MACH.
+`PROC_TRANS_A` evaluates the transition condition according to the control mode. It can signal completion of the current state's logic to `PROC_MACH` (`TOSTEP = 1`) or move the procedural element directly to a specified step (`TOSTEP > 1`).
 
-The equipment phase has separate internal memory, external representation, and application parameters. A recipe or operator request starts the job, and the actual states of the equipment confirm its result. The numerical representation and fields of the training Batch interface CMD/STA/MODE are not identical to this contract.
+### Why direct transitions are supported
+
+A direct transition to a step in another state is a standard PFw2 mechanism. It addresses two separate design questions.
+
+**Which state should come next?** The shared `PROC_MACH` graph cannot cover every process situation. For example, during `STARTING` the conveyor is already running but the receiving bin is full. The feed must stay closed. The example engine accepts `PAUSE` only in `RUNNING`. A direct transition to `3000` selects the `PAUSING` logic that closes the feed and verifies the closed position without first entering `RUNNING`.
+
+**Which step should run first?** A state can have several entry points. For example, after a normal start, `PROC_MACH` enters `RUNNING` at step `2000`. If the feed has already been restored and confirmed while leaving the paused state, the application can specify `TOSTEP = 2001`. This allows execution to continue at the appropriate step when the initial actions have already been completed.
+
+Each state has a range of 1,000 step numbers. `STEP2 = STEP1 × 1000 + local step number`, where the local number ranges from 0 to 999. The developer chooses the numbering within the range. A state need not have a sequence of distinct process steps.
+
+For a triggered transition with `TOSTEP > 1`, `PROC_TRANS_A` immediately writes the target step to `STEP2` and the integer quotient of that number divided by 1000 to `STEP1`. It does not validate the transition against the `PROC_MACH` graph. The application defines permitted transitions and checks the prerequisites for entering the selected step.
 
 **Status.** Description of the available component; example tested by static analysis of export from 12 November 2026.
 
@@ -30,9 +40,21 @@ Nominal result: `UINT`. The content and applicability of the result is explained
 
 ## Behavior
 
-AUTO uses COND, MAN uses HMI NEXT, SEMI uses COND OR NEXT. CMDNEXT is the output of VAR_OUTPUT. When TOSTEP=1 is triggered, signs of completion of the current supported state are formed, TOSTEP>1 records STEP2 and STEP1=TOSTEP/1000. Step time is reset; availability of NEXT is turned off, OK/CANCEL are cleared.
+In `AUTO` the trigger is `COND`, in `MAN` it is `NEXT` and in `SEMI` it is `COND OR NEXT`. When triggered, `CMDNEXT` becomes `TRUE` and `T_STEP2` resets to zero. The next call to `PROC_MACH` updates the state flags in `STA`. Until then, `STEP1` may indicate the new state while `STA` still reflects the previous one.
+
+Under the PFw2 contract, `PROC_TRANS_A` treats an operator response to a message (`OK` or `CANCEL`) as a normal transition condition (`COND`). Application logic specifies which response satisfies each transition. The example does not yet implement response handling.
+
+In the example, the handler clears `ENCMD_OK` and `ENCMD_CANCEL`. It also clears `ENCMD_NEXT` when a transition fires.
+
+In `MAN` and `SEMI`, neither acceptance of `NEXT` nor HMI button availability (`STA.ENCMD_NEXT`) depends on `CMD.ENBL`. The procedure’s application logic checks whether the transition to the specific step is permitted. This allows an operator to advance through shutdown steps manually after losing permission to start.
+
+**Example deviation.** When `CMD.ENBL = FALSE`, `PROC_MACH` clears `STA.ENCMD_NEXT` even though `PROC_TRANS_A` accepts `NEXT` without checking this permission. Button availability can therefore depend on call order.
 
 ## Application rules
+
+After computing `CMDNEXT`, `PROC_TRANS_A` clears `HMI.CMD` when it accepts `NEXT` (`16#0200`) in `MAN` or `SEMI`. This also applies when `COND` is true at the same time in `SEMI`. One `NEXT` can trigger at most one transition. Independent transitions on `COND` remain possible.
+
+When `PROC_TRANS_A` uses an `OK` or `CANCEL` response for a transition, it immediately clears `HMI.CMD` so the next step cannot reuse that response. The handler leaves unused responses unchanged.The only other command the handler clears is an accepted `NEXT`.
 
 Call in process step to PROC_MACH. Do not equate SEMI with recipe mode PFC or logic COND AND NEXT. With simultaneous MAN and SEMI, the MAN branch wins. CM protective restrictions must retain their own effect.
 
@@ -90,7 +112,7 @@ END_FUNCTION
 
 ## Features and limits
 
-The nominal result of UINT in the checked body is not assigned; the fact that the transition is read from CMDNEXT or data, not from the function result. The previous description of CMDNEXT as a login has been corrected. With TOSTEP=0, the command can reset the time without changing the step. STA features will be updated by the driver later; two calls can see the same HMI command.
+In this example only `PROC_MACH` clears `NEXT`. Two transition handlers can read the same command before that call. The example needs adaptation to meet the single-use rule. With `TOSTEP = 0` the timer can reset without a step change. Check the `CMDNEXT` output or data changes because the example never assigns the `UINT` return value.
 
 [Interaction model](control_model_en.md), [list of components](program_entities_en.md).
 

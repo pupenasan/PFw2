@@ -78,6 +78,8 @@ The [legacy PLCFN method](https://github.com/pupenasan/PACFramework/blob/master/
 
 **Commands.** Write a nonzero `PLC_HMI.AREA[0].CMD` before `PLCFN`. Check transfer and clearing. Only area 0 receives the command for one pass. Test simultaneous controller and area codes. Identical actions execute once per recipient. Independent actions both execute within their scopes.
 
+**Reserved ALM bits.** Check active groups at bits 0, 3 and 6. Verify that the HMI does not interpret bits 2, 5 and 8 as acknowledgment flags and the coordinator excludes them from cross-task aggregation.
+
 **Area sounders.** Trigger `NWALM`, `NWWRN` and `NWBAD` separately. Read the corresponding requests in `AREA_CFG.ALM` immediately after `TASKFN`. Check retention and clearing on the command scan.
 
 **Previous implementation.** **Sound signalling.** Contribute `NWALM` or `NWBAD`; verify latching and retention without new events. Issue reset and observe internal bits/`ALM2_PERM` with operation order accounted for. Test the physical siren separately from `PLCFN` logic.

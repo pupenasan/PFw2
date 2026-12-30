@@ -4,7 +4,7 @@
 
 [English](cmdprc_en.md) | [Українська](cmdprc_uk.md)
 
-> **Deferred.** Final agreement on [the scope of procedural, recipe and coordination control](README_EN.md) is pending.
+> [Equipment procedural control contract](README_EN.md). Recipe control and routing are deferred.
 
 ## Purpose and use
 
@@ -20,6 +20,7 @@ Table 1. Fields `CMDPRC`.
 
 | field | type | Content and terms of use |
 | --- | --- | --- |
+| `ACK` | `BOOL` | One-shot alarm acknowledgment request. `PROC_MACH` clears it after processing. |
 | `ABORT` | `BOOL` | Program request ABORT; is consumed and cleared by the phase handler in this call. |
 | `HOLD` | `BOOL` | Program request HOLD; is consumed and cleared by the phase handler in this call. |
 | `PAUSE` | `BOOL` | Program request PAUSE; is consumed and cleared by the phase handler in this call. |
@@ -29,7 +30,7 @@ Table 1. Fields `CMDPRC`.
 | `START` | `BOOL` | Program request START; is consumed and cleared by the phase handler in this call. |
 | `STOP` | `BOOL` | Program request STOP; is consumed and cleared by the phase handler in this call. |
 | `CMPLT` | `BOOL` | Separate existing field; not to be identified with local CMD_CMPLT in PROC_MACH, which is formed from RUNING_CMPLT and HMI-code 9. |
-| `ENBL` | `BOOL` | Prerequisite for starting with IDLE; is not reset with impulse commands. |
+| `ENBL` | `BOOL` | Required for `START`, `RESUME` and `RESTART`. Does not affect `PAUSE` or `RESET`. Remains set when pulse commands are cleared. |
 | `PAUSING_CMPLT` | `BOOL` | Completion of the algorithm of the corresponding state; is formed by applied logic and cleared by the engine. |
 | `RUNING_CMPLT` | `BOOL` | Statutory condition of completion of execution; the spelling of the name with one N is saved by the implementation. |
 | `HL_RUNNING_CMPLT` | `BOOL` | Top-level request for full-time termination; the application logic moves it to RUNING_CMPLT. |
@@ -42,6 +43,10 @@ Table 1. Fields `CMDPRC`.
 
 ## Behavior
 
+A procedural element can receive an alarm acknowledgment from four sources. These are a program request via `CFG.CMD.ACK`, command `16#2004` in `PROC_HMI.CMD`, a controller-wide or matching `AREA` acknowledgment, and a group acknowledgment addressed to the equipment the element belongs to. `RESET` remains a procedural state machine command.
+
+If the application latches its own alarm causes, it needs access to the acknowledgment before the request is cleared. For example, combine the requests in `CFG.CMD.ACK` and handle application causes before calling `PROC_MACH`. The engine clears `CFG.CMD.ACK` after processing the acknowledgment. Include any causes that remain active in the final `STA.ALM`.
+
 All necessary requests must be made to PROC_MACH. At the end, the driver clears commands and completion flags; the next cycle should generate new needs. The upper HL_RUNNING_CMPLT request is processed by the phase itself, not automatically by each driver branch.
 
 ## Application rules
@@ -49,6 +54,8 @@ All necessary requests must be made to PROC_MACH. At the end, the driver clears 
 Record the owner of each command and the order of its delivery. Soft START is not a combined button of HMI, which also performs RESET/RESUME/RESTART. Don't hold a request for many cycles if it should only be processed once.
 
 ## Implementation example
+
+The earlier example below predates the addition of `ACK`.
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 

@@ -4,7 +4,7 @@
 
 [English](proc_mach_en.md) | [Українська](proc_mach_uk.md)
 
-> **Deferred.** Final agreement on [the scope of procedural, recipe and coordination control](README_EN.md) is pending.
+> [Equipment procedural control contract](README_EN.md). Recipe control and routing are deferred.
 
 ## Purpose and use
 
@@ -20,7 +20,6 @@ Table 1. External arguments.
 
 | Direction | The argument | Contents |
 | --- | --- | --- |
-| INPUT | ID: UINT | The identifier to be recorded in CFG.ID. |
 | IN_OUT | CFG: PROC_CFG | Internal phase data. |
 | IN_OUT | HMI: PROC_HMI | External command and status posting. |
 
@@ -28,7 +27,19 @@ Dependencies: SYS.PLCCFG.STA.SCN1, SYS.PLCCFG.TQ and STAPRC_TO_DWORD. The nomina
 
 ## Behavior
 
-The driver records ID and inherited CLSID, handles the first scan, partially filters HMI commands, combines them with program requests, and handles mode changes. CMD_ABORT before CASE converts STEP1 to 11. The state branch is executed next, followed by STA generation, command cleanup, HMI publication, and time updates.
+The engine handles the first scan, partially filters HMI commands, combines them with program requests, and handles mode changes. CMD_ABORT before CASE converts STEP1 to 11. The state branch is executed next, followed by STA generation, command cleanup, HMI publication, and time updates.
+
+`STA.ALM` indicates any alarm of the procedural element. `PROC_MACH` computes it as `TMINERR OR TMAXERR` and copies it to bit 10 of `PROC_HMI.STA`. This overwrites any application alarm written before the call. After the call, the application may OR its own alarm conditions into the freshly computed flag. In that case, update bit 10 from the final value in the same scan, preserving all other bits.
+
+See [CMDPRC](cmdprc_en.md) for acknowledgment sources. After processing, `PROC_MACH` clears `CFG.CMD.ACK`.
+
+The general acknowledgment rule applies to alarms originating in a procedural element. Command `16#2004` acknowledges alarms and clears latched causes, including `TMINERR` and `TMAXERR`. Returning to `IDLE` alone does not clear them. Acknowledgment leaves the procedural state, step and accumulated time unchanged. If a cause remains active on re-evaluation, include it again in `STA.ALM` and update bit 10 of `PROC_HMI.STA`.
+
+The earlier `PROC_MACH` example clears both timing errors in `IDLE`. To implement the contract, handle acknowledgment before clearing the received command and replace the automatic clearing in `IDLE`.
+
+An equipment procedural element contributes its own alarms to the `AREA` of the equipment it belongs to. As with equipment, each active group at a source contributes once per scan. If a phase merely reports a pump alarm, only the pump contributes that alarm. If the phase also detects that its own execution time has exceeded the limit, the phase is the source of that separate condition.
+
+The summary flag `STA.ALM` alone cannot distinguish alarm categories or sources. The built-in process alarms are `TMINERR` and `TMAXERR`. The developer defines any additional causes. By default, `STA.ALM` for the element's own alarms counts as `AL1`. Either or both timing errors contribute one count per scan to `CNTALM` in the element's `AREA`. Projects may change the classification. If `STA.ALM` combines different groups or sources, calculate each group's contribution from the element's own causes. Aggregation of procedural alarms by `AREA` has not yet been tested.
 
 Table 2. Actual transitions of main branches; the list reflects the order of checks.
 
@@ -55,9 +66,39 @@ The time increment is (TQ-T_PREV)*1000. T_STEP1 accumulates only with the final 
 
 ## Application rules
 
+By default, `CMPLT` can trigger a transition to `COMPLETING` only from `RUNNING`, `PAUSED` and `HELD`. In `PAUSED` and `HELD`, completion requires no prior `RESUME` or `RESTART`.
+
+The `PROC_MACH` example also allows this transition from `STARTING`, `PAUSING`, `HOLDING` and `RESTARTING`. This can interrupt the current state algorithm, so the developer explicitly defines any such exceptions in the project.
+
+By default, accept `START` only in `IDLE`. In `COMPLETING` and `STOPPING`, it does not interrupt completion or stopping. The developer may explicitly define project-specific exceptions for these two states. In the example, a programmatic `START` takes the procedure directly from `COMPLETING` or `STOPPING` to `STARTING`, or from `ABORTED` to `IDLE`. All three transitions differ from the default rule.
+
+When commands arrive together, consider only those permitted in the current state. Their priority from highest to lowest is `ABORT → STOP → HOLD → PAUSE → CMPLT → RESUME/RESTART`. In `PAUSED`, `CMPLT` takes priority over `RESUME`. In `HELD`, it takes priority over `RESTART`. In either case, select `COMPLETING` unless a higher-priority command applies. This rule adds no transitions and does not rank other commands.
+
+Prefer selecting one transition per PROC_MACH call before executing any transition actions. In RUNNING, simultaneous STOP and CMPLT select STOPPING. The rejected completion must not set TMINERR.
+
+In the example, a later CMPLT check in HELD can override STOP. ABORT sets STEP1 = 11 before CASE, so the HELD branch is skipped. This deviates from the agreed priority.
+
+The `ENCMD_*` flags must reflect the transitions allowed from the current state for the actions assigned to the HMI buttons. For a multifunction button, check the action it performs in that state.
+
+For both program and HMI commands, `START` from `IDLE`, `RESUME` from `PAUSED` and `RESTART` from `HELD` require `CMD.ENBL = TRUE`. In `COMPLETE`, `STOPPED` and `ABORTED`, `RESET` is independent of `CMD.ENBL`. Apply the same rule to `STA.ENCMD_START` based on the current action of HMI button code 1. In `RUNNING`, both program and HMI commands can request `PAUSE` regardless of `CMD.ENBL`. Loss of permission alone does not initiate a pause.
+
+**Example deviation.** When `CMD.ENBL = FALSE`, the input filter rejects code 1 even for `RESET`, although dedicated code 4 still permits a reset. At the end of the call, the engine computes `STA.ENCMD_START` from state alone. Programmatic `RESUME` and `RESTART` and their respective HMI codes 2 and 5 bypass the `CMD.ENBL` check. When `CMD.ENBL = FALSE`, the example clears `STA.ENCMD_PAUSE` before checking HMI code 3, so it rejects the request even in `RUNNING`. The programmatic `CFG.CMD.PAUSE` remains available. This differs from the contract.
+
+In `MAN` and `SEMI`, neither acceptance of `NEXT` nor HMI button availability (`STA.ENCMD_NEXT`) depends on `CMD.ENBL`. The procedure’s application logic checks whether the transition to the specific step is permitted. This allows an operator to advance through shutdown steps manually after losing permission to start.
+
+**Example deviation.** When `CMD.ENBL = FALSE`, `PROC_MACH` clears `STA.ENCMD_NEXT` even though `PROC_TRANS_A` accepts `NEXT` without checking this permission. Button availability can therefore depend on call order.
+
+**Implementation defect in the `PROC_MACH` example.** The state machine allows `STOP` to trigger `RESTARTING → STOPPING`, but the expression for `CFG.STA.ENCMD_STOP` omits `CFG.STA.RESTARTING`. In `RESTARTING` the HMI filter therefore clears command code 7 before evaluating `CMD_STOP`. The programmatic command `CFG.CMD.STOP` bypasses this filter. To correct the defect, include `OR CFG.STA.RESTARTING` in the expression for `CFG.STA.ENCMD_STOP`.
+
+**Incorrect `CFG.STA.ENCMD_HOLD` calculation.** In `STARTING` and `RESTARTING`, the state machine accepts `HOLD` but the filter rejects HMI command code 6. In `COMPLETING`, the filter accepts that command even though no transition to `HOLDING` exists. To match the state machine, add `STARTING` and `RESTARTING` to the enable condition and remove `COMPLETING`.
+
+**Note.** The project defines how each transition is implemented, taking into account process actions, synchronization with other procedural elements and SCADA/HMI event logging requirements. No common minimum duration applies to transitional states. In the example, `T_STEP2 > 3000` is one of several alternative conditions for leaving `ABORTING`. The transition may occur earlier, so an HMI polling periodically can miss this state.
+
 Call after process logic once per cycle for individual CFG. Commands must be delivered to the clearing. The conditions of the accident and loss of readiness are formed by the phase. Show the operator the content of the wait; if a log is required, ensure that transitions are captured by a separate mechanism.
 
 ## Implementation example
+
+The earlier example uses the `ID` argument only to populate `CFG.ID`. With the [default PROC_CFG](proc_cfg_en.md#implementation-example), omit that argument from the engine declaration and calls and omit the assignments to `CFG.ID` and `CFG.CLSID`.
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 

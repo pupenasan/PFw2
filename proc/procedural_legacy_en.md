@@ -4,7 +4,7 @@
 
 [English](procedural_legacy_en.md) | [Українська](procedural_legacy_uk.md)
 
-> **Deferred.** Final agreement on [the scope of procedural, recipe and coordination control](README_EN.md) is pending.
+> [Equipment procedural control contract](README_EN.md). Recipe control and routing are deferred.
 
 ## Purpose and use
 

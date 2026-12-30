@@ -4,7 +4,7 @@
 
 [English](control_model_en.md) | [Українська](control_model_uk.md)
 
-> **Deferred.** Final agreement on [the scope of procedural, recipe and coordination control](README_EN.md) is pending.
+> [Equipment procedural control contract](README_EN.md). Recipe control and routing are deferred.
 
 The technological description begins with the desired result: feed the material to the receiver, carry out separation, collect a portion or prepare a product. To implement this work, it is necessary to coordinate equipment, process conditions and operator actions. procedural control gives such work its own life cycle and makes its progress visible.
 

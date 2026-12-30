@@ -4,7 +4,7 @@
 
 [English](proc_cfg_en.md) | [Українська](proc_cfg_uk.md)
 
-> **Deferred.** Final agreement on [the scope of procedural, recipe and coordination control](README_EN.md) is pending.
+> [Equipment procedural control contract](README_EN.md). Recipe control and routing are deferred.
 
 ## Purpose and use
 
@@ -16,12 +16,12 @@ The equipment phase has separate internal memory, external representation, and a
 
 ## Data and interface
 
+The default `PROC_CFG` omits both `ID` and `CLSID`.
+
 Table 1. Fields `PROC_CFG`.
 
 | field | type | Content and terms of use |
 | --- | --- | --- |
-| `ID` | `UINT` | Instance identifier; PROC_MACH records the value of argument ID. |
-| `CLSID` | `UINT` | Inherited designation; the driver records 16#3000. Not a general typification of PFw. |
 | `STA` | `STAPRC` | Internal logical signs of states, modes and permissions; see STAPRC. |
 | `CMD` | `CMDPRC` | Program commands and conditions for completion of state algorithms; see CMDPRC. |
 | `PRM` | `PRMPRC` | Permits for time checks and reserve positions; see PRMPRC. |
@@ -45,7 +45,11 @@ Do not copy the entire structure to persistent storage as configuration. Do not 
 
 ## Implementation example
 
-The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
+**Historical note.** PFw1 provided for exchanging procedure parameters with SCADA/HMI through a buffer. The Machine Expert example below retains two `UINT` fields, `ID` and `CLSID`. The [PROC_MACH](proc_mach_en.md) engine copies its `ID` argument to `CFG.ID` and writes the same value, `16#3000`, to `CFG.CLSID` for every instance. No read of `CFG.ID` for buffer addressing was found in this example. It declares `PROC_BUF` but does not implement the exchange.
+
+A project may extend `PROC_CFG` with either field independently. `ID` identifies an instance, for example when selecting the target of a buffer exchange or integrating with a batch system. `CLSID` identifies the class of a procedural element. To distinguish classes, define the class codes in the project and replace the fixed `16#3000` assignment.
+
+The declaration below preserves the field layout of the earlier Machine Expert example.
 
 ```st
 TYPE PROC_CFG :

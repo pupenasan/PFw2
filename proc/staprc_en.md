@@ -4,7 +4,7 @@
 
 [English](staprc_en.md) | [Українська](staprc_uk.md)
 
-> **Deferred.** Final agreement on [the scope of procedural, recipe and coordination control](README_EN.md) is pending.
+> [Equipment procedural control contract](README_EN.md). Recipe control and routing are deferred.
 
 ## Purpose and use
 
@@ -28,9 +28,9 @@ Table 1. Fields of `STAPRC`.
 | `ENCMD_CANCEL` | `BOOL` | Availability of an application action; PROC_TRANS_A controls NEXT and disables OK/CANCEL. |
 | `ENCMD_NEXT` | `BOOL` | Availability of an application action; PROC_TRANS_A controls NEXT and disables OK/CANCEL. |
 | `ENCMD_OK` | `BOOL` | Availability of an application action; PROC_TRANS_A controls NEXT and disables OK/CANCEL. |
-| `TMAXERR` | `BOOL` | Latched TMAX overrun error; reset in IDLE. |
-| `TMINERR` | `BOOL` | Latched premature-completion error; reset in IDLE. |
-| `ALM` | `BOOL` | In PROC_MACH, the OR of two timing errors; an additional technological alarm is not automatically retained. |
+| `TMAXERR` | `BOOL` | Time reached or exceeded `TMAX`. Latched until acknowledged. |
+| `TMINERR` | `BOOL` | Completion before `TMIN`. Latched until acknowledged. |
+| `ALM` | `BOOL` | Overall procedural element alarm flag, including timing errors and application alarms. |
 | `SEMI` | `BOOL` | Semiautomatic step advancement: condition OR NEXT. |
 | `INBUF` | `BOOL` | Declared buffer flag; its declaration does not establish implemented buffer exchange. |
 | `MAN` | `BOOL` | Manual step advancement: NEXT. AUTO means NOT MAN AND NOT SEMI. |

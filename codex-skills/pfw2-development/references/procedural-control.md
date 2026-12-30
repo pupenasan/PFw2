@@ -2,6 +2,8 @@
 
 ## Scope and evidence status
 
+Recipe control and routing are deferred. Treat historical recipes and route examples as implementation context only.
+
 For conceptual comparison with ISA-106, see O. Pupena's 2024 article, https://doi.org/10.15673/atbp.v16i4.3017, and the human bibliography `general/references_UA.md`. Its recommendation is to consider combining ISA-88 tools and ISA-106 practices after reconciling their concepts. Distinguish procedure specifications from implementation, allow non-1:1 mappings, and do not equate the physical Device interpretation with a software CM. Criticism of insufficiently described composable procedures does not establish their prohibition. The article is author analysis, not a PFw2 implementation contract, and creates no FSM ban or mandatory recipe engine. Distinguish early Procedure Requirement Model wording from later Procedure Specification Model wording when discussing particular sources.
 
 Procedural control coordinates technological actions using equipment commands and feedback. The human documentation is `proc/README.md`, with component semantics in `proc/procedure_uk.md`, implementation deviations in `proc/implementation_uk.md`, and detailed tests in `tests/procedural_control_uk.md` in the documentation repository. This reference remains usable without that repository.
@@ -9,6 +11,30 @@ Procedural control coordinates technological actions using equipment commands an
 The description retains applicable PACFramework concepts and is grounded in static inspection of a PFw2 PLCopen export dated 2026-11-12. It is not a runtime validation report. Historical recipe implementations and current recipe drafts do not establish a universal PFw2 recipe, Batch, EM/Unit, allocation or masterdata contract.
 
 ## Framework rules
+
+Equipment phases, operations, unit procedures and process cell procedures share PROC_CFG, PROC_HMI and PROC_MACH, with optional level-specific extensions. This is a design contract, not verified implementation at every level. Equipment membership may be implicit in code. Do not require an extra instance or ID solely to express it. See the equipment responsibility section of `proc/README_EN.md`.
+
+Equipment determines CMD.ENBL per phase and prevents simultaneous incompatible starts even within a single scan. Compatibility is independent of allocation. The project defines the response to loss of permission during execution. STA.PRCACT covers only the equipment's own non-IDLE elements. Elements inherit equipment AREA including AREA[0] for alarms, supported area commands and HMI without PROC_CFG.AREAID. AREA and multitasking remain untested. Prefer the same task as the equipment. Across tasks, ensure consistent data, authorization before command processing and fresh activity data before release.
+
+Each project defines and implements how states and modes propagate between procedural elements at different levels. The `PROC` core does not propagate them automatically.
+
+The `ENCMD_*` flags must reflect the transitions allowed from the current state for the actions assigned to the HMI buttons. For a multifunction button, check the action it performs in that state.
+
+For both program and HMI commands, `START` from `IDLE`, `RESUME` from `PAUSED` and `RESTART` from `HELD` require `CMD.ENBL = TRUE`. In `COMPLETE`, `STOPPED` and `ABORTED`, `RESET` is independent of `CMD.ENBL`. Apply the same rule to `STA.ENCMD_START` based on the current action of HMI button code 1. In `RUNNING`, both program and HMI commands can request `PAUSE` regardless of `CMD.ENBL`. Loss of permission alone does not initiate a pause.
+
+Rank simultaneous commands permitted in the current state from highest to lowest as `ABORT → STOP → HOLD → PAUSE → CMPLT → RESUME/RESTART`. In `PAUSED`, `CMPLT` takes priority over `RESUME`. In `HELD`, it takes priority over `RESTART`. In either case, select `COMPLETING` unless a higher-priority command applies. In the example, the last CMPLT check in HELD can override STOP. ABORT selects ABORTING before CASE, bypassing the HELD branch.
+
+PFw2 also applies the ISA-88 distinction between equipment capabilities and procedures to continuous production work centers (Production Units). For example, line startup, a change of operating regime and shutdown can each be implemented as a procedure without a recipe or batch. This is a PFw2 design choice. COMPLETE applies to the individual procedural element. A line may keep running under basic control after startup completes. The consumer interface determines whether acknowledgment is needed.
+
+**Note.** By default, a delay in COMPLETE triggers an automatic RESET to IDLE. The project defines the delay. If a consumer such as a batch engine must confirm receipt of the result, disable timed reset and wait for RESET after confirmation. The delay does not limit the actions in COMPLETING. STOPPED and ABORTED require RESET. In these states HMI button code 1 requests RESET only. The earlier example engine also accepts program START in ABORTED. This differs from the contract.
+
+By default, `CMPLT` can trigger a transition to `COMPLETING` only from `RUNNING`, `PAUSED` and `HELD`. In `PAUSED` and `HELD`, completion requires no prior `RESUME` or `RESTART`.
+
+The `PROC_MACH` example also allows this transition from `STARTING`, `PAUSING`, `HOLDING` and `RESTARTING`. This can interrupt the current state algorithm, so the developer explicitly defines any such exceptions in the project.
+
+By default, accept `START` only in `IDLE`. In `COMPLETING` and `STOPPING`, it does not interrupt completion or stopping. The developer may explicitly define project-specific exceptions for these two states. The example also accepts programmatic `START` in `COMPLETING` and `STOPPING` and transitions directly to `STARTING`.
+
+Discard any `START` received in `COMPLETE`, even if the delay expires during the same call. A new `START` is required after the transition to `IDLE`.
 
 The human adaptation in `proc/control_model_uk.md` connects equipment roles, material-flow topology, procedural work and program execution. Keep these views distinct. A phase is a lifecycle-bearing technological action; a sequencer is an implementation helper for part of that action and need not have its own PROC_CFG/HMI. A separately managed auxiliary activity may instead warrant an independent phase.
 
@@ -43,7 +69,9 @@ All 30 non-project-specific inventory positions now have separate descriptions l
 
 Application rules include passive flow models; route ownership of paths; per-CM completion feedback; explicit shared-resource rights; optional one-path route; reserved objects excluded from operational calls/HMI; route selection primarily in the phase faceplate. The application names phases PH_<PROCESS>_<FROM>_<TO>, with X for a selectable endpoint; this is not automatically a framework-wide naming contract. Switching divert direction belongs to phase STARTING after allocation by the stated project rule, while a checked separation startup sequencer also writes direction commands. Record that discrepancy instead of treating every source rule as fully implemented.
 
-`PROC_CFG` holds ID, legacy CLSID, structured STA/CMD/PRM, STEP1/STEP2, T_STEP1/T_STEP2, T_DELAY, TMIN/TMAX, T_PREV and implementation-specific ROUTE_NMB. CFG is not wholly configuration or persistent data. `STAPRC`, `CMDPRC`, `PRMPRC` supply internal flags. `PROC_HMI` contains STA DWORD, CMD UINT, PRM WORD, STEP1/STEP2 UINT, T_STEP1/T_STEP2 UDINT and IO[0..9] REAL. Application parameters include a checked PRC_PARA4 example with four REAL values. Describe each IO/PARA slot per type, including units and update/application rules.
+The default `PROC_CFG` omits `ID` and `CLSID`. Projects may add `ID` to identify an instance for buffer exchange or batch integration and independently add `CLSID` for project-defined classes. The default engine needs neither the legacy `ID` argument nor the `CFG.ID` and `CFG.CLSID` assignments. Preserve them in historical examples. Writing `CFG.ID` alone does not implement a buffer exchange.
+
+`PROC_CFG` holds structured STA/CMD/PRM, STEP1/STEP2, T_STEP1/T_STEP2, T_DELAY, TMIN/TMAX, T_PREV and implementation-specific ROUTE_NMB. CFG is not wholly configuration or persistent data. `STAPRC`, `CMDPRC`, `PRMPRC` supply internal flags. `PROC_HMI` contains STA DWORD, CMD UINT, PRM WORD, STEP1/STEP2 UINT, T_STEP1/T_STEP2 UDINT and IO[0..9] REAL. Application parameters include a checked PRC_PARA4 example with four REAL values. Describe each IO/PARA slot per type, including units and update/application rules.
 
 STEP1 codes: IDLE=1, RUNNING=2, PAUSING=3, PAUSED=4, HOLDING=5, HELD=6, RESTARTING=7, COMPLETE=8, STOPPING=9, STOPPED=10, ABORTING=11, ABORTED=12, STARTING=13, COMPLETING=14; zero is initialization. STEP2 convention is STEP1*1000 through STEP1*1000+999. Do not generalize these codes to CM FSMs.
 
@@ -51,25 +79,42 @@ Normal lifecycle is IDLE → STARTING → RUNNING → COMPLETING → COMPLETE �
 
 Application logic handles conditions, CM commands and transition helpers before calling PROC_MACH. The engine consumes commands, changes states, updates flags, publishes HMI, clears transient commands/completion flags and updates time. Account for stale flags within the call after a helper directly changes STEP1. Repeated transition helpers may see the same unconsumed HMI command.
 
-PROC_TRANS_A: AUTO=COND, MAN=HMI NEXT, SEMI=COND OR NEXT; MAN has precedence if both mode bits are true. NEXT is 16#0200. This is not COND AND NEXT. TOSTEP=1 signals completion of the current supported state; TOSTEP>1 writes STEP2 and STEP1=TOSTEP/1000. A triggered TOSTEP=0 resets step time without changing target. CMDNEXT is a VAR_OUTPUT indicating the mode-dependent trigger. The declared UINT function result is not assigned in the checked body; do not use it as the transition result. The helper manages NEXT availability and disables OK/CANCEL.
+Under the PFw2 contract, `PROC_TRANS_A` treats an operator response to a message (`OK` or `CANCEL`) as a normal transition condition (`COND`). Application logic specifies which response satisfies each transition. The example does not yet implement response handling.
 
-HMI codes: 1 START with state-dependent reset/resume/restart behavior; 2 RESUME, 3 PAUSE, 4 RESET, 5 RESTART, 6 HOLD, 7 STOP, 8 ABORT, 9 state-dependent forced completion. Mode codes 16#0102 AUTO, 0103 MAN, 0104 toggle MAN, 0105 SEMI. Program START/RESET/RESUME/RESTART remain separate commands. HMI code 1 from a terminal state resets to IDLE without restarting in the same call. Application commands must be consumed before PROC_MACH clears HMI.CMD.
+PROC_TRANS_A: AUTO=COND, MAN=HMI NEXT, SEMI=COND OR NEXT; MAN has precedence if both mode bits are true. NEXT is 16#0200. This is not COND AND NEXT. TOSTEP=1 signals completion of the current supported state; TOSTEP>1 writes STEP2 and STEP1=TOSTEP/1000. Direct cross-state transitions are a standard PFw2 mechanism for additional state transitions and multiple entry points within one state. The application checks the permitted target and entry prerequisites. STEP2 = 1000 × STEP1 + local step (0–999). State flags are refreshed later by PROC_MACH. A triggered TOSTEP=0 resets step time without changing target. CMDNEXT is a VAR_OUTPUT indicating the mode-dependent trigger. The declared UINT function result is not assigned in the checked body; do not use it as the transition result. The helper manages NEXT availability and disables OK/CANCEL.
+
+After computing `CMDNEXT`, `PROC_TRANS_A` clears `HMI.CMD` when it accepts `NEXT` (`16#0200`) in `MAN` or `SEMI`. This also applies when `COND` is true at the same time in `SEMI`. One `NEXT` can trigger at most one transition. Independent transitions on `COND` remain possible.
+
+When `PROC_TRANS_A` uses an `OK` or `CANCEL` response for a transition, it immediately clears `HMI.CMD` so the next step cannot reuse that response. The handler leaves unused responses unchanged.The only other command the handler clears is an accepted `NEXT`. The earlier example defers clearing NEXT to PROC_MACH and can consume it more than once.
+
+In `MAN` and `SEMI`, neither acceptance of `NEXT` nor HMI button availability (`STA.ENCMD_NEXT`) depends on `CMD.ENBL`. The procedure’s application logic checks whether the transition to the specific step is permitted. This allows an operator to advance through shutdown steps manually after losing permission to start.
+
+**Example deviation.** When `CMD.ENBL = FALSE`, `PROC_MACH` clears `STA.ENCMD_NEXT` even though `PROC_TRANS_A` accepts `NEXT` without checking this permission. Button availability can therefore depend on call order.
+
+HMI codes: 1 standard combined button (IDLE: START, PAUSED: RESUME, HELD: RESTART, COMPLETE/STOPPED/ABORTED: RESET to IDLE only, new command required to start); 2 RESUME, 3 PAUSE, 4 RESET, 5 RESTART, 6 HOLD, 7 STOP, 8 ABORT, 9 state-dependent forced completion. Mode codes 16#0102 AUTO, 0103 MAN, 0104 toggle MAN, 0105 SEMI. Program START/RESET/RESUME/RESTART remain separate commands. HMI code 1 from a terminal state resets to IDLE without restarting in the same call. Application commands must be consumed before PROC_MACH clears HMI.CMD.
 
 STAPRC_TO_DWORD explicitly assigns only bits 0..15: command availability 0..7; TMAXERR/TMINERR/ALM 8..10; SEMI/INBUF/MAN/ENBL/CMD_BUF 11..15. Read lifecycle from HMI.STEP1; internal state booleans do not imply packed high bits.
 
-T_STEP1 accumulates RUNNING time in milliseconds, resets in IDLE and HELD, and freezes elsewhere. T_STEP2 is step elapsed time, reset on transition and in IDLE. AMINENBL/AMAXENBL enable TMIN/TMAX checks; errors latch until IDLE. TMAX is checked in RUNNING, TMIN on completion from STARTING/RUNNING. Errors alone do not command stop/hold.
+T_STEP1 accumulates RUNNING time in milliseconds, resets in IDLE and HELD, and freezes elsewhere. T_STEP2 is step elapsed time, reset on transition and in IDLE. AMINENBL/AMAXENBL enable TMIN/TMAX checks; only the earlier example clears timing errors in IDLE. TMAX is checked in RUNNING, TMIN on completion from STARTING/RUNNING. Errors alone do not command stop/hold.
 
 ## Implementation limitations; do not promote to requirements
 
 - Time increment is (SYS.PLCCFG.TQ-T_PREV)*1000 using a seconds counter. Millisecond units do not imply millisecond resolution. HMI time is copied before increment; entry/initialization and arithmetic overflow need explicit checks.
 - RESUME returns to STEP2=2000, not automatically to the suspended position. Application recovery logic may differ.
 - ENBL does not disable all commands. Published availability is recalculated without globally masking by ENBL. Program START in STOPPING/COMPLETING can restart without the IDLE permission check.
+- **Example deviation.** When `CMD.ENBL = FALSE`, the input filter rejects code 1 even for `RESET`, although dedicated code 4 still permits a reset. At the end of the call, the engine computes `STA.ENCMD_START` from state alone. Programmatic `RESUME` and `RESTART` and their respective HMI codes 2 and 5 bypass the `CMD.ENBL` check. When `CMD.ENBL = FALSE`, the example clears `STA.ENCMD_PAUSE` before checking HMI code 3, so it rejects the request even in `RUNNING`. The programmatic `CFG.CMD.PAUSE` remains available. This differs from the contract.
 - Independent IF transitions have branch-specific last-write priorities. In HELD forced completion can override STOP; in STOPPING START can override completion. ABORT sets STEP1=11 before CASE, which must be considered separately.
+- **Implementation defect in the `PROC_MACH` example.** The state machine allows `STOP` to trigger `RESTARTING → STOPPING`, but the expression for `CFG.STA.ENCMD_STOP` omits `CFG.STA.RESTARTING`. In `RESTARTING` the HMI filter therefore clears command code 7 before evaluating `CMD_STOP`. The programmatic command `CFG.CMD.STOP` bypasses this filter. To correct the defect, include `OR CFG.STA.RESTARTING` in the expression for `CFG.STA.ENCMD_STOP`.
+- **Incorrect `CFG.STA.ENCMD_HOLD` calculation.** In `STARTING` and `RESTARTING`, the state machine accepts `HOLD` but the filter rejects HMI command code 6. In `COMPLETING`, the filter accepts that command even though no transition to `HOLDING` exists. To match the state machine, add `STARTING` and `RESTARTING` to the enable condition and remove `COMPLETING`.
+- The project defines how each transition is implemented, taking into account process actions, synchronization with other procedural elements and SCADA/HMI event logging requirements. No common minimum duration applies to transitional states. In the example, `T_STEP2 > 3000` is one of several alternative conditions for leaving `ABORTING`. The transition may occur earlier, so an HMI polling periodically can miss this state.
 - ABORTED incorrectly normalizes STEP2 to the ABORTING range 11000..11999. ABORTING can exit after T_STEP2>3000 without equipment completion. Abort is not an emergency-stop guarantee.
-- ALM is overwritten as TMINERR OR TMAXERR; application alarm writes there can be lost.
-- Some application phases auto-reset COMPLETE after a delay. This is not an engine rule or acknowledged result delivery.
-- Legacy CLSID=16#3000 assignment, PROC_BUF declarations, reserved fields and buffer bits are not universal PFw2 contracts. PROC_TRANS_M and the old separate PROC_CTRL interface are not present as current procedural handlers/interfaces in the checked export. Do not infer implemented buffer/OK/CANCEL/step-jump commands from old comments.
-- ROUTE/PATH and their owner/time-based allocation are application examples, not mandatory PFw2 entities or a general EM ownership contract.
-- Legacy PATH_CTRL and path-sequencer declarations coexist with active route-sequencer logic. Exclude comments when inspecting callers; a commented PATH_CTRL call is not an active command layer. Do not delete legacy elements solely from this observation.
+- `STA.ALM` indicates any alarm of the procedural element. `PROC_MACH` computes it as `TMINERR OR TMAXERR` and copies it to bit 10 of `PROC_HMI.STA`. This overwrites any application alarm written before the call. After the call, the application may OR its own alarm conditions into the freshly computed flag. In that case, update bit 10 from the final value in the same scan, preserving all other bits.
 
-Before adaptation, agree on transition/priority matrix, command authority, recovery, time quality, technological diagnostics and parameter exchange. Keep detailed tests separate from component descriptions. Documentation alone does not authorize deleting fields or changing an implementation.
+An equipment procedural element contributes its own alarms to the `AREA` of the equipment it belongs to. As with equipment, each active group at a source contributes once per scan. If a phase merely reports a pump alarm, only the pump contributes that alarm. If the phase also detects that its own execution time has exceeded the limit, the phase is the source of that separate condition.
+
+The general acknowledgment rule applies to alarms originating in a procedural element. Command `16#2004` acknowledges alarms and clears latched causes, including `TMINERR` and `TMAXERR`. Returning to `IDLE` alone does not clear them. Acknowledgment leaves the procedural state, step and accumulated time unchanged. If a cause remains active on re-evaluation, include it again in `STA.ALM` and update bit 10 of `PROC_HMI.STA`.
+
+The earlier `PROC_MACH` example clears both timing errors in `IDLE`. To implement the contract, handle acknowledgment before clearing the received command and replace the automatic clearing in `IDLE`.
+
+The summary flag `STA.ALM` alone cannot distinguish alarm categories or sources. The built-in process alarms are `TMINERR` and `TMAXERR`. The developer defines any additional causes. By default, `STA.ALM` for the element's own alarms counts as `AL1`. Either or both timing errors contribute one count per scan to `CNTALM` in the element's `AREA`. Projects may change the classification. If `STA.ALM` combines different groups or sources, calculate each group's contribution from the element's own causes. Aggregation of procedural alarms by `AREA` has not yet been tested.
+- Some application phases auto-reset COMPLETE after a delay. This is not an engine rule or acknowledged result delivery.

@@ -4,7 +4,7 @@
 
 [English](program_entities_en.md) | [Українська](program_entities_uk.md)
 
-> **Deferred.** Final agreement on [the scope of procedural, recipe and coordination control](README_EN.md) is pending.
+> [Equipment procedural control contract](README_EN.md). Recipe control and routing are deferred.
 
 This inventory shows the program mechanisms implementing a phase, action sequence, passive flow model and resource access. It covers the procedural and route parts of the checked PFw2 example; basic CM, signal objects and PLC services are in the [general inventory](../general/common_program_entities_EN.md).
 

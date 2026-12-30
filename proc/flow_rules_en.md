@@ -4,7 +4,7 @@
 
 [English](flow_rules_en.md) | [Українська](flow_rules_uk.md)
 
-> **Deferred.** Final agreement on [the scope of procedural, recipe and coordination control](README_EN.md) is pending.
+> [Equipment procedural control contract](README_EN.md). Recipe control and routing are deferred.
 
 These rules explain how to divide the material path into passive models, and the technological work into phases and their sequences. They summarize the rules of proven application without its technological designations. They should be applied to the appropriate class of installations rather than requiring PATH/ROUTE in every PFw routine.
 

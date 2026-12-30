@@ -18,9 +18,8 @@ The documentation distinguishes agreed PFw2 rules, implementation examples and t
 
 A deferred decision applies only to the indicated scope. Previously agreed rules and recorded test results retain their status.
 
-- [Design principles](general/principles_EN.md) — complete list and rationale.
 - [Functional model](general/common_program_entities_EN.md) — decomposition of functions and their relationships.
-- [Procedural, recipe and coordination control](proc/README_EN.md) — interaction of equipment, procedures and recipes, including [EM and Unit interfaces and concurrent resource use](general/equipment_hierarchy_EN.md#open-questions).
+- [Recipe control](proc/README_EN.md) — control recipe execution, batch association and result exchange.
 - [Master data](masterdata/README_EN.md) — final schema, validation and generation.
 - [Lifecycle](lifecycle/README_EN.md) — methods, deliverables and change management.
 - [Channel assignment](general/device_model_EN.md) — assignment granularity and platform-specific checks.
@@ -29,7 +28,7 @@ A deferred decision applies only to the indicated scope. Previously agreed rules
 
 ### Models and architecture
 
-- [Design principles](general/principles_EN.md) — allowing for future expansion.
+- [Nine PFw2 design principles](general/principles_EN.md) — from assigning responsibilities to objects to commissioning and testing with models.
 
 PFw2 describes a system through related models. Platform abstraction explains the use of PLC and runtime capabilities through common interfaces. Equipment describes equipment purpose, composition, control functions, behavior, data, and interfaces. Device explains hardware configuration, device interfaces, and signal bindings. Procedural control organizes process actions using equipment. Program elements implement functions and interfaces in the context of these related views.
 

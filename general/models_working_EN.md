@@ -63,6 +63,15 @@ The models are connected through specific relationships.
 - For exchange with physical hardware, the relevant technological variables are bound to the data of specific devices with which the PLC communicates.
 - Program elements implementing these objects use common, platform-independent interfaces for access to I/O, time, diagnostics, and other PLC capabilities. The HAL boundary separates their platform-specific implementation.
 
+## Procedural control in batch and continuous production
+
+PFw2 extends the ISA-88 approach to continuous production work centers. In both settings, equipment provides capabilities and a procedure specifies the sequence and conditions for using them to accomplish a process task.
+
+- In batch production, a control recipe can initiate the addition of a component to a vessel. The dosing procedure finishes when the specified mass has been delivered. Processing of the batch may continue.
+- In continuous production, an operator can start a line startup procedure. Once the line reaches the target operating conditions, the startup procedure ends. Basic control maintains those conditions. Separate procedures can handle operating mode changes and shutdown without a recipe or a batch.
+
+In both examples, `COMPLETE` means that the individual procedural element has finished its task. Whether the recipient must acknowledge the result depends on the interface agreed with that recipient. See [procedural control](../proc/README_EN.md) for transition rules.
+
 ## Program and functional elements
 
 Models are implemented in software through data, handlers, and their interfaces. For example, valve control requires state data, a command-processing algorithm, and interaction with signals. When building such an implementation, we distinguish the work to be done, the program elements providing it, and the particular instances operating in the application. Table 1 lists the main concepts.

@@ -22,13 +22,17 @@ Table 1. Phase-component checks.
 | --- | --- | --- |
 | Phase, PROC_CFG, containers | Run two instances with different data; change one command | Other memory/HMI unchanged; CM commands follow bindings |
 | STAPRC | Traverse every state; separately check pause/hold | Flags match STEP1 after the engine; WRK/NOTWRK are not complements |
+| CMDPRC.ACK | Test a program request, HMI command, controller acknowledgment, matching and unrelated areas, and group acknowledgment of the owning equipment separately | An unrelated area has no effect. Otherwise verify acknowledgment of built-in and application causes, clearing of ACK after processing and no repeat without a new request |
 | CMDPRC | Apply pulse/held requests before/after the engine | Identify consumption, clearing and repeated action; wrong order does not lose upper-level requests |
-| PRMPRC | For each enable, test below/at/above the time boundary | Documented TMIN/TMAX and IDLE reset; no automatic STOP/HOLD reaction |
+| PRMPRC | Test below, at and above each limit | No automatic STOP/HOLD. Only the earlier example clears errors in IDLE |
+| PROC_MACH | For each timing error return to IDLE without acknowledgment, then issue `16#2004`. Separately acknowledge an active TMAX overrun in RUNNING | In IDLE the error persists until acknowledged. An active cause remains visible in STA.ALM and HMI bit 10 after re-evaluation. Acknowledgment triggers no transition or timer reset |
 | PROC_MACH | Normal cycle, pause, hold, STOP, ABORT, RESET; simultaneous commands | Compare with actual transition table; record desired-contract deviations separately |
+| PROC_MACH | In RUNNING enable minimum time checking, set T_STEP1 below TMIN, clear TMINERR and issue STOP and CMPLT together. Repeat in HELD | Both cases select STOPPING. The rejected command does not set TMINERR |
 | PROC_MACH: ABORT | Set large T_STEP2 before ABORT; withhold completion | Record old-time effect on ABORTING and actual CM state; automaton completion does not prove CM stop |
 | PROC_HMI | Apply all common codes and application route selection | Commands read before clearing; documented distinction between HMI code 1 and program START |
 | PRC_PARA4 | Apply valid/invalid values and change during execution | Check phase-specific rules, units/application time; type alone is not a validator |
 | PROC_TRANS_A | COND/NEXT 0/1 in every mode; targets 0, 1 and another state | CMDNEXT output, STEP1/STEP2/time changes follow contract; nominal UINT is not transition evidence |
+| PROC_TRANS_A, direct transition | In `AUTO` with `COND = TRUE` test `13003 → 3000` and `4001 → 2001` separately without other commands | Before the engine call, `STEP1/STEP2` is `3/3000` and `2/2001` respectively, with `T_STEP2 = 0`. After `PROC_MACH` verify `STA.PAUSING` and `STA.RUNNING` respectively and confirm that the target step is retained |
 | STAPRC_TO_DWORD | Toggle each flag and compare word | Check 0…15; assign no high-bit contract without platform verification |
 
 For PROC_MACH, also check first scan, reinitialization with nonzero time, seconds quantization, HMI before increment and arithmetic boundaries. The [integration plan](procedural_control_en.md) details known deviations.

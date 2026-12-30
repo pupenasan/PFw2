@@ -4,7 +4,7 @@
 
 [English](phase_en.md) | [Українська](phase_uk.md)
 
-> **Deferred.** Final agreement on [the scope of procedural, recipe and coordination control](README_EN.md) is pending.
+> [Equipment procedural control contract](README_EN.md). Recipe control and routing are deferred.
 
 ## Purpose and use
 
@@ -20,7 +20,7 @@ Table 1. Phase interfaces.
 
 | Part | Purpose |
 | --- | --- |
-| ID, ENBL | Identity and external execution prerequisite. |
+| `ENBL` | Required for `START`, `RESUME` and `RESTART`. Does not affect `PAUSE` or `RESET`. |
 | CFG: PROC_CFG | Separate instance memory with commands and states. |
 | HMI: PROC_HMI | Operator commands, state, step, time, and application values. |
 | PARA1: PRC_PARA4 or a specialized type | Process setpoints with documented units. |
@@ -46,7 +46,7 @@ A hopper/silo is the boundary between inlet and outlet operations; the outlet va
 
 By default, stable states do not execute a typical start or stop sequencer for all equipment. A special action, such as resuming feed from PAUSED or local packaging, must be explicitly described. Normal startup belongs to STARTING/RESTARTING; normal completion belongs to COMPLETING. After a short indication delay in COMPLETE, the application phase generates RESET and returns to IDLE without manual confirmation of normal completion; this is a phase policy, not an automatic PROC_MACH rule. STOPPED/ABORTED persist until operator action, except for explicitly documented exceptions.
 
-PAUSING means a temporary process-flow restriction with possible automatic recovery. HOLDING applies when external ENBL, confirmed allocation, readiness, established direction, required equipment, or an auxiliary process is lost. Initial resource waiting in STARTING differs from losing an already confirmed condition. ESTABLISHED is monitored continuously after the route has been assembled.
+In this example, PAUSING means a temporary process-flow restriction with possible automatic recovery. HOLDING applies when external ENBL, confirmed allocation, readiness, established direction, required equipment, or an auxiliary process is lost. Initial resource waiting in STARTING differs from losing an already confirmed condition. ESTABLISHED is monitored continuously after the route has been assembled. Each project defines how each phase responds to loss of `ENBL`. The `PROC` core does not automatically request `HOLD`.
 
 In PAUSING/PAUSED, do not require every STRTD/OPND if the pause itself normally stopped an actuator or shut off flow. Monitor components that must keep running, along with usage rights, readiness, blocking, and established direction. RESTARTING does not assemble the route again; loss of prerequisites returns execution to HOLDING/HELD.
 

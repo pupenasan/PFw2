@@ -4,15 +4,17 @@
 
 [English](README_EN.md) | [Українська](README.md)
 
-> **Deferred.** The final procedural, recipe and coordination contracts will address equipment and recipe elements, batch execution and results. The agreed [equipment access rules](../general/equipment_hierarchy_EN.md) still apply. PATH and ROUTE illustrate one implementation.
+> **Scope.** This chapter describes the PFw2 equipment procedural control contract. Recipe control and routing are deferred for separate review. PATH and ROUTE illustrate one implementation.
 
-procedural control organizes the execution of technological work: prepare equipment, perform processing, wait for the result, complete work or transfer the process to the intended state due to deviations. For example, a valve executes an open command, and a fill procedure decides when to open it, how much product to wait, and how to finish filling.
+Procedural control organizes the execution of technological work: prepare equipment, perform processing, wait for the result, complete work or transfer the process to the intended state due to deviations. For example, a valve executes an open command, and a fill procedure decides when to open it, how much product to wait, and how to finish filling.
 
 PFw separates the process sequence from basic equipment control. Procedures issue commands and read CM LVL2 states. Each CM handles its signals, diagnostics, blocking and outputs. Equipment can therefore be tested independently and process sequences can change without rewriting basic control logic.
 
+A procedure can also verify equipment operation. For example, a valve stroke test procedure sequences opening and closing and evaluates the result using the limit switch signals. The valve CM executes commands and monitors position. The procedure runs outside the CM.
+
 **Section status, 24 November 2026.** Here are the applicable old PACFramework principles and procedural control mechanisms, verified by static analysis of the current PFw2 export from 12 November 2026. This is not a performance report on PLC. Features of the legacy code, differences and issues of further development are listed separately. Universal recipe engine, model EM/Unit and masterdata format are not approved by this section.
 
-## How to read a chapter
+## Reading guide
 
 - This document explains the assignment, decomposition, and interaction rules.
 - [Program entities of procedures and routes](program_entities_en.md) — list of data, handlers and containers, their status, example rules and navigation to 30 individual descriptions.
@@ -22,17 +24,19 @@ PFw separates the process sequence from basic equipment control. Procedures issu
 - [Features of the current implementation](implementation_en.md) — inheritance boundaries and specific code differences.
 - [Inspection plan](../tests/procedural_control_en.md) — separate checks of the contract and the implementation example.
 
-## Technological work, equipment and recipe
+## Process actions, equipment and recipes
 
 For a comparison of approaches ISA-88 and ISA-106, see [author's article on ISA-106 in the source collection](../general/references_EN.md#isa-106-decomposition-of-equipment-and-procedural-control). Her findings help distinguish between physical equipment, procedure specification, and software implementation; they do not represent an off-the-shelf implementation or mandatory PFw2 recipe system.
 
-The equipment model answers the question **how the work is done**, and the procedural model - **what actions and in what coordination are performed**. Installation, tank, dispenser and valve belong to equipment; preparation, dosing, heating and draining - to action. Using a tank as a procedural does not automatically make it a procedural item or EM. The boundaries of CM and the working hierarchy of Equipment are shown in [separate description](../general/equipment_hierarchy_EN.md).
+The equipment model describes what performs the work. The procedural model describes the actions and their coordination. A unit, tank, dosing unit and valve are equipment. Preparation, dosing, heating and draining are actions. Using a tank in a procedure does not classify the tank as an EM or a procedural element. See the [equipment hierarchy](../general/equipment_hierarchy_EN.md).
 
-The inherited procedural model uses the sequence of concepts "procedure — process node procedure — operation — stage (phase)." It helps to divide the work into parts. For a specific application, the required levels of coordination should be chosen; it is not necessary to create a separate program object for each title. The number `STEP2` within a stage is not another level in this hierarchy.
+The procedural hierarchy comprises procedure, unit procedure, operation and phase. Select the levels needed for coordination in the application. A step identified by `STEP2` is internal to a procedural element.
 
 An **equipment procedural element** implements an action on specific equipment, such as dosing through a particular dispenser. A **recipe procedural element** specifies how to use that capability and coordinate it with other actions. Recipe parameters define the desired result. Equipment logic determines how to achieve it.
 
-A recipe is not required to use procedural control. The operator or coordination program can run hardware stages without a dynamic recipe engine. The presence of presets in HMI also does not by itself mean implemented Master Recipe, Control Recipe, batch accounting and execution archive.
+An operator or a coordination program can run equipment phases without a recipe engine. HMI presets alone do not imply recipe management, batch tracking or execution history.
+
+PFw2 also applies the ISA-88 distinction between equipment capabilities and procedures to continuous production work centers (Production Units). For example, line startup, a change of operating regime and shutdown can each be implemented as a procedure without a recipe or batch. This is a PFw2 design choice.
 
 In the following, **phase** and **stage** refer to the same procedural element `phase`. The phase has a technological meaning, for example "separation with delivery to the selected receiver". The **Sequencer** executes part of its algorithm, such as running mechanisms sequentially. A separate sequencer function does not mean a separate phase with its own life cycle.
 
@@ -48,6 +52,22 @@ flowchart TB
 Figure 1. Interaction of procedural and basic control.
 
 Arrows in fig. 1 show sharing, not nested calls or belonging to equipment. A procedure can use multiple CM and a shared CM to serve different jobs according to agreed access rules.
+
+## Equipment responsibility for procedural elements
+
+Equipment phases, operations, unit procedures and process cell procedures share the [`PROC_CFG`, `PROC_HMI` and `PROC_MACH` contract](procedure_en.md). Each level can extend it. The example does not demonstrate implementation at every level.
+
+Each equipment procedural element belongs to a particular piece of equipment. Code can express this relationship directly without a separate equipment instance or identifier field. For example, a dosing phase belongs to the dosing unit even when different tanks request a dose.
+
+Equipment logic sets `CMD.ENBL` separately for each of its phases based on readiness, mode, interlocks and phase compatibility. When two `START` requests arrive in the same scan, both phases may still be in `IDLE`. Checking the other phase's previous state alone cannot prevent incompatible starts. The project defines how to select one request or reject both. It also defines how each running phase responds to loss of permission.
+
+For an [exclusive resource subject to allocation](../general/equipment_hierarchy_EN.md), equipment logic checks the sender's authority before the addressed procedural element processes a program command. Phase compatibility still matters when both requests come from the same owner. Equipment sets `STA.PRCACT` while any of its own procedural elements is outside `IDLE`.
+
+For alarm aggregation, supported area commands and HMI display, the element inherits the equipment's `AREA`, including `AREA[0]`. No separate `AREAID` field is required in `PROC_CFG`. The `AREA` model has not yet been tested in practice.
+
+### Multitasking considerations
+
+**Not yet tested in practice.** Prefer running the element in the same task as its equipment. With separate tasks, the project must keep data consistent, check authority before command execution and use current activity information when releasing a resource. The core provides no dedicated synchronization mechanism.
 
 ## Construction rules
 
@@ -74,6 +94,8 @@ Theory and proven practice agree at the level of this division of responsibility
 
 ## Decomposition and parallel work
 
+## Scope of inherited features
+
 A separate step is appropriate if the action has its own start and end conditions, independent control of pause or stop, or is reused in different process operations. Small commands to one mechanism can remain steps of such a stage.
 
 In the basic procedural engine, the `STEP2` stores one current step. If several branches need to be followed independently, they are represented by separate procedural elements and the results are coordinated. Parallel commands of several CM within one step are possible: the transition is waiting for a common condition. This does not mean that there are several independent execution positions in one `STEP2`.
@@ -90,9 +112,9 @@ The parameters of the procedure should be given by their content and units, with
 
 ## Limits of inheritance and further development
 
-The separation of procedural logic and engine, loop processing, observable states and steps, separate startup and termination algorithms, and transition modes are preserved from PACFramework. The current example has actual hardware steps, not just type declarations. Their application technology does not install a universal PFw stage library.
+PFw2 retains the separation of application logic from the state engine, cyclic execution, observable states and steps, startup and shutdown sequences, and transition modes. The example equipment phases illustrate project-specific applications of these mechanisms.
 
-Historical materials include examples of coordination of recipes, ignition equipment, formulas and archiving. They confirm the experience of the first version, but not the readiness of the corresponding PFw2 contract. The universal model of recipes and batches, ownership of procedures, parameter exchange, event log, distributed execution and the agreed EM/Unit model require separate processing. They cannot be restored by simply copying the old structures.
+Historical examples cover recipe coordination, equipment allocation, formulas and archiving. Control recipe execution, batch association and result exchange in PFw2 remain deferred.
 
 ## Checks
 
