@@ -39,7 +39,7 @@ Table 2. The word format is IOSTA
 
 For signals 1...8, the first word is selected, for 9...16 - the second. The function **does not select a word according to N**: it is passed as an argument. Therefore, a 9 signal erroneously transmitted in the first word will overwrite the position of the 1 signal. A null N has no specified content and should not be transmitted.
 
-Diagnostic word capacity and command addressing are different: being able to show a 16 signal does not mean that it can be addressed by the 4 bit number in the current EQCMD_TO_VAR. Extension requires team format agreement.
+Diagnostic word capacity and command addressing are different: being able to show a 16 signal does not mean that it can be addressed by the 4 bit number in the current EQCMD_TO_VAR. Extension requires command format agreement.
 
 ## Aggregation
 
@@ -61,7 +61,7 @@ VAR_TO_EQSTAIO(N := 9, VARSTA := Pressure.STA,
 
 The example assumes an equipment type with two words IOSTA. The general rules require that an inactive signal does not create an incompatible technological alarm. The given function itself **does not check ENBL when adding ALBADL**. Clearing the fault memory by the LVL1 handler and the order of calls may affect the transient result; the desired selection is not guaranteed by the helper name alone.
 
-## An example of implementation
+## Implementation example
 
 are used [VAR_STA](lvl1_en.md#common-elements-of-implementation-examples), [MACHCORE](machcore_en.md) and the following bit set operation.
 

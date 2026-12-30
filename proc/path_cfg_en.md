@@ -42,7 +42,7 @@ The path has a static composition without an alternative direction; the route co
 
 equipment at the border of two paths can enter both units, keeping one instance of CM. Choosing a path does not mean the right to control it. Do not create PATH for a one-time group without independent semantics or mirror ROUTE without additional content.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 

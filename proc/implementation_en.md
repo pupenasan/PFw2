@@ -18,7 +18,7 @@ The example has `ROUTE` and `PATH` with availability checking and path occupatio
 
 ## Differences from the old procedural description
 
-A description of the new division of responsibility is given in [management models](control_model_en.md). In the tested code, `PATH` aggregators collect CM states, `ROUTE` aggregates component paths, and process phases call route sequencers and form CM commands. For example, the initiation of the separation route is implemented by an auxiliary sequence using state and phase step.
+A description of the new division of responsibility is given in [control models](control_model_en.md). In the tested code, `PATH` aggregators collect CM states, `ROUTE` aggregates component paths, and process phases call route sequencers and form CM commands. For example, the initiation of the separation route is implemented by an auxiliary sequence using state and phase step.
 
 At the same time, `PATH_CTRL` and old sequencers of individual paths remained in the template. The visible text of the `PATH_CTRL` call in the paths program is commented out. The presence of these POUs does not mean that the current architecture requires an active automaton for every PATH. Analysis of call locations should discard comments and distinguish the type present from the involved algorithm. These residues themselves did not change.
 
@@ -26,7 +26,7 @@ Table 1. Applicability of mechanisms of the first version.
 
 | Mechanism PACFramework v1 | Condition in tested PFw2 |
 | --- | --- |
-| Cyclic hardware procedures, common automaton and technological logic | Saved; there are application handlers with the call `PROC_MACH` |
+| Cyclic equipment procedures, common state machine and technological logic | Saved; there are application handlers with the call `PROC_MACH` |
 | `STEP1/STEP2`, separate algorithms for starting, pausing, holding, terminating | Saved, with differences in transitions and timers |
 | Separate structure `PROC_CTRL` | The current interface uses commands in `PROC_CFG.CMD` and features in `PROC_CFG.STA`; do not copy the old interface |
 | `PROC_TRANS_A` | There is; `MAN=NEXT`, `SEMI=COND OR NEXT`, `AUTO=COND` |
@@ -44,26 +44,26 @@ The driver calculates the increment as `(SYS.PLCCFG.TQ - CFG.T_PREV) * 1000`. Va
 
 `T_STEP1` is accumulated only when the final `STEP1=2` is reset to `IDLE` and `HELD`. This is different from the mention of the old reset description in `HOLDING`. Both timers are limited to `16#7FFFFFFF` once added; such a check by itself does not prove protection against arithmetic pre-overflow.
 
-HMI gets time to add the current increment. After a transition, the step timer is reset, but at the end of the same challenge, the total increment can be added to it. Initialization sets state and step, but does not explicitly reset all time fields; behavior after re-initialization should be tested separately.
+HMI gets time to add the current increment. After a transition, the step timer is reset, but at the end of the same call, the total increment can be added to it. Initialization sets state and step, but does not explicitly reset all time fields; behavior after re-initialization should be tested separately.
 
 ## Differences and limitations
 
 The following facts should not be converted into new component rules. The code was not changed during the preparation of the documentation.
 
 1. **Continued after pause.** `RESUME` from `PAUSED` translates into `RUNNING` from `STEP2=2000`. There is no universal saving of the previous position. Some application stages implement their own recovery path through pause steps; for the new stage, it must be clearly designed.
-2. **Permissions HMI and `ENBL`.** At the beginning of the mover, if there is no permission, it resets the `ENCMD_*` part, and at the end it recalculates the availability by state without general multiplication by `ENBL`. Therefore, the `START` button may appear available, even though launching from `IDLE` will be blocked by the `CFG.CMD.ENBL` check. There is no complete banning of teams due to this permission.
+2. **HMI command availability and `ENBL`.** When permission is absent, the handler initially clears some `ENCMD_*` flags. At the end of the call it recomputes availability from the state without applying `ENBL` to every flag. The HMI may therefore enable `START` even though the `CFG.CMD.ENBL` check prevents starting from `IDLE`. This permission does not gate every command.
 3. **Restart from transition states.** In the `COMPLETING` and `STOPPING` branches, the software `CMD_START` can eventually convert to `STARTING`. There is no recheck `ENBL`. The HMI filter and the program command have different paths; the startup check with only `IDLE` does not cover all cases.
 4. **Command priorities.** Many transitions are written by independent `IF`; the last entry performed wins. For example, in `HELD`, checking `CMD_CMPLT` after `CMD_STOP` leads to `COMPLETING`, and in `STOPPING`, `CMD_START` can override the stop completion. There is no general table of priorities for all commands in the code. `CMD_ABORT` separately before `CASE` transfers to branch `ABORTING`; this previous record must also be taken into account in the analysis.
 5. **Range `ABORTED`.** Branch `STEP1=12` checks `11000…11999` and sets `11000` instead of the expected range `12000…12999`. This goes against the state coding and application logic of `ABORTED` steps.
 6. **Forced Termination of Interrupt.** `ABORTING` may terminate at `T_STEP2>3000` even without an indication that the application has completed. This is the output mechanism of the machine; it does not check the stopping mechanisms. In part of the stages, the `ABORTING` algorithm also does not send commands to the equipment.
-7. **9 command content.** It forms `CMD_CMPLT`; the action depends on the status, in particular it can terminate `STOPPING` or `ABORTING`. This is an in-house forced promotion mechanism that should not be represented by a regular staff completion team.
+7. **Command 9.** This command sets `CMD_CMPLT`. Its effect depends on the current state. For example, it can end `STOPPING` or `ABORTING`. Reserve it for forced advancement. Normal process completion follows the phase logic.
 8. **General alarm.** At the end, `PROC_MACH` records `STA.ALM := TMINERR OR TMAXERR`. If the applied logic previously recorded a technological alarm there, this record will overwrite it. It is necessary to separately coordinate the presentation of technological reasons and their aggregation.
 9. **Publication of states.** `STAPRC_TO_DWORD` explicitly packs only `0…15` bits. Internal `RUNNING`, `IDLE`, `WRK`, and other logical flags do not receive their corresponding high-order bits in this handler. For the state, use `HMI.STEP1`, rather than assuming a direct copy of the entire structure.
 10. **Final States and Observations** In a series of steps, the application logic automatically generates `RESET` via a delay in `COMPLETE`. This is not the general behavior of the driver and is not confirmation of the result received by the upper level. If guaranteed registration is required, it requires a separate exchange.
 
 ## What to agree on before developing a component
 
-A complete matrix of admissible transitions and priorities, rules for accepting HMI and program commands, recovery behavior, accuracy of time services, contract of technological diagnostics and parameter exchange are required. Prescriptive management additionally requires a launch owner, parameters and execution result, connection with the party, rules for resource engagement and release.
+The remaining work includes a complete matrix of valid transitions and priorities, rules for accepting HMI and program commands, recovery behavior, time accuracy, process diagnostics and parameter exchange. Recipe control also requires a defined initiator, parameters, results, a batch association and rules for allocating and releasing resources.
 
 This listing does not imply permission to modify the current application or remove its fields. Absence of proven behavior does not equate to proven absence of external dependencies.
 

@@ -43,7 +43,7 @@ The application logic reads the state, executes the step, and forms the queries 
 
 Do not copy the entire structure to persistent storage as configuration. Do not transfer the same memory to two independent phases. Route selection is allowed in specified states, usually in IDLE; changing the selection during active work requires a separate algorithm.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 
@@ -72,7 +72,7 @@ END_TYPE
 
 A verified driver does not represent an independent abstract TASK context and refers to common PLC services. The first scan is not a one-size-fits-all recovery of an arbitrary stored step.
 
-[Life cycle](proc_mach_en.md), [status](staprc_en.md), [teams](cmdprc_en.md), [HMI](proc_hmi_en.md).
+[Life cycle](proc_mach_en.md), [status](staprc_en.md), [commands](cmdprc_en.md), [HMI](proc_hmi_en.md).
 
 ## Checks
 

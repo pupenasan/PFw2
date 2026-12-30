@@ -6,7 +6,7 @@
 
 > **Deferred.** Final agreement on [the scope of master data and generation](README_EN.md) is pending.
 
-Table table presents a directory of device types: PLC, I/O modules and other control system hardware devices. One line describes one type to which specific devices belong. Its place in the system explains [Device model](../general/device_model_EN.md).
+The table presents a directory of device types: PLC, I/O modules and other control system hardware devices. One line describes one type to which specific devices belong. Its place in the system explains [Device model](../general/device_model_EN.md).
 
 ## Mandatory fields
 

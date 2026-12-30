@@ -41,7 +41,7 @@ currentStep := EQCFG.C.STEP1;
 
 `previousStep`, `enteredStep`, `currentStep` are the local results of the current call of the respective types. Independent objects are processed by separate calls with their own kernels in the specified order of the same task.
 
-## An example of implementation
+## Implementation example
 
 It is used [current MACHCORE](machcore_en.md). The syntax of the proven base ST is given; Arithmetic and time context specifics need to be aligned with the platform.
 

@@ -33,7 +33,7 @@ First resets DWORD, then writes bits 0…20: RDY, RMTREADY, AUTO, STRTD, OPND, A
 
 Call after the completion of the formation of states. PATHHMI is DWORD, not a memory copy of PATH_STA. A separate operator faceplate PATH is optional; a route is usually displayed in the context of a phase.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 

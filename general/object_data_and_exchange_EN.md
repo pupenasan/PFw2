@@ -23,7 +23,7 @@ Table 1. Data content and method of access
 | Category by purpose | Examples | Nature of use |
 | --- | --- | --- |
 | Current values and states | Current, speed, position, mode, active alarm | Updated during operation; the required part is published for HMI |
-| Teams and work assignments | Start, stop, acknowledgment, speed task | Received through agreed interfaces and processed by object logic |
+| Commands and work assignments | Start, stop, acknowledgment, speed task | Received through agreed interfaces and processed by object logic |
 | Configuration parameters | Nominal current, thresholds, delays, parametric bits | Adjust behavior; are read and changed as needed |
 | Identity and type | Symbolic name, `ID`, type equipment | They connect the data with a specific instance and the method of their interpretation |
 | Statistics | Engine time, number of starts | Accumulates during work; has separate save and reset rules |

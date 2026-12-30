@@ -61,7 +61,7 @@ For AMAXENBL, the driver fixes TMAXERR when T_STEP1 >= TMAX. For AMINENBL fixes 
 
 Describe the limits in milliseconds and take into account the second discreteness of the current timer. Reserve PRM2...PRM31 should not be used for undescribed functions and should not be considered as a ready-made external WORD contract.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 

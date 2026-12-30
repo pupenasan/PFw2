@@ -1,6 +1,6 @@
 [CM LVL2](lvl2_en.md) > EQALM_ACK
 
-# EQALM_ACK — acknowledgment alarm equipment
+# EQALM_ACK — equipment alarm acknowledgment
 
 [English](eqalm_ack_en.md) | [Українська](eqalm_ack_uk.md)
 
@@ -40,11 +40,11 @@ END_IF
 // CMD.ACK очищується лише після останнього адресата.
 ```
 
-The cleanup of BLCK in the example is done by the external branch, not EQALM_ACK. After the acknowledgment, the handler must reevaluate the current reasons for blocking and the admissibility of exit. A short memory reset should not imperceptibly turn into a permission to work under an active fault.
+The cleanup of BLCK in the example is done by the external branch, not EQALM_ACK. After the acknowledgment, the handler must reevaluate the current reasons for blocking and whether unblocking is permitted. A short memory reset should not imperceptibly turn into a permission to work under an active fault.
 
 Request to LVL1 transfers [EQCMD_TO_VAR](eqcmd_to_var_en.md), and `CMDACK` is consumed by its handler. In the order "LVL1 → LVL2", the result can be visible in the next cycle. It is not possible to publish ACK as a guarantee of simultaneous clearing of all levels.
 
-## An example of implementation
+## Implementation example
 
 It is used [MACHCORE and EQ_ALM](machcore_en.md). The list of type-specific alarms does not automatically expand when new fields are added to the structure.
 

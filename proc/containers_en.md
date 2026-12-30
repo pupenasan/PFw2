@@ -34,7 +34,7 @@ Loop programs pass one instance to the appropriate handler. For the reused PHFN,
 
 The reserve must hold the seat or ID until the actual destination appears; do not connect backup phases/paths/routes to operational calls and HMI. After the agreed removal of the object, remove its bindings, in particular from old commented work blocks; do not delete fields or structures arbitrarily.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 

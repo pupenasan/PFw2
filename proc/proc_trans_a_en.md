@@ -20,9 +20,9 @@ Table 1. Interface `PROC_TRANS_A`.
 
 | Direction | The argument | type |
 | --- | --- | --- |
-| Entrance | `COND` | `BOOL` |
-| Entrance | `TOSTEP` | `UINT` |
-| exit | `CMDNEXT` | `BOOL` |
+| Input | `COND` | `BOOL` |
+| Input | `TOSTEP` | `UINT` |
+| Output | `CMDNEXT` | `BOOL` |
 | IN_OUT | `CFG` | `PROC_CFG` |
 | IN_OUT | `HMI` | `PROC_HMI` |
 
@@ -36,7 +36,7 @@ AUTO uses COND, MAN uses HMI NEXT, SEMI uses COND OR NEXT. CMDNEXT is the output
 
 Call in process step to PROC_MACH. Do not equate SEMI with recipe mode PFC or logic COND AND NEXT. With simultaneous MAN and SEMI, the MAN branch wins. CM protective restrictions must retain their own effect.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 

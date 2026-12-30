@@ -41,7 +41,7 @@ In the example, if `ABS(HIENG − LOENG) < 0.0001`, the scale is replaced by 0�
 
 Forcing replaces the value available to equipment with an explicit service value. Simulation provides values ​​from the equipment model. These modes must maintain an agreed priority: active forcing must not be overridden by an emulator or physical input read. The impact of the final value on the alarm is evaluated by LVL2.
 
-## Features of the implementation of the filter and modes
+## Filter and mode implementation
 
 Without forcing and simulation, `AIFN` scales the input and passes the result to `A_FLTR`. Per `T_FLTSP <= 0`, this function returns the input without a filter. For the positive parameter in the tested code, the following is used:
 
@@ -63,7 +63,7 @@ For `FRC = TRUE`, the priority is forcing: the set-value command takes `VARHMI.V
 
 For pump outlet pressure, LVL2 receives `V` in bars and `ALBAD`, decides whether the value is allowed to be used, and generates the required process alarms. The procedure for matching the scale, time behavior and forcing is given in [plan LVL1](../tests/lvl1_en.md).
 
-## An example of implementation
+## Implementation example
 
 Below is the data structure and full text of the `AIFN` handler in the ST language. Common types and auxiliary functions (`VAR_STA`, `VARHMI`, `VARSTA_TO_HMI`, `SCALEIN`, `A_FLTR`) are listed in [to the general description of LVL1](lvl1_en.md#common-elements-of-implementation-examples). In an environment with separate editors for declarations and function bodies, the corresponding parts of the text are entered separately.
 

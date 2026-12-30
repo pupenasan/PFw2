@@ -1,6 +1,6 @@
 [PFw2](../README.md)
 
-# procedural control
+# Procedural control
 
 [English](README_EN.md) | [Українська](README.md)
 
@@ -8,7 +8,7 @@
 
 procedural control organizes the execution of technological work: prepare equipment, perform processing, wait for the result, complete work or transfer the process to the intended state due to deviations. For example, a valve executes an open command, and a fill procedure decides when to open it, how much product to wait, and how to finish filling.
 
-PFw separates this process sequence from basic equipment management. The procedure uses commands and states CM LVL2; The CM handles its own signals, diagnostics, blocking and outputs. Thanks to this, equipment can be checked separately, and technological algorithms can be changed without rewriting its basic logic.
+PFw separates the process sequence from basic equipment control. Procedures issue commands and read CM LVL2 states. Each CM handles its signals, diagnostics, blocking and outputs. Equipment can therefore be tested independently and process sequences can change without rewriting basic control logic.
 
 **Section status, 24 November 2026.** Here are the applicable old PACFramework principles and procedural control mechanisms, verified by static analysis of the current PFw2 export from 12 November 2026. This is not a performance report on PLC. Features of the legacy code, differences and issues of further development are listed separately. Universal recipe engine, model EM/Unit and masterdata format are not approved by this section.
 
@@ -16,8 +16,8 @@ PFw separates this process sequence from basic equipment management. The procedu
 
 - This document explains the assignment, decomposition, and interaction rules.
 - [Program entities of procedures and routes](program_entities_en.md) — list of data, handlers and containers, their status, example rules and navigation to 30 individual descriptions.
-- [From technological work to management program](control_model_en.md) — a complete model of phases, equipment, paths, routes and sequencers; a comprehensive example and the order of preparation of the description.
-- [Hardware procedural elements](procedure_en.md) — states, steps, data, commands, modes, time and order of processing.
+- [From process operations to the control program](control_model_en.md) — a complete model of phases, equipment, paths, routes and sequencers; a comprehensive example and the order of preparation of the description.
+- [Equipment procedural elements](procedure_en.md) — states, steps, data, commands, modes, time and order of processing.
 - [Rules of flow procedural control](flow_rules_en.md) — path boundaries, grants, sequencers, direction, shares, and HMI.
 - [Features of the current implementation](implementation_en.md) — inheritance boundaries and specific code differences.
 - [Inspection plan](../tests/procedural_control_en.md) — separate checks of the contract and the implementation example.
@@ -30,7 +30,7 @@ The equipment model answers the question **how the work is done**, and the proce
 
 The inherited procedural model uses the sequence of concepts "procedure — process node procedure — operation — stage (phase)." It helps to divide the work into parts. For a specific application, the required levels of coordination should be chosen; it is not necessary to create a separate program object for each title. The number `STEP2` within a stage is not another level in this hierarchy.
 
-**Equipment procedural element** implements executable behavior related to equipment: for example, dosing through a specific dispenser. **Prescriptive procedural element** describes the use of this capability in the technology program and its coordination with other actions. Recipe parameters set the desired result, and hardware logic organizes its achievement.
+An **equipment procedural element** implements an action on specific equipment, such as dosing through a particular dispenser. A **recipe procedural element** specifies how to use that capability and coordinate it with other actions. Recipe parameters define the desired result. Equipment logic determines how to achieve it.
 
 A recipe is not required to use procedural control. The operator or coordination program can run hardware stages without a dynamic recipe engine. The presence of presets in HMI also does not by itself mean implemented Master Recipe, Control Recipe, batch accounting and execution archive.
 

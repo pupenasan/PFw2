@@ -35,7 +35,7 @@ PATH_AGGREQ_CORE reads masks, PATH_ALLOC_CTRL timeout. The values ​​SRC_*, D
 
 Choose a timeout relative to the update cycle period and delays, rather than copying 1000 without evaluation. When changing the mask, check both operating states of STRTD/STPD. The reserve zero or special endpoint code must have the content described by the consumer.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 

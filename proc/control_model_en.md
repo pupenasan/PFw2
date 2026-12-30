@@ -1,6 +1,6 @@
 [PFw2](../README.md) > [procedural control](README_EN.md)
 
-# From technological work to management program
+# From process operations to the control program
 
 [English](control_model_en.md) | [Українська](control_model_uk.md)
 
@@ -8,7 +8,7 @@
 
 The technological description begins with the desired result: feed the material to the receiver, carry out separation, collect a portion or prepare a product. To implement this work, it is necessary to coordinate equipment, process conditions and operator actions. procedural control gives such work its own life cycle and makes its progress visible.
 
-This description combines the applicable theoretical principles of facility management with proven PFw practices. General principles relate to procedural elements; `PATH/ROUTE` and a transport example show their application to material flows. The document does not establish a universal prescription system or a definitive EM/Unit classification.
+This description combines the applicable theoretical principles of facility management with proven PFw practices. General principles relate to procedural elements; `PATH/ROUTE` and a transport example show their application to material flows. The document does not establish a universal recipe system or a definitive EM/Unit classification.
 
 ## Several related views on one installation
 
@@ -20,7 +20,7 @@ Table 1. Views on installation and their use.
 
 | A look | What question does it answer? | An example |
 | --- | --- | --- |
-| Role-playing equipment | What is in the installation and what is its purpose? | Hopper, conveyor, separator, valve with technological signals |
+| Role-based equipment model | What is in the installation and what is its purpose? | Hopper, conveyor, separator, valve with technological signals |
 | Material paths | Through which connected parts can the material be transferred? | Two alternative branches to different receivers |
 | Procedural work | What action are we performing and under what conditions will it end? | Separation with delivery to the selected receiver |
 | Program execution | How are states, commands, and steps handled? | Phase handler, `PROC_MACH`, trigger sequencer |
@@ -29,7 +29,7 @@ One-to-one correspondence between rows in the 1 table should not be required. A 
 
 ## Phase and sequencer
 
-A **Phase** is a hardware procedural element with its own goal, trigger conditions, parameters, execution state, and result. It decides when it is necessary to start, pause, hold or finish technological work.
+A **Phase** is a equipment procedural element with its own goal, trigger conditions, parameters, execution state, and result. It decides when it is necessary to start, pause, hold or finish technological work.
 
 **Sequencer** organizes a sequence of specific actions within its algorithm. For example, it starts the transport in the right order, checks for confirmation of operation and technological delays. The sequencer can be an auxiliary function and use steps and phase time. A separate name or a separate POU does not require it to create its own `PROC_CFG`, HMI, and lifecycle commands.
 
@@ -84,7 +84,7 @@ For example, when the dosing module is allocated to tank T1, the operator can is
 
 On [loss of the allocation holder](../general/equipment_hierarchy_EN.md#loss-of-the-allocation-holder-and-forced-release), the programmer specifies the transition for each active phase. The recommended target is `ABORTING`. The service command `FORCERELEASE` does not initiate this transition.
 
-The aggregated roster is not a list of team owners. One limit mechanism can enter the states of two adjacent paths; this is required to evaluate both parts of the flow and by itself does not give two phases the right to switch it at the same time.
+The aggregated roster is not a list of command owners. One limit mechanism can enter the states of two adjacent paths; this is required to evaluate both parts of the flow and by itself does not give two phases the right to switch it at the same time.
 
 The need for aspiration or other auxiliary process is also not limited to the `STOP` command from the last phase tested. It is necessary to describe the duration of the need, the readiness of the service, the behavior in the event of a refusal and the conditions for its termination. A particular instance may have unequal users, including the main thread and the recirculation thread. The universal rule "the last user stops" without an analysis of such a process is not applicable.
 
@@ -96,7 +96,7 @@ The operator selects the receiver before starting. The phase checks the availabi
 
 In `RUNNING`, the main task is to support technological work and control the route. A lack of material or a full receiver can cause `PAUSING`: Feed stops, but part of the transport or recirculation remains in operation as needed. `PAUSED` therefore does not mean that all mechanisms are stopped.
 
-After the conditions are restored, the application logic checks for resubmission and organizes its restoration. The common mover itself does not remember an arbitrary interrupted step. The recovery sequence belongs to the phase and must take into account the condition of the material and equipment.
+After the conditions are restored, the application logic checks for resubmission and organizes its restoration. The common state machine handler itself does not remember an arbitrary interrupted step. The recovery sequence belongs to the phase and must take into account the condition of the material and equipment.
 
 Standard termination via `COMPLETING` may include stop feed, finalize balance, empty, and stop sequentially. In case of malfunction, the phase can perform another algorithm in `HOLDING` or `STOPPING`. If the transport is needed for other work at the same time, the right to stop it is checked separately.
 

@@ -33,7 +33,7 @@ The input and output data of the LVL1 are processed by their own functions. `dri
 
 ## Preparation of values for the automaton
 
-For a normal involved signal, the handler calculates the Boolean value as `STA.ENBL AND STA.V AND NOT STA.ALBAD`. In particular:
+For a normal enabled signal, the handler calculates the Boolean value as `STA.ENBL AND STA.V AND NOT STA.ALBAD`. In particular:
 
 ```st
 bRUN := RUN.STA.ENBL AND RUN.STA.V AND NOT RUN.STA.ALBAD;
@@ -85,7 +85,7 @@ Processes the prepared matrix [MachEngFN](machengfn_en.md). At most one transiti
 
 `EQCFG.C.CMD.START` and `STOP` are used for automatic mode. For manual mode, HMI transmits `16#2011` - start, `16#2012` - stop. Commands `16#2031`, `16#2032`, `16#2033` respectively enable manual mode, automatic mode or switch them. Local request LRUN is a separate control branch.
 
-`cmdStop` combines the stop of the selected source and BLCK. `PRESTART_CTRL` skips automatic START without prestart. In manual mode, it starts the `T_PRESTART_SP` timeout, issues a one-cycle warning tone request, and after the timeout returns a start enable pulse. STOP, blocking or unreadiness cancel prestart. The feature PRESTART is not an additional step of the main automaton.
+`cmdStop` combines the stop of the selected source and BLCK. `PRESTART_CTRL` skips automatic START without prestart. In manual mode, it starts the `T_PRESTART_SP` timeout, issues a one-cycle warning tone request, and after the timeout returns a start enable pulse. STOP, blocking or unreadiness cancel prestart. The feature PRESTART is not an additional step of the main state machine.
 
 After an accepted start, CSTRT.V is held: in the absence of a new assignment condition, the previous value is not changed. This is a held output, not a self-pickup via STRTING/STRTD.
 
@@ -114,7 +114,7 @@ Table 4. Drive control in call EQ_ALM_MOTOR
 | SPD | STRTD, T_STEP1 > 5000 ms, no bSPDC; in this example bSPDC=TRUE |
 | LSAH | STRTING or STRTD and bLSA; in this example, bLSA=FALSE |
 
-The exact time limit is `>`, not `>=`. The timer is taken from the operational state, not from the added separate "fault proof" timer. Drops the reasons [EQALM_ACK](eqalm_ack_en.md) with unlock command `16#2007` or general command `16#7007`. After that, current conditions can set the cause again in the same call.
+The exact time limit is `>`, not `>=`. The timer is taken from the operational state, not from the added separate "fault proof" timer. Drops the reasons [EQALM_ACK](eqalm_ack_en.md) with unblock command `16#2007` or general command `16#7007`. After that, current conditions can set the cause again in the same call.
 
 MTHR increments by one per pulse P1S in state STRTD: field units — seconds despite the name. STRSCNT is incremented upon actual entry into state 2; this is not the number of button presses START. Overflow, nonvolatility, and the full reset interface are not set by these operators.
 
@@ -128,7 +128,7 @@ Through [parameter buffer](../general/bufer_EN.md) command `16#0010` loads PRM i
 
 ## Simulation
 
-The main handler and `driveSml` share `ID`, `EQCFG`, `EQHMI`, `RMT`, `LRUN`, `QYS`, `CSTRT`, `RUN` and `RDY`. See [CM LVL2 simulation](lvl2_simulation_en.md). The off-the-shelf `driveSml` has a mirrored parametric interface and works with the same data. It sets SML to signals, sets RDY/QYS/RMT=TRUE, LRUN=FALSE and `RUN.V := CSTRT.V`. This way the model responds to the output and not to the private STEP1.
+The main handler and `driveSml` share `ID`, `EQCFG`, `EQHMI`, `RMT`, `LRUN`, `QYS`, `CSTRT`, `RUN` and `RDY`. See [CM LVL2 simulation](lvl2_simulation_en.md). The example `driveSml` has a mirrored parametric interface and works with the same data. It sets SML to signals, sets RDY/QYS/RMT=TRUE, LRUN=FALSE and `RUN.V := CSTRT.V`. This way the model responds to the output and not to the private STEP1.
 
 This is the simplest model with no lag, inertia, jamming or dropouts. Such scenarios require a separate model or managed test environment. The returned BOOL value of driveSml in the body is not assigned; it cannot be used as a sign of success.
 
@@ -244,6 +244,7 @@ RMT.STA.ENBL   := TRUE;
 CSTRT.STA.ENBL := TRUE;
 LRUN.STA.ENBL  := NOT EQCFG.PRM.3;
 
+
 // ---------------------- IO аналіз
 bRDY := RDY.STA.ENBL AND RDY.STA.V AND NOT RDY.STA.ALBAD;
 bRUN := RUN.STA.ENBL AND RUN.STA.V AND NOT RUN.STA.ALBAD;
@@ -268,6 +269,8 @@ IF RDY.STA.DUMMY AND RUN.STA.DUMMY AND CSTRT.STA.DUMMY THEN
     bRUN := bQYS;
     bCSTRT := bQYS;
 END_IF
+
+
 
 // -------------- автомат станів
 //0	ініціалізація
@@ -409,6 +412,8 @@ EQCMD_TO_VAR (4,0,1,EQHMI.CMD, RMT.STA, R0,D0,W0, EQCFG.C);
 EQCMD_TO_VAR (5,0,1,EQHMI.CMD, LRUN.STA, R0,D0,W0, EQCFG.C);
 //
 EQCMD_TO_VAR (7,0,1,EQHMI.CMD, CSTRT.STA, R0,D0,W0, EQCFG.C);
+
+
 
 EQCFG.C.ALM.AL3 := FALSE;
 EQCFG.C.STA.FRC := FALSE;

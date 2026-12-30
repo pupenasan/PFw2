@@ -32,7 +32,7 @@ ALLOCATED is equal to OWNER_ID<>0 AND (TQMS-ALLOC_T)<ALLOC_TIMEOUT. If the condi
 
 Summon regularly, particularly via PATH_AGGR_INIT. A strict limit means a loss even with a difference equal to the timeout. After the loss of the right phase must have a defined technological reaction; freeing memory itself does not stop CM.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 

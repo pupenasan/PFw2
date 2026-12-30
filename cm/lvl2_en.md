@@ -10,22 +10,7 @@ A composite CM LVL2 follows the [status aggregation and group command rules](../
 
 When several CM LVL2 objects use the same [CM LVL1 variable](lvl1_en.md), only its single owner handles it at the equipment level. Other consumers may only read exposed fields and, when needed, send permitted commands through the agreed interface.
 
-## Descriptions of common software elements
-
-Table 1. Descriptions of common software elements
-
-| Element | Separate description |
-| --- | --- |
-| The common core and its components | [MACHCORE, EQ_STA, EQ_CMD, EQ_ALM](machcore_en.md) |
-| The driver of the state machine | [MachEngFN](machengfn_en.md) |
-| Sending commands to signals | [EQCMD_TO_VAR](eqcmd_to_var_en.md) |
-| Representation and aggregation of signal states | [VAR_TO_EQSTAIO](var_to_eqstaio_en.md) |
-| acknowledgment equipment | [EQALM_ACK](eqalm_ack_en.md) |
-| Contribution to the overall results | [EQ_TO_PLCSTAT](../runtime/eq_to_plcstat_en.md) |
-| Parametric buffer and its processing | [EQ_BUF](../general/bufer_EN.md) |
-| Exchange checksum | [F_EQBUF_HASH](f_eqbuf_hash_en.md) |
-
-These are common mechanisms of construction and interaction of objects. Type-specific auxiliary functions and handlers of drives, valves or other types of equipment are not automatically included in this list.
+[Purpose](#purpose) · [Scope](#scope-of-responsibility) · [Data and interfaces](#object-data-and-interfaces) · [Common components](#descriptions-of-common-software-elements) · [Checks](#checks)
 
 ## Purpose
 
@@ -49,13 +34,13 @@ Program handlers of objects are executed by independent calls, without nesting a
 
 To describe LVL2, it is appropriate to highlight the following parts of responsibility:
 
-Table 2. Functional parts of the object
+Table 1. Functional parts of the object
 
 | part | Why is it needed? |
 | --- | --- |
 | Signal processing and interface adaptation | Use the value, quality, activity and dummy characteristics of subordinate signals according to the type of equipment |
 | Commands and modes | Accept the request, check its source and conditions, create an action |
-| Management and assessment of the condition | Form outputs and evaluate the result through feedback and other conditions |
+| Control and state evaluation | Form outputs and evaluate the result through feedback and other conditions |
 | alarm and blocking | Detect an abnormal situation, save the cause and execute the agreed response |
 | Parameterization | Grant access to settings and apply them under acceptable conditions |
 | Statistics and aggregation | Accumulate the indicators of the object and transfer its contribution to the totals |
@@ -81,7 +66,7 @@ Diagram diagram shows the directions of interaction. It does not specify the nes
 
 ## Object data and interfaces
 
-Table 3. Object data and interfaces
+Table 2. Object data and interfaces
 
 | part | Purpose | Example presentation |
 | --- | --- | --- |
@@ -102,12 +87,12 @@ If a single FB instance serves multiple objects in sequence, their memory must b
 
 The common core concentrates equally understandable concepts for different equipment. In the program representation of `MACHCORE`, they are presented in the following parts:
 
-Table 4. Common core and type-specific data
+Table 3. Common core and type-specific data
 
-| Part of the nucleus | Contents |
+| Core component | Contents |
 | --- | --- |
 | `STA` | Mode, readiness, blocking, operational and aggregated service states |
-| `CMD` | Requests for equipment and subordinate signals to be consumed according to team rules |
+| `CMD` | Requests for equipment and subordinate signals to be consumed according to command rules |
 | `ALM` | Alarm groups and specified signs of their causes |
 | `STEP1`, `TRANS` | State memory and transition conditions if a matrix mechanism is used |
 | `T_PREV`, `T_STEP1` | The temporary memory of the algorithm and the duration of the current state |
@@ -118,13 +103,30 @@ The current kernel does not contain the old `MACHCORE.PRM` field and the LVL1 le
 
 Drive, valve or other equipment parameters, its statistics and additional memory are placed in its own data of this type. For example, nominal current is a parameter, actual current is a current value, number of starts is a statistic. They do not become part of the common core only because of the need for one type of equipment.
 
-Time accounting must correspond to the selected algorithm. In `MachEngFN`, field `T_PREV` contains the time of the previous call, and `T_STEP1` accumulates the time in the state; this is different from the option with saving the state entry time. You cannot mix these two methods or interpret the accumulated state duration as an interval between calls. The rules of the time base are given in [description PLCFN](../runtime/plcfn_en.md).
+Time accounting must correspond to the selected algorithm. In `MachEngFN`, field `T_PREV` contains the time of the previous call, and `T_STEP1` accumulates the time in the state; this is different from the option with saving the state entry time. You cannot mix these two methods or interpret the accumulated state duration as an interval between calls. The rules of the time base are given in [TASKFN description](../runtime/plcfn_en.md).
+
+## Descriptions of common software elements
+
+Table 4. Descriptions of common software elements
+
+| Element | Separate description |
+| --- | --- |
+| Shared core and its components | [MACHCORE, EQ_STA, EQ_CMD, EQ_ALM](machcore_en.md) |
+| State machine handler | [MachEngFN](machengfn_en.md) |
+| Sending commands to signals | [EQCMD_TO_VAR](eqcmd_to_var_en.md) |
+| Representation and aggregation of signal states | [VAR_TO_EQSTAIO](var_to_eqstaio_en.md) |
+| Equipment alarm acknowledgment | [EQALM_ACK](eqalm_ack_en.md) |
+| Contribution to the overall results | [EQ_TO_PLCSTAT](../runtime/eq_to_plcstat_en.md) |
+| Parametric buffer and its processing | [EQ_BUF](../general/bufer_EN.md) |
+| Exchange checksum | [F_EQBUF_HASH](f_eqbuf_hash_en.md) |
+
+These are common mechanisms of construction and interaction of objects. Type-specific auxiliary functions and handlers of drives, valves or other types of equipment are not automatically included in this list.
 
 ## Signals and configuration
 
 For each signal, the role, direction, type, binding, quality usage rules, and behavior when absent or disabled are defined. The missing signal can be represented by a typed dummy variable. `DUMMY` characterizes the stub, and the use of the real signal is determined by the configuration of its owner. These are different states.
 
-A type handler can have a full interface of possible signals, and a concrete object can use a part of them. For a missing signal, a plug of the same type is connected. The composition of the interface is not copied from another mechanism by name similarity: the presence of a second start, confirmation or measurement must be part of the defined type.
+A type handler can have a full interface of possible signals, and a concrete object can use a part of them. For a missing signal, a dummy signal of the same type is connected. The composition of the interface is not copied from another mechanism by name similarity: the presence of a second start, confirmation or measurement must be part of the defined type.
 
 A real idle signal continues basic processing and diagnostics on [LVL1](lvl1_en.md). LVL2 decides whether it is needed by its technological logic, alarm and statistics; the engagement configuration is stored in data LVL2. Not all signals should have a shutdown parameter: a constructively mandatory input requires an explicit decision about the permissible scheme of operation in its absence.
 
@@ -144,9 +146,9 @@ For a start drive, the held start output is set by a command and reset by a stop
 
 Control mode and work task source are different characteristics. For example, `MAN/AUTO` by itself does not indicate where the speed task is coming from. For the control type, the task sources, the control transfer conditions between them, and the forcing behavior of the corresponding output signal must be described separately.
 
-### acknowledgment and one-loop commands
+### Acknowledgment and single-scan commands
 
-acknowledgment equipment must reach all subordinate signals whose fault memory it must reset. A typical interaction looks like this:
+Equipment alarm acknowledgment must reach all subordinate signals whose fault memory it must reset. A typical interaction looks like this:
 
 ```text
 Targeted or broadcast acknowledgment command
@@ -156,7 +158,7 @@ Targeted or broadcast acknowledgment command
     → acknowledgment processing during the LVL1 call
 ```
 
-Figure 2. acknowledgment and one-loop commands
+Figure 2. Acknowledgment and single-scan commands
 
 In software counterparts, these are `EQALM_ACK`, `EQCFG.C.CMD.ACK` and `EQCMD_TO_VAR`. The `ACK` command is cleared after it has been sent to all recipients. Clearing before the last signal may leave part of the faults unacknowledged. The signal has the right to save or reset the fault indication if its cause continues to operate.
 
@@ -180,13 +182,13 @@ Table 5. Status, alarm and blocking
 
 | Group | What unites |
 | --- | --- |
-| `AL1` | Critical technological alarm equipment |
+| `AL1` | Critical technological equipment alarm |
 | `AL2` | Technological warnings |
 | `AL3` | Service malfunctions of signals and channels that are taken into account by equipment |
 
-A process condition such as "valve did not open within the specified time" should not be transferred to `AL3`. `ALBAD` indicates the quality of the signal, `ALBADL` can store the short-term cause, and LVL2 indicates its technological consequence. During aggregation, the actual selection of the involved signals is checked; the mere presence of the helper function does not guarantee this selection.
+A process condition such as "valve did not open within the specified time" should not be transferred to `AL3`. `ALBAD` indicates the quality of the signal, `ALBADL` can store the short-term cause, and LVL2 indicates its technological consequence. During aggregation, the actual selection of the enabled signals is checked; the mere presence of the helper function does not guarantee this selection.
 
-The operating automaton evaluates the observed state and the result of the command. Intermediate transitions and timers of such an automaton do not transform CM into a procedural object. The joint driver should not independently indicate the technological content of transitions or write control outputs. The conditions and priorities of transitions are prepared by the type handler. Specifically, `MachEngFN` returns the previous status number; the current state is read from the kernel after the call. Another mover may have a different outcome contract.
+The operational state machine evaluates the observed state and the result of the command. Intermediate transitions and timers of such an automaton do not transform CM into a procedural object. The joint driver should not independently indicate the technological content of transitions or write control outputs. The conditions and priorities of transitions are prepared by the type handler. Specifically, `MachEngFN` returns the previous status number; the current state is read from the kernel after the call. Another state machine handler may have a different outcome contract.
 
 ## Dependencies inside the loop
 
@@ -195,13 +197,13 @@ There is no single mandatory text order of sections for all types. Important dep
 1. Capture previous group states needed to detect new events.
 2. Receive signals and their quality, apply usage configuration.
 3. Recognize modes and commands to their dependent logic; pass commands to subordinates for cleaning.
-4. Form relevant diagnostic aggregates and blocking conditions before the final decision on exits.
+4. Form relevant diagnostic aggregates and blocking conditions before the final output decision.
 5. Agreed to update the controls, state machine and stats according to the type contract.
-6. Publish the external state and contribution to the general aggregation; clear consumed single-loop commands.
+6. Publish the external state and contribution to the general aggregation; clear consumed single-scan commands.
 
 acknowledgment can be passed to LVL1 in the current cycle, and processed by its next call. The moment of displaying the result should be explained through the actual order of the calls, without promising an instant reset of all levels.
 
-If forcing changes an analog value, it should be applied to the calculation of technology alarms that use that value. Otherwise, HMI may show a new value, and the alarm of this cycle will already be calculated according to the previous one. After collecting relevant blocking reasons, the final decision on exits should take them into account within the agreed reaction delay.
+If forcing changes an analog value, it should be applied to the calculation of technology alarms that use that value. Otherwise, HMI may show a new value, and the alarm of this cycle will already be calculated according to the previous one. After collecting relevant blocking reasons, the final output decision should take them into account within the agreed reaction delay.
 
 ## External presentation and diagnostics
 
@@ -211,7 +213,7 @@ The values ​​of the alarm group, blocking fact, and not ready are displayed 
 
 A separate presentation of the related I/O allows you to go from a general equipment fault to a specific signal. In `EQCMD_TO_VAR` and `VAR_TO_EQSTAIO`, the order of the signal numbers must match: the number in the command must address exactly the signal whose state is shown on HMI. Changing a type interface requires both directions to be negotiated.
 
-In the compact version of the `IOSTA`, four groups of bits are transmitted for every eight signals: value, forcing, memorized fault and dummy sign. This is a way of packaging a specific interface; the involvement of the real signal is also explained by the equipment parameters. A stub notation must not hide an unused real variable.
+In the compact version of the `IOSTA`, four groups of bits are transmitted for every eight signals: value, forcing, memorized fault and dummy sign. This is a way of packaging a specific interface; the participation of the actual signal is also explained by the equipment parameters. A stub notation must not hide an unused real variable.
 
 A separate `PRESTART` status should be shown for a drive with a pre-launch warning. In the adopted compact representation, it occupies `EQHMI.STA.6`; operating states use `STA.0..5`. The exact list of fields and bits is published in the description of the specific interface of the type.
 
@@ -250,7 +252,7 @@ A separate description of the type should explain its use and then indicate the 
 - purpose and permissible configurations of equipment;
 - software interfaces and signal roles, including mandatory, optional, and dummy cases;
 - internal data, parameters, statistics and owners of working memory;
-- commands, modes, priorities and conditions for formation of exits;
+- commands, modes, priorities and conditions for setting outputs;
 - operational states, transitions, timing and initial behavior;
 - alarm, blocking and full route acknowledgment;
 - external representation and correspondence of numbers I/O;

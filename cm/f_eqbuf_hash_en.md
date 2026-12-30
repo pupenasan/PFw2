@@ -35,7 +35,7 @@ Quantization does not distinguish between all possible values ​​of REAL: dif
 
 Before conversion, the value must be finite and suitable for DINT after scaling; range and non-numeric values ​​require separate validation. The function itself does not check them. The units of the parameter do not change due to the checksum multiplier.
 
-## An example of implementation
+## Implementation example
 
 First it is created [EQ_BUF](../general/bufer_EN.md), then the auxiliary function and the main one. The given code reproduces the proven algorithm; its numerical compatibility is checked for the selected platform.
 

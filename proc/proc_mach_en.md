@@ -1,6 +1,6 @@
 [PFw2](../README.md) > [procedural control](README_EN.md) > [List of entities](program_entities_en.md)
 
-# PROC_MACH is a phase life cycle driver
+# PROC_MACH is a phase lifecycle handler
 
 [English](proc_mach_en.md) | [Українська](proc_mach_uk.md)
 
@@ -55,9 +55,9 @@ The time increment is (TQ-T_PREV)*1000. T_STEP1 accumulates only with the final 
 
 ## Application rules
 
-Call after process logic once per cycle for individual CFG. Teams must be delivered to the clearing. The conditions of the accident and loss of readiness are formed by the phase. Show the operator the content of the wait; if a log is required, ensure that transitions are captured by a separate mechanism.
+Call after process logic once per cycle for individual CFG. Commands must be delivered to the clearing. The conditions of the accident and loss of readiness are formed by the phase. Show the operator the content of the wait; if a log is required, ensure that transitions are captured by a separate mechanism.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 
@@ -482,7 +482,7 @@ A second base means a discreteness of 1000ms, even though the units of the timer
 
 ABORTED falsely normalizes STEP2 to the range 11000…11999. The previous assignment of ABORT only sets STEP1; the previous T_STEP2 may affect the timeout of ABORTING already in this call. The application feature of technological alarm in STA.ALM overlaps OR time errors. Limiting timers after addition is not a complete proof of non-overflow. These are obvious features and defects of the base; no code correction was performed.
 
-[Teams](cmdprc_en.md), [status](staprc_en.md), [deviation](implementation_en.md).
+[Commands](cmdprc_en.md), [status](staprc_en.md), [deviation](implementation_en.md).
 
 ## Checks
 

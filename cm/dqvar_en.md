@@ -43,13 +43,13 @@ As a general rule, an output not used by the owner should not receive technologi
 
 ## Service display and example
 
-`VARHMI.V` contains 0.0/1.0, `STA` is formed by joint mapping; `VPRC` is not updated. Output inversion is not performed by this algorithm. Outside simulation, output quality reflects the `CHBAD` input; it does not prove the actual functioning of the executive mechanism.
+`VARHMI.V` contains 0.0/1.0, `STA` uses the common mapping; `VPRC` is not updated. Output inversion is not performed by this algorithm. Outside simulation, output quality reflects the `CHBAD` input; it does not prove the actual functioning of the actuator.
 
 For example, LVL2 of the pump forms `CSTRT.V`, and `DQFN` passes it to the output adapter. Other algorithms should interact with the pump through its command interface without creating a second owner of the `CSTRT`.
 
 Checks for output, forcing, and safe shutdown limits are given in [plan LVL1](../tests/lvl1_en.md).
 
-## An example of implementation
+## Implementation example
 
 Below is the data structure and full text of the `DQFN` handler in the ST language. Common types and auxiliary functions (`VAR_STA`, `VARHMI`, `VARSTA_TO_HMI`) are listed in [to the general description of LVL1](lvl1_en.md#common-elements-of-implementation-examples). In an environment with separate editors for declarations and function bodies, the corresponding parts of the text are entered separately.
 

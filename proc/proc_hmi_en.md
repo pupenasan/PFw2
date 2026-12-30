@@ -37,7 +37,7 @@ The driver combines HMI commands with software commands, filters part of command
 
 The route is usually shown as an option in the faceplate of the phase, and not as a separate HMI object. Show the content of the step and the reason for the wait, the units of the parameters and the moment of their application. Packing whole bit sets into REAL needs to be checked for exact representation.
 
-## An example of implementation
+## Implementation example
 
 ### Selection and display of routes
 

@@ -21,19 +21,19 @@ Table 1. Roles of signals VLVD
 | --- | --- | --- |
 | COPN | Output / DQVAR | Command to open or power a single-output mechanism |
 | CCLS | Output / DQVAR | The command to close the two-way mechanism; absent in one-way |
-| SOPN | Login / DIVAR | Confirm open position, if set |
-| SCLS | Login / DIVAR | Confirm closed position, if set |
+| SOPN | Input / DIVAR | Confirm open position, if set |
+| SCLS | Input / DIVAR | Confirm closed position, if set |
 | Permissions and modes | Object inputs or data | Availability, local control and other conditions only if provided by the interface |
 
 No need to invent a physical RDY if it doesn't exist. Object data contains [core](machcore_en.md), configuration of outputs and sensors, target position, time settings and own memory of movement and diagnostics. Missing signal is transmitted as agreed DUMMY; real idle signal preserves LVL1 processing and service visibility.
 
 ## Commands, modes and output formation
 
-Meaningful commands — open, close, mode change, acknowledgment and authorized unlocking. Target switching can be an optional command; for an unknown position, its rule must be specified, and not derived randomly from the bits. HMI manual mode, automatic mode and local mode have different request owners.
+Meaningful commands — open, close, mode change, acknowledgment and authorized unblocking. Target switching can be an optional command; for an unknown position, its rule must be specified, and not derived randomly from the bits. HMI manual mode, automatic mode and local mode have different request owners.
 
 For a basic example, simultaneous open and close commands are rejected with a conflict diagnosis. blocking has a higher priority than the move command. After removing blocking or returning from local control, a new movement requires a new received command.
 
-In a dual-output configuration, the COPN and CCLS are mutually exclusive. A hardware pause is required to change the direction, if the circuit requires it; its duration is specified explicitly. Outputs are held or released after the target is reached according to the agreed control method. The very fact of two exits does not allow us to assume the removal of both at the end.
+In a dual-output configuration, the COPN and CCLS are mutually exclusive. A hardware pause is required to change the direction, if the circuit requires it; its duration is specified explicitly. Outputs are held or released after the target is reached according to the agreed control method. The very fact of two outputs does not allow us to assume the removal of both at the end.
 
 For a single-output configuration, removing the COPN causes a physical return. Therefore, the command "stop traffic" is not a universally available action. Blocking behavior is defined by the pattern: power down, hold, or other intended effect. It must be described for the selected configuration; an intermediate program target does not guarantee a physical stop.
 
@@ -45,14 +45,14 @@ Table 2. Operating States VLVD
 
 | Condition | Contents and main transitions |
 | --- | --- |
-| Initialization / unknown position | Appropriate confirmations must be obtained; the absence of both endings does not in itself mean an accident |
+| Initialization / unknown position | Appropriate confirmations must be obtained; the absence of both limit switches does not in itself mean an accident |
 | closed | A suitable SCLS confirms the position; the accepted opening starts the move |
-| Opens | Discovery is in progress; SOPN confirms completion; a new valid target changes the direction according to the rule of exits |
+| Opens | Discovery is in progress; SOPN confirms completion; a new valid target changes the direction according to the output rules |
 | It's open | A suitable SOPN confirms the position; the accepted closure starts the movement |
 | Closes | Closing is in progress; SCLS confirms completion |
 | Intermediate position | There is no confirmed end position and no active movement, if such a situation is possible for the scheme |
 
-Evaluation priority: invalid or conflicting data, then reliable goal achievement, then active direction, then intermediate position. For SOPN and SCLS at the same time, when such a combination is not permitted by design, both end states are not published as asserted; diagnosis is established. The basic example for missing a mandatory confirmation cancels the request, applies the specified exit response, and publishes invalidity.
+Evaluation priority: invalid or conflicting data, then reliable goal achievement, then active direction, then intermediate position. For SOPN and SCLS at the same time, when such a combination is not permitted by design, both end states are not published as asserted; diagnosis is established. The basic example for missing a mandatory confirmation cancels the request, applies the specified output response, and publishes invalidity.
 
 For one sensor, the opposite position is not considered confirmed just because of its absence. In the absence of sensors, the expected time of movement can be estimated, but the result is marked as estimated. The missing sensor timeout is not generated. For a locally controlled mechanism, the position change is evaluated separately from the remote command.
 
@@ -77,7 +77,7 @@ Figure 1. The single state graph VLVD
 
 The dashed box shows states 1–4 and all transitions between them. The frame only groups these states, does not enter a new number. Arrows from the frame to 0 and 5 apply to each state within it. The back arrow G1–G4 leads to a specific state under the true condition of table 3. Thus, one graph shows all common transitions without duplication of eight identical edges. The initial state is 0. Dialing the same number again is not a new entry and does not reset the time.
 
-The confirmed terminal has priority over the exit direction: immediately after receiving the command, the previous terminal may still be active. The motion timer is driven by the control, not just the status number. During the reverse pause D=0; without final confirmation, an intermediate state is shown. In the absence of sensors, Q can be true, but O and Z remain false: it does not produce confirmed end positions.
+The confirmed terminal has priority over the output direction: immediately after receiving the command, the previous terminal may still be active. The motion timer is driven by the control, not just the status number. During the reverse pause D=0; without final confirmation, an intermediate state is shown. In the absence of sensors, Q can be true, but O and Z remain false: it does not produce confirmed end positions.
 
 ## alarm, time and statistics
 
@@ -93,7 +93,7 @@ HMI shows target, actual or estimated position with clear indication of origin, 
 
 U [parametric exchange](../general/bufer_EN.md) only declared sensor/output configurations, travel times, and diagnostic presets are available. Changing the configuration while driving requires an explicit moment of application and resynchronization. Recording an arbitrary step of the automaton is not a common setting.
 
-A separate simulator with a mirror interface simulates the movement of the COPN/CCLS and time. For a single-output circuit, it simulates the return when the power is removed. Limbs are formed from the simulated position; jamming, sensor failure, and invalid combination can be reproduced. The simulator does not read the private step of the main automaton as proof of movement.
+A separate simulator with a mirror interface simulates the movement of the COPN/CCLS and time. For a single-output circuit, it simulates the return when the power is removed. Limbs are formed from the simulated position; jamming, sensor failure, and invalid combination can be reproduced. The simulator does not read the private step of the main state machine as proof of movement.
 
 ## Status of implementation and verification
 

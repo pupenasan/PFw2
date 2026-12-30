@@ -23,7 +23,7 @@ Table 1. What a programmer gets
 | Composition of PLCs and networks, exchange descriptions | Resources, addressing, interfaces of adjacent systems |
 | Requirements for the operator, alarm, stop and recovery | Commands, displays, response to violations, and restart conditions |
 
-The materials complement each other and can be added gradually. It is important for everyone to know the current edition. Upgrading also requires current programs and actual status information. We do not require ready-made masterdata at the entrance.
+The materials complement each other and can be added gradually. It is important for everyone to know the current edition. Upgrading also requires current programs and actual status information. We do not require ready-made masterdata as input.
 
 The list of I/O and the PLC map are not necessarily ready at the beginning of the analysis: they can be formed and refined at later stages. [PLC layout and hardware bindings](hardware_configuration_en.md) considered as a separate work with a flexible place in the sequence.
 
@@ -44,9 +44,9 @@ Table 2. Analysis of the demonstration installation
 
 | equipment or measurement | Quantity | Known properties and signals |
 | --- | --- | --- |
-| Inlet and drain valves T1/T2 | 4 | Each has the endings "open" and "closed" |
+| Inlet and drain valves T1/T2 | 4 | Each has the limit switches "open" and "closed" |
 | Inlet and drain valves D1/D2 | 4 | Each has only the ending "closed" |
-| Common three-way valve | 1 | The statements "on T1" and "on T2" are confirmed by endings; normal position — "on T1" |
+| Common three-way valve | 1 | The statements "on T1" and "on T2" are confirmed by limit switches; normal position — "on T1" |
 | Heating valves T1/T2 | 2 | Opening task 0–100% |
 | Mixers T1/T2 | 2 | Availability of drive is given; participation in the cycle needs clarification |
 | Level measurement T1/T2 | 2 | Range 0–100% |
@@ -55,7 +55,7 @@ Table 2. Analysis of the demonstration installation
 
 So, from the initial condition, we already get 18 discrete control signals: 14 valve limit switches and 4 level indicators. Separately, four analog measurements and control effects are required for valves and agitators. This is an initial list by technological purpose; we specify the number of physical outputs, additional drive signals and addresses according to equipment diagrams and documentation.
 
-The behavior is also partially set: each tank has a recipe, waiting dispensers are full, T2 expects occupied dispensers. Levels 50% and 80% participate in recruitment and dosing, heating and holding are performed according to the recipe, draining is completed with a delay of 5 s after the level drops below 1%. The complete sequence is given in the installation description.
+The behavior is also partially set: each tank has a recipe, waiting dispensers are full, T2 expects occupied dispensers. Levels 50% and 80% participate in filling and dosing, heating and holding are performed according to the recipe, draining is completed with a delay of 5 s after the level drops below 1%. The complete sequence is given in the installation description.
 
 During the analysis, we check the compliance of the actions with the available signals: for example, the closing of the dispenser valve can be confirmed by the limit switch, and the absence of this signal in itself is not a confirmation of full opening.
 

@@ -20,7 +20,7 @@ Table 1. Interface `PATH_AGGREQ_CORE`.
 
 | Direction | The argument | type |
 | --- | --- | --- |
-| Entrance | `EXCL` | `WORD` |
+| Input | `EXCL` | `WORD` |
 | IN_OUT | `PATH` | `PATH_CFG` |
 | IN_OUT | `CORE` | `MACHCORE` |
 
@@ -34,7 +34,7 @@ RDY accumulates AND, BLCK and AL1…AL3 — OR. If the corresponding bit of EXCL
 
 For each CM, justify the contributions by its technological role. The mask EXCL_ALL=7 excludes only the three named groups, not RDY, BLCK, or ALM. The boundary mechanism can be added to two units without duplicating the CM itself.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 

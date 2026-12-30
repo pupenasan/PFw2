@@ -415,7 +415,7 @@ Table 13. Commands for the buffer (see buffer structure)
 
 | attribute | type  | Description |
 | ------- | ---- | ------------------------------------------------------------ |
-| CMD     | UINT | Teams:<br />16#0001: record maximum range - only when forcing<br />16#0002: record minimum range - only when forcing<br />16#0003: record the middle of the range - only when forcing<br />16#0100: read the configuration<br/>16#0101: Write the configuration<br/>16#0102: record default values<br/>16#0160: InvertLOENBL<br/>16#0161: InvertHIENBL<br/>16#0162: InvertLOLOENBL<br/>16#0163: InvertHIHIENBL<br/>16#0300: switch to command<br/>16#0301: enable command<br/>16#0302: Shut Down Command<br/>16#0311: Transformation<br/>16#0312: remove simulation mode<br/> |
+| CMD     | UINT | Commands:<br />16#0001: record maximum range - only when forcing<br />16#0002: record minimum range - only when forcing<br />16#0003: record the middle of the range - only when forcing<br />16#0100: read the configuration<br/>16#0101: Write the configuration<br/>16#0102: record default values<br/>16#0160: InvertLOENBL<br/>16#0161: InvertHIENBL<br/>16#0162: InvertLOLOENBL<br/>16#0163: InvertHIHIENBL<br/>16#0300: switch to command<br/>16#0301: enable command<br/>16#0302: Shut Down Command<br/>16#0311: Transformation<br/>16#0312: remove simulation mode<br/> |
 
 
 

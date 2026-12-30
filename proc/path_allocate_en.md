@@ -20,7 +20,7 @@ Table 1. Interface `PATH_ALLOCATE`.
 
 | Direction | The argument | type |
 | --- | --- | --- |
-| Entrance | `OWNER_ID` | `UINT` |
+| Input | `OWNER_ID` | `UINT` |
 | IN_OUT | `PATH` | `PATH_CFG` |
 
 Nominal result: `BOOL`. The content and applicability of the result is explained below; `IN_OUT` means change of transferred data.
@@ -33,7 +33,7 @@ For a non-zero requested owner and a free or already owned path, writes OWNER_ID
 
 Renew cyclically during the period of need. When finished, the user stops the update and cleanup is performed by PATH_ALLOC_CTRL. Do not reset someone else's owner by direct entry. Choose the term taking into account the processing period and allowed delays.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 

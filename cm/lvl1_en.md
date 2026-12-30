@@ -199,7 +199,7 @@ For `AIFN`, one exchange through `VARHMI` proceeds as follows:
 
 This illustrates service exchange, not a separate LVL1 operator object or a universal delivery acknowledgement mechanism. The request must arrive before the corresponding call and status must be read afterwards; shared-buffer access is coordinated with the processing cycle.
 
-`AIFN` does not update `VARHMI.VPRC`; only `AQFN` writes this field in the provided set. Previous `VPRC` contents, including those left after reusing a buffer for another type, must therefore not be displayed as a current `AIFN` result. Similarly, the common status packing does not transmit `DUMMY`, `SML` or `ALBADL`. Exact viewing of large `DWIVAR` integers must also account for the [limitations of publication through REAL](dwivar_en.md#service-review-and-accuracy).
+`AIFN` does not update `VARHMI.VPRC`; only `AQFN` writes this field in the provided set. Previous `VPRC` contents, including those left after reusing a buffer for another type, must therefore not be displayed as a current `AIFN` result. Similarly, the common status packing does not transmit `DUMMY`, `SML` or `ALBADL`. Exact viewing of large `DWIVAR` integers must also account for the [limitations of publication through REAL](dwivar_en.md#service-display-and-accuracy).
 
 ## Example of use
 
@@ -239,9 +239,9 @@ The contract verification plan and example-specific checks are provided in the [
 
 ## Common elements of implementation examples
 
-The implementation examples for [DIVAR](divar_en.md#an-example-of-implementation), [DQVAR](dqvar_en.md#an-example-of-implementation), [AIVAR](aivar_en.md#an-example-of-implementation), [AQVAR](aqvar_en.md#an-example-of-implementation), [WIVAR](wivar_en.md#an-example-of-implementation), [WQVAR](wqvar_en.md#an-example-of-implementation) and [DWIVAR](dwivar_en.md#an-example-of-implementation) contain structures and complete handlers. Their shared dependencies are collected below to avoid repeating them in every document.
+The implementation examples for [DIVAR](divar_en.md#implementation-example), [DQVAR](dqvar_en.md#implementation-example), [AIVAR](aivar_en.md#implementation-example), [AQVAR](aqvar_en.md#implementation-example), [WIVAR](wivar_en.md#implementation-example), [WQVAR](wqvar_en.md#implementation-example) and [DWIVAR](dwivar_en.md#implementation-example) contain structures and complete handlers. Their shared dependencies are collected below to avoid repeating them in every document.
 
-The examples use ST syntax applicable to Machine Expert. Direct word-bit access and function output declarations must be adapted for another platform. `SYS.PLCCFG.STA.SCN1`, `SYS.PLCCFG.TQMS` and `SYS.PLCCFG.TQ` are, respectively, the first-scan flag, millisecond time base and operating time in seconds from the task-service context. They are provided by [PLCFN](../runtime/plcfn_en.md); physical I/O addresses are outside these examples.
+The examples use ST syntax applicable to Machine Expert. Direct word-bit access and function output declarations must be adapted for another platform. `SYS.PLCCFG.STA.SCN1`, `SYS.PLCCFG.TQMS` and `SYS.PLCCFG.TQ` are, respectively, the first-scan flag, millisecond time base and operating time in seconds from the task-service context. In the PFw2 contract these services belong to [TASKFN](../runtime/plcfn_en.md); physical I/O addresses are outside these examples.
 
 The examples declare only the local calculation variables needed by their function bodies. Known algorithm characteristics are retained, including the timing calculation in `AIFN`/`A_FLTR`, the absence of an ENBL output gate in `DQFN` and unsupported `WIFN` modes. They are described in the type documents and do not define the general PFw contract. These examples are not presented as a compiled or PLC-tested library.
 

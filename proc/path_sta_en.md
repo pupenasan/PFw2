@@ -51,7 +51,7 @@ Readiness, operation, and part of material states are aggregated by AND, and blo
 
 For a continuous connection without an overlap body, set OPND=TRUE and CLSD=FALSE. For a manual, adjustable or three-position gate, the presence of a passage in the rules of the example is evaluated according to NOT CLSD; it is not a confirmation of a specific working position. Prevent conflicting OPND and CLSD. For the rotary gate, check compliance with the selected direction.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 

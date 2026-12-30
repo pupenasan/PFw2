@@ -49,7 +49,7 @@ All rules must be formalized in the form of text documents within the project.
 
 ### 1.4. The LVL2 framework and specific type library are separated
 
-In the library implementations of PACFramework v1, along with common mechanisms, typical handlers of executive mechanisms, in particular drive and valves, were supplied.
+In the library implementations of PACFramework v1, along with common mechanisms, typical handlers of actuators, in particular drive and valves, were supplied.
 
 **PFw2 does not contain a ready-made list of specific LVL2 types as a mandatory part of the framework.** The framework defines the common principles of construction and interaction of objects, their common data and mechanisms. Equipment types with the required interfaces and behavior are developed for the application; ready-made implementations can be supplied in an additional library.
 
@@ -203,7 +203,7 @@ Allowed:
 ### It is forbidden to include in the basic LVL1
 
 - alarm;
-- prescription settings;
+- recipe settings;
 - specific algorithms;
 - project extensions;
 - technological logic.
@@ -238,7 +238,7 @@ The purpose of the data and the method of access to it are considered separately
 
 The suffix `HMI` reflects the primary application for SCADA/HMI. This same agreed interface is also used by other external clients, such as IoT gateways and integration applications.
 
-`*_HMI` is a compact external contract for continuous monitoring and management. It contains the required values, states, modes, alarms, and commands, and if necessary, an identifier or selected options. The entire runtime state of PLC is not copied to it.
+`*_HMI` is a compact external contract for continuous monitoring and control. It contains the required values, states, modes, alarms, and commands, and if necessary, an identifier or selected options. The entire runtime state of PLC is not copied to it.
 
 #### parameter exchange as needed
 

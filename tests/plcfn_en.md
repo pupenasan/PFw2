@@ -2,7 +2,7 @@
 
 [English](plcfn_en.md) | [Українська](plcfn_uk.md)
 
-Purpose, contract, structures and implementation example are in the [PLCFN description](../runtime/plcfn_en.md). This document contains verification plans and test code. General organization rules are in [tests/README.md](README_EN.md).
+The [TASKFN and PLCFN contract](../runtime/plcfn_en.md) describes responsibilities and data structures. This document contains verification plans and test code. General organization rules are in [tests/README.md](README_EN.md).
 
 Platform-specific automation and result recording are discussed separately in [PLCFN for Control Expert](../platforms/control-expert/tests/plcfn_control_expert_en.md). That is a working proposal, not an executed-test report.
 
@@ -42,7 +42,7 @@ For every test, set initial conditions, perform actions, compare against criteri
 
 **Restart modes.** Separately test STOP/RUN, download, platform reset types and recovery after power loss. Record `SCN1`, `TQ`, `TQM`, `TQMS` and latched sound state before/after each experiment. Record retention settings and whether instance memory was reinitialized. Do not generalize one startup mode to others.
 
-**Calendar time.** Compare `NOW[0..3]` against the project's chosen UTC/local representation. For Machine Expert account for fixed `LocalTime_ofset`. Check seconds and minute/day/month/year transitions; after setting test time, read again on later calls. For example, 14:35 requires `NOW[1] = 16#1435`. For fractional time, account separately for `NOWns` in the [implementation notes](../runtime/plcfn_en.md).
+**Calendar time.** Compare `NOW[0..3]` against the project's chosen UTC/local representation. For Machine Expert account for fixed `LocalTime_ofset`. Check seconds and minute/day/month/year transitions; after setting test time, read again on later calls. For example, 14:35 requires `NOW[1] = 16#1435`. For fractional time, account separately for `NOWns` in the [implementation notes](../runtime/plcfn_example_en.md).
 
 **Seconds/minutes counters.** For pulse-based implementations, observe the source counters for `TQ` increments on seconds pulses and `TQM` on minute pulses. Calls without pulses must not increment them. After restart, compare initial `TQ` and continuation of `TQM` when retained. In isolation, test `TQ` across `16#7FFF_FFFF → 16#8000_0000` and `16#FFFF_FFFE → 16#FFFF_FFFF → 0 → 1`; saturation is prohibited. An interval consumer must obtain 5 s for `16#FFFF_FFFD → 2`. Do not require the same lifecycle for `TQM`: its limits/retention follow a separate contract. Record old example TQ saturation as a deviation, not a passing result. Compare accuracy against independent time, not just the pulses counted.
 
@@ -201,7 +201,7 @@ END_IF
 
 Verification order:
 
-1. Create a test application with types/`PLCFN` from the [implementation example](../runtime/plcfn_en.md), configure dependencies and compile. Create `TS_PLCFN` and call once per test-task cycle, for example every 10 ms.
+1. Create a test application with types/`PLCFN` from the [implementation example](../runtime/plcfn_example_en.md), configure dependencies and compile. Create `TS_PLCFN` and call once per test-task cycle, for example every 10 ms.
 2. Begin with newly initialized POU data. `CYCLES` must increase, `SCN1_COUNT` and `SCN1_CYCLE` must equal 1, and `FAIL_FIRST` must remain `FALSE`.
 3. Observe `P1S_COUNT` increments and absence of `FAIL_PULSE`. This detects two consecutive active cycles, not accurate period; use section 3's independent reference for accuracy.
 4. After cycle 1 set `RUN_CASE := TRUE` once. `CASE_COUNT` must increase by 1; `FAIL_CASE` and `FAIL_CMD` remain `FALSE`. This checks statistics publication, clearing and command transfer. `16#1234` is an arbitrary test code, not a new framework command.

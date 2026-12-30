@@ -37,7 +37,7 @@ Table 1. Review of the rules before preparing the dataset.
 
 ## Sources and differences
 
-The hierarchy and eight working types come from [step 2](../../lifecycle/02_equipment_model_en.md). The old educational example provides the hardware inventory and initial bindings. Signal coverage was checked against the [new plant description](../../lifecycle/example_en.md) and the [simulator interface (Ukrainian)](../simulation/README.md).
+The hierarchy and eight working types come from [step 2](../../lifecycle/02_equipment_model_en.md). The old educational example provides the hardware inventory and initial bindings. Signal coverage was checked against the [new plant description](../../lifecycle/example_en.md) and the [simulator interface](../simulation/README_EN.md).
 
 The old XLSX did not contain the two open-position feedback tags for the T1/T2 drain valves, although these signals exist in the new description and simulator. They were added; former spare DI2 and DI3 on the first discrete module are proposed for the prototype. This is an explicit project decision, not verified physical wiring.
 

@@ -8,7 +8,7 @@
 
 ## Purpose and use
 
-The medium contains four numerical parameters so that one type of hardware operation can be performed with different tasks. It does not represent a recipe or product formula per se.
+The medium contains four numerical parameters so that one type of equipment operation can be performed with different tasks. It does not represent a recipe or product formula per se.
 
 The equipment phase has separate internal memory, external representation, and application parameters. A recipe or operator request starts the job, and the actual states of the equipment confirm its result. The numerical representation and fields of the training Batch interface CMD/STA/MODE are not identical to this contract.
 
@@ -33,7 +33,7 @@ In the packing phase, the parameters of the transition from rough to accurate se
 
 Before starting, check technologically permissible limits and consistency of parameters. If the values ​​change during operation, explicitly describe whether the new value takes effect immediately or from a new start. Do not call the position in the operator interface only PARA1.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 

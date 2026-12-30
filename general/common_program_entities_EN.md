@@ -34,7 +34,7 @@ Even in a single-task application, `TASKFN` owns the task context `TASK_CFG` and
 
 Call the public, parameterless project POU `PLCFN();` once at the start of the scan, then call `TASKFN`. The coordinator publishes the last completed task snapshot and delivers incoming commands. The task handler accepts those commands, updates time and diagnostics, saves the previous pass's area totals in `*_PERM` and `TASK_HMI`, and clears the working accumulators. Input processing, equipment and output processing follow. A contribution from scan `k` reaches `TASK_HMI` in `k+1` and `PLC_HMI` in `k+2`. Client polling adds its own delay.
 
-The earlier parameterized Machine Expert block `PLCFN` combines both roles in one `TASK_CFG` with a flat `PLC_HMI`. Its code illustrates the previous implementation.
+The earlier parameterized Machine Expert block `PLCFN` combines both roles in one `PLC_CFG` with a flat `PLC_HMI`. Its code illustrates the previous implementation.
 
 ### Multitasking considerations
 
@@ -46,7 +46,7 @@ Each task has its own `STA.SCN1`, `PLS` and execution diagnostics. Shared values
 
 Run `PLCFN` only once per scan of the slowest task with a guaranteed recurrence interval that meets HMI refresh and command latency requirements. Call it before that task's `TASKFN`. Generate or write the coordinator for the configured tasks and areas, using direct access to their named HMI structures. Local task interfaces normally remain internal. Task scheduling alone cannot guarantee delivery of short events. Handling stopped tasks or checking snapshot freshness is project-specific.
 
-HAL covers the edge of providing platform abstractions, not all of the PLCFN or LVL1 code. See [platform abstraction model](platform_abstraction_EN.md).
+HAL covers the edge of providing platform abstractions, not all of the TASKFN or LVL1 code. See [platform abstraction model](platform_abstraction_EN.md).
 
 ## Data and interaction
 
@@ -107,8 +107,8 @@ For each entity, you should indicate the purpose, responsibility, data, interfac
 
 A common functional model will connect these entities through explicitly named relationships: implements, uses, provides data, accepts a command, aggregates, or stores. Its detailing and display in OWL still need to be worked out; this list does not establish ready-made classes and axioms OWL.
 
-Related materials: [models and software elements](models_working_EN.md), [PLCFN](../runtime/plcfn_en.md), [equipment aggregation](../runtime/eq_to_plcstat_en.md), [LVL1](../cm/lvl1_en.md).
+Related materials: [models and software elements](models_working_EN.md), [TASKFN and PLCFN](../runtime/plcfn_en.md), [equipment aggregation](../runtime/eq_to_plcstat_en.md), [LVL1](../cm/lvl1_en.md).
 
 ## Procedural elements
 
-[procedural control](../proc/README_EN.md) explains the role of elements, and [description of hardware procedures](../proc/procedure_en.md) — data, life cycle, steps, commands, modes and time. [Features of implementation](../proc/implementation_en.md) separate existing behavior from historical declarations and inconsistent extensions.
+[procedural control](../proc/README_EN.md) explains the role of elements, and [description of equipment procedures](../proc/procedure_en.md) — data, life cycle, steps, commands, modes and time. [Features of implementation](../proc/implementation_en.md) separate existing behavior from historical declarations and inconsistent extensions.

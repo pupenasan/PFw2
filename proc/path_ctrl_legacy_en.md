@@ -8,7 +8,7 @@
 
 ## Purpose and use
 
-The historical automaton shows an earlier way of actively controlling the path: the input CMD is converted to REQ for a specialized executor. Its description is needed to understand the existing artifacts and prevent mixing of architectures.
+The historical automaton shows an earlier way of actively controlling the path: the input CMD is converted to REQ for a dedicated handler. Its description is needed to understand the existing artifacts and prevent mixing of architectures.
 
 The material flow model is separated from the active phase algorithm. A path collects the states of its part of the circuit; the route connects the required paths. These objects are required where there is a self-contained aggregated state, route selection, or sharing, rather than for each physical site.
 
@@ -26,7 +26,7 @@ First, the term of delivery is checked. Without it, the function terminates; for
 
 Do not enter this automaton as the required command level of the current PFw. The passive PATH aggregates and the phase and ROUTE sequencer commands the CM. Residual direct calls must be distinguished from text in comments; declarations or local calls do not prove that the entire branch is involved.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 
@@ -247,7 +247,7 @@ END_IF
 
 No active direct calls of PATH_CTRL and the remaining pair of PATH sequencers were found in POU bodies. The T_STEP time is recorded here as a TQMS-tag, which is incompatible with the duration accumulation in PATH_TIME_UPDATE. The absence of a call is not permission to remove types, functions, or fields.
 
-[Team types](path_commands_en.md), [simple transition](seq_trans_a_en.md), [current sequencers](sequencers_en.md).
+[Command types](path_commands_en.md), [simple transition](seq_trans_a_en.md), [current sequencers](sequencers_en.md).
 
 ## Checks
 

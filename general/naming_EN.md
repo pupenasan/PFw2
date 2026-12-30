@@ -94,8 +94,8 @@ Table 1. Discrete input signals
 | `SCLS` | The position is closed |
 | `SOPN` | The position is open |
 | `SPDC` | A discrete speed control signal, for example pulses from an inductive sensor |
-| `LCUP` | The local team is more |
-| `LCDN` | The local team is less |
+| `LCUP` | Local increase command |
+| `LCDN` | Local decrease command |
 
 For `RMT`, `QYS`, `LSTP` and similar signs, the meaning of the values `TRUE` and `FALSE` should be explained. The name is not a substitute for polarity matching and handling of normally closed contacts.
 
@@ -145,7 +145,7 @@ Table 4. Analog tasks and word signals
 | Suffix | Purpose |
 | --- | --- |
 | `CSPD` | Set speed or frequency |
-| `CPOS` | The given position of the executive mechanism |
+| `CPOS` | The given position of the actuator |
 | `STA` | Status word from the device |
 | `CMD` | Command word for the device |
 
@@ -180,7 +180,7 @@ Table 5. 5. Types, Structures, and Fields
 | Designation | Content and limits of interpretation |
 | --- | --- |
 | `STA` | A condition or group of symptoms; access rights depend on specific fields |
-| `CMD` | A team or team structure |
+| `CMD` | A command or command structure |
 | `ALM` | alarm and their aggregates |
 | `PRM` | Parameters, including bit parameters |
 | `R_PRM` | Parameters of type `REAL` in the corresponding buffer |

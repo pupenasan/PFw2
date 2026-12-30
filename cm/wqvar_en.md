@@ -25,7 +25,7 @@ Table 1. Data and interface
 
 Without forcing, `V` is used, formed by LVL2. If it is `ENBL = FALSE`, the value is reset to 0. After processing, `WQ := V` is executed.
 
-With active forcing, the service installation converts `VARHMI.V` to `DINT`, limits the result to the range 0…65535, and writes `WORD`. MIN specifies 0, MAX specifies `16#FFFF`. For simultaneous commands, the order is: installation, MIN, MAX, so the last one is MAX. forcing takes precedence over branch `NOT ENBL`.
+With active forcing, the service setpoint converts `VARHMI.V` to `DINT`, limits the result to the range 0…65535, and writes `WORD`. MIN specifies 0, MAX specifies `16#FFFF`. For simultaneous commands, the order is: installation, MIN, MAX, so the last one is MAX. forcing takes precedence over branch `NOT ENBL`.
 
 The post-conversion constraint does not guarantee the correctness of `REAL_TO_DINT` itself for an excessive, non-numeric, or otherwise invalid input value. The service interface must pass valid finite numbers; boundary transformations should be checked on the platform.
 
@@ -41,9 +41,9 @@ The post-conversion constraint does not guarantee the correctness of `REAL_TO_DI
 
 Zero is the actual value for the inactive output in this example. Whether it is safe for a particular device is determined by the integration. By itself, a typical word handler does not prove this.
 
-For example, LVL2 forms the desired combination of bits in `CMD.V`, and `WQFN` passes the word to the adapter. Team confirmation comes separately [WIVAR](wivar_en.md) and evaluated equipment. Checks are given in [plan LVL1](../tests/lvl1_en.md).
+For example, LVL2 forms the desired combination of bits in `CMD.V`, and `WQFN` passes the word to the adapter. Command confirmation comes separately [WIVAR](wivar_en.md) and evaluated equipment. Checks are given in [plan LVL1](../tests/lvl1_en.md).
 
-## An example of implementation
+## Implementation example
 
 Below is the data structure and full text of the `WQFN` handler in the ST language. Common types and auxiliary functions (`VAR_STA`, `VARHMI`, `VARSTA_TO_HMI`) are listed in [to the general description of LVL1](lvl1_en.md#common-elements-of-implementation-examples). In an environment with separate editors for declarations and function bodies, the corresponding parts of the text are entered separately.
 

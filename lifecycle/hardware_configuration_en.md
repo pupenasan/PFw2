@@ -6,7 +6,7 @@
 
 > **Deferred.** Final agreement on [the scope of the lifecycle method](README_EN.md) is pending.
 
-This work links technological signals to controllers, devices, modules and channels. It has its own results, but it does not occupy a rigidly defined place between other steps: for a ready installation, we receive part of the data already at the entrance, for a new project we form it gradually.
+This work links technological signals to controllers, devices, modules and channels. It has its own results, but it does not occupy a rigidly defined place between other steps: for a ready installation, we receive part of the data already as input, for a new project we form it gradually.
 
 **Status: a separate step with a flexible place in the work sequence.** The document records its connection with other stages; the detailed layout of the demonstration installation is worked out separately.
 
@@ -28,7 +28,7 @@ A separate result can be the configuration of one station or group of channels. 
 
 ## Inputs and outputs
 
-At the entrance, we use the available list of signals, requirements for their interfaces, electrical diagrams, device documentation and known hardware limitations. We mark the missing information and specify it as appropriate solutions are ready.
+The inputs are the available list of signals, requirements for their interfaces, electrical diagrams, device documentation and known hardware limitations. We mark the missing information and specify it as appropriate solutions are ready.
 
 Table 1. PLC layout results and their use.
 

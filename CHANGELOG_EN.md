@@ -14,7 +14,7 @@ PFw2 continues the object-oriented approach of the PACFramework: the program con
 
 Also preserved:
 
-- separation of signal processing, equipment management and technological algorithms;
+- separation of signal processing, equipment control and technological algorithms;
 - typical reusable software components;
 - general service object PLC;
 - compact presentation of data for SCADA/HMI;
@@ -53,7 +53,7 @@ Figure 2. 2. The structure of the lower levels has become simpler
 
 In the old version, the channel object had its own state, supported forcing and binding of a technological variable. The PLC card and mechanisms for working with channels were built on this.
 
-In the current PFw2, the variable function derives its value directly from the I/O scope and a separate `CHBAD` invalidity flag. For example, the `AIFN` handles an analog value, while the `DIFN` handles a discrete value. Bindings are formed by a generator.
+In the current PFw2, the variable function derives its value directly from the I/O scope and a separate `CHBAD` bad-quality flag. For example, the `AIFN` handles an analog value, while the `DIFN` handles a discrete value. Bindings are formed by a generator.
 
 Practical consequence: fewer intermediate objects and service connections. At the same time, the old mechanisms of the PLC card, channel acquisition and dynamic channel reassignment are not automatically ported. Diagnostics of physical I/O remains required, but is no longer issued as the former LVL0.
 
@@ -108,7 +108,7 @@ Table 1. Exchange parameters on request
 | field | Purpose |
 | --- | --- |
 | `ID` | Equipment identifier |
-| `CMD` | Exchange team |
+| `CMD` | Exchange command |
 | `REQID`, `RESPID` | Request and response identifiers |
 | `PRM`, `R_PRM` | Transmission of bit and numeric parameters |
 | `HASH` | Checking the integrity of the transmitted set |

@@ -42,7 +42,7 @@ The exact rounding rules and conversion acceptability depend on the target platf
 
 ## Status, time and service view
 
-`ALBAD` follows `CHBAD` only when `SML = FALSE` and the stored fault is handled by [common rule](lvl1_en.md). `STA.V` indicates a position above 5 % of the scale. `VARHMI.V` contains the technical value, `VPRC` is the percentage with the limit 0…100, `STA` is the packed state. `SET` reports service installation accepted.
+`ALBAD` follows `CHBAD` only when `SML = FALSE` and the stored fault is handled by [common rule](lvl1_en.md). `STA.V` indicates a position above 5 % of the scale. `VARHMI.V` contains the technical value, `VPRC` is the percentage with the limit 0…100, `STA` is the packed state. `SET` reports service setpoint accepted.
 
 `AQFN` continues to return the computed command via `VAR_OUTPUT` during simulation. The project must provide any required physical isolation.
 
@@ -52,7 +52,7 @@ The exact rounding rules and conversion acceptability depend on the target platf
 
 For example, LVL2 of the control valve specifies 25 %, and the scale 0…100 % → 4000…20000 gives the code 8000. This is a request to the channel, not a proof of actual valve position. Checks for scaling, safe point, forcing, and timing are given in [plan LVL1](../tests/lvl1_en.md).
 
-## An example of implementation
+## Implementation example
 
 Below is the data structure and full text of the `AQFN` handler in the ST language. Common types and auxiliary functions (`VAR_STA`, `VARHMI`, `VARSTA_TO_HMI`, `SCALEOUT`) are listed in [to the general description of LVL1](lvl1_en.md#common-elements-of-implementation-examples). In an environment with separate editors for declarations and function bodies, the corresponding parts of the text are entered separately.
 

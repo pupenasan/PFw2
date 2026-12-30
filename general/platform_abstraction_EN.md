@@ -66,7 +66,7 @@ Table 1. Common abstractions, their representations, and program entities.
 | 16-bit input word | `V: WORD` | `WIFN` + `WIVAR` |
 | 16-bit output word | `V: WORD` | `WQFN` + `WQVAR` |
 | Signed 32-bit integer input | `V: DINT` | `DWIFN` + `DWIVAR` |
-| Signal invalidity | `STA.ALBAD` | LVL1 functions + variable structures |
+| Invalid signal quality | `STA.ALBAD` | LVL1 functions + variable structures |
 
 A square wave is a periodic logic level; a pulse indicates an event for one execution cycle. The calendar clock and the time base for measuring intervals serve different purposes.
 

@@ -28,7 +28,7 @@ PLC and HMI can be developed in parallel with an agreed interface. Completion of
 
 It is necessary to build signal processing [LVL1](../cm/lvl1_en.md), handlers equipment for [by the rules of LVL2](../cm/lvl2_en.md), applied algorithms for preparation and coordination of dispensers and HMI.
 
-We consider the service base according to the descriptions [HAL](../general/platform_abstraction_EN.md), [PLCFN](../runtime/plcfn_en.md) and [aggregation of states](../runtime/eq_to_plcstat_en.md). We agree the order of execution and interaction of program elements with their contracts; role nesting does not mean nesting handler calls.
+We consider the service base according to the descriptions [HAL](../general/platform_abstraction_EN.md), [TASKFN and PLCFN](../runtime/plcfn_en.md) and [aggregation of states](../runtime/eq_to_plcstat_en.md). We agree the order of execution and interaction of program elements with their contracts; role nesting does not mean nesting handler calls.
 
 LVL2 types are implemented for an example or taken from an additional library if it is available and appropriate for the task. Manual deployment and automated preparation of parts of the project can be separate routes for implementing the same solutions.
 

@@ -20,9 +20,9 @@ Table 1. Roles of signals VLVA
 | Designation | Direction / LVL1 | Purpose |
 | --- | --- | --- |
 | CPOS | Output / AQVAR | Analog task of the positioner; required example output |
-| POS | Login / AIVAR | Actual position if analog feedback is provided |
-| SOPN | Login / DIVAR | The end position is open if the sensor is installed |
-| SCLS | Login / DIVAR | The end position is closed if the sensor is installed |
+| POS | Input / AIVAR | Actual position if analog feedback is provided |
+| SOPN | Input / DIVAR | The end position is open if the sensor is installed |
+| SCLS | Input / DIVAR | The end position is closed if the sensor is installed |
 | Additional permissions | Object inputs or data | Readiness, mode or failure of the positioner only if present in a specific interface |
 
 In the example, tasks and positions are given in the range 0–100 %. The direction of the scale and the conversion to a physical signal are defined separately: 0 % in the technological scale does not mean zero channel current. A missing POS or terminator is not considered to be a target confirmation.
@@ -35,9 +35,9 @@ In automatic mode, the task source is the program, in manual mode, it is HMI. Lo
 
 For example, a numerical task is checked for suitability and acceptable range; an incorrect value is rejected with diagnostics, the final value is limited by technological limits. It is necessary to show both the requested and received values, if they differ. Switching between manual and automatic modes does not automatically follow one task after another: shockless switching is a separate explicitly described possibility.
 
-The behavior in case of blocking or loss of the necessary data is set for a specific valve: hold the last exit or transmit the specified emergency task. The value and admissibility of the retention must be selected before entering the example into the work. Program task 0 % is not a universal emergency response of all valves. This part is a configuration boundary of the description, not an out-of-the-box feature without settings.
+The behavior in case of blocking or loss of the necessary data is set for a specific valve: hold the last output or transmit the specified emergency task. The value and admissibility of the retention must be selected before entering the example into the work. Program task 0 % is not a universal emergency response of all valves. This part is a configuration boundary of the description, not an out-of-the-box feature without settings.
 
-The acknowledgment and unlock commands do not change the task by themselves. The "open" and "close" commands, when added to HMI, only set the agreed limit values ​​of CPOS; they do not create separate discrete movement outputs.
+The acknowledgment and unblock commands do not change the task by themselves. The "open" and "close" commands, when added to HMI, only set the agreed limit values ​​of CPOS; they do not create separate discrete movement outputs.
 
 ## Assessment of condition
 
@@ -55,7 +55,7 @@ For example, the bands are set as absolute values in percentage points of the st
 
 When changing the effective task, the error and endurance are re-estimated. A change beyond a separate agreed task change band is considered significant for restarting control; without it, noise or a continuous change of task can constantly reset the timer. Continuously changing trajectory tracking control requires a separate contract and does not follow from a single permutation timeout.
 
-Without POS, the analog task achievement status is not confirmed. Endpoints can independently confirm their respective extreme positions. The absence of both endings in the intermediate position is normal. Simultaneous activity of incompatible endings provides a diagnosis; the contradiction between POS and the terminator is evaluated by the declared thresholds and delay.
+Without POS, the analog task achievement status is not confirmed. Endpoints can independently confirm their respective extreme positions. The absence of both limit switches in the intermediate position is normal. Simultaneous activity of incompatible endings provides a diagnosis; the contradiction between POS and the terminator is evaluated by the declared thresholds and delay.
 
 ### Graph of the realized automaton
 
@@ -78,7 +78,7 @@ The initial state is 0. In the absence of an allowed transition, the current sta
 
 ## alarm, time and statistics
 
-In the old VLVA description, technological alarms were not provided. This is a historical limit that does not invalidate the service diagnosis of PFw2. For this example, the unreliability of the involved signals, the rejected task and the incorrect configuration must be explained.
+In the old VLVA description, technological alarms were not provided. This is a historical limit that does not invalidate the service diagnosis of PFw2. For this example, the bad quality of the enabled signals, the rejected task and the incorrect configuration must be explained.
 
 Task not reached control, no change POS, and conflicting confirmations are possible extensions. They should not be presented as already implemented capabilities of the old VLVA or the ready-made PFw2 block. If introduced, resolution, data validity, thresholds, exposures, locking and output effects are required. For a single permutation timeout, the start is a significant task change is accepted; units — seconds, limit — `elapsed >= limit`. Loss of quality interrupts a suitable observation.
 
@@ -92,7 +92,7 @@ Through [buffer](../general/bufer_EN.md) it is possible to transfer the configur
 
 ## Simulation and implementation status
 
-A separate simulator with a mirror interface approximates the simulated POS to the actual analog output of the CPOS at a specified speed or full-stroke time. End caps are formed according to the modeled position. Stuttering, loss of quality, and missing confirmations can be reproduced. The simulator does not take the desired pitch of the main automaton as the actual position.
+A separate simulator with a mirror interface approximates the simulated POS to the actual analog output of the CPOS at a specified speed or full-stroke time. Limit switches are formed according to the modeled position. Stuttering, loss of quality, and missing confirmations can be reproduced. The simulator does not take the desired pitch of the main state machine as the actual position.
 
 Below is a minimal program example of VLVA with analog POS, without terminators and technological alarms; description does not certify runtime checks. Old ACT, PRM fields, codes and bit addresses are not automatically transferred. The discrete positioner pattern from COPN/CCLS is not an implementation of this example. Scripts — [sample plan LVL2](../tests/lvl2_examples_en.md).
 

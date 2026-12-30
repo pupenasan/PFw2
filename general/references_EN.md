@@ -35,4 +35,4 @@ The author's following conclusions are important for the development of PFw2:
 
 These theses represent the author's position. For exact requirements of a particular ISA-106 edition, refer to the relevant standard; early technical reports and their reviews should not be automatically equated to a later standard.
 
-Applicability: [Equipment model](equipment_hierarchy_EN.md), [model of hardware devices](device_model_EN.md), [decomposition of equipment](equipment_decomposition_EN.md), [procedural control](../proc/README_EN.md). The article helps to assess the compatibility of concepts; it does not set the automatic mapping of Device PFw2/AR APC to Device ISA-106, the mandatory prescription system, or the rejection of FSM in PFw2.
+Applicability: [Equipment model](equipment_hierarchy_EN.md), [model of hardware devices](device_model_EN.md), [decomposition of equipment](equipment_decomposition_EN.md), [procedural control](../proc/README_EN.md). The article helps to assess the compatibility of concepts; it does not set the automatic mapping of Device PFw2/AR APC to Device ISA-106, the mandatory recipe system, or the rejection of FSM in PFw2.

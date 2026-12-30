@@ -32,7 +32,7 @@ Initially, the time is served via PATH_TIME_UPDATE and the allocation period via
 
 Call once before contributions of all CM this PATH. After that, form the applied OPND/CLSD and other required features and publish the result. Time loss can clear STEP1/STEP2 after time update.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 

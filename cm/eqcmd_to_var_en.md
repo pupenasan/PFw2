@@ -31,7 +31,7 @@ The shell is declared as `BOOL`, but the body is clearly not assigning the resul
 
 At the beginning, before the address of the HMI command is checked, `C.CMD.ACK` is transferred to `STA.CMDACK`. Therefore, ACK can be delivered to all subordinates by their individual summons. In this algorithm, it is also written before checking `DUMMY`.
 
-The LVL2 handler calls the function for all required signals and only then clears the single-loop kernel instructions. Acknowledgment LVL1 will be executed during its next processing according to the specified order of the task. More details: [EQALM_ACK](eqalm_ack_en.md).
+The LVL2 handler calls the function for all required signals and only then clears the single-scan kernel instructions. Acknowledgment LVL1 will be executed during its next processing according to the specified order of the task. More details: [EQALM_ACK](eqalm_ack_en.md).
 
 ## Address commands
 
@@ -64,7 +64,7 @@ EQCMD_TO_VAR(
 
 Here `Pressure : AIVAR`, `D0 : DINT`, `W0 : WORD`; the last two are local stub arguments of the current call. Installing FRC itself does not guarantee that any LVL1 handler will support the mode. The function does not set the DINT/WORD-value via DVAL/WVAL; the behavior of these types must be checked against their contract. HMICMD is cleared by the owner after all receivers.
 
-## An example of implementation
+## Implementation example
 
 are used [VAR_STA](lvl1_en.md#common-elements-of-implementation-examples) and [MACHCORE](machcore_en.md). The full text of ST is given without changing the confirmed algorithm.
 

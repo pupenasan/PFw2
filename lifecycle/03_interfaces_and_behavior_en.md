@@ -29,7 +29,7 @@ Table 1. Composition of the equipment type contract.
 | Part of the contract | What needs to be described |
 | --- | --- |
 | Communication with the process | Purpose, direction and type of each signal, units and ranges, binding and behavior in the absence or invalidity |
-| Management and monitoring | Commands, conditions for their acceptance, priorities of control sources, states, modes and information available to the operator |
+| Control and monitoring | Commands, conditions for their acceptance, priorities of control sources, states, modes and information available to the operator |
 | Parameters | Purpose, units, permissible values and rules for applying settings |
 | Behavior | Functional elements, states and transitions, conditions for completion of actions, time control |
 | Diagnostics | alarm, blocking, reactions to violations, acknowledgment and recovery |
@@ -38,9 +38,9 @@ Commands and states are specified together with the behavior, not independently 
 
 ## Application to the example
 
-For `VLV2LS`, we are working on valve control and control of both positions, for `VLV1LS` — control of only the closed position. The absence of the "closed" signal does not replace the confirmation of full opening. The switching valve `P1_VST1T2` belongs to the same type as `VLV2LS`: for its instance, we define the correspondence of the positions to the directions "on T1" and "on T2", commands and endings. We do not introduce a separate type through three nozzles. For the heating valve and stirrer, we specify the composition of the interfaces according to the initial data and open questions. The type designations are the working designations of the example, not the names of the finished FB.
+For `VLV2LS`, we are working on valve control and control of both positions, for `VLV1LS` — control of only the closed position. The absence of the "closed" signal does not replace the confirmation of full opening. The switching valve `P1_VST1T2` belongs to the same type as `VLV2LS`: for its instance, we define the correspondence of the positions to the directions "on T1" and "on T2", commands and limit switches. We do not introduce a separate type through three nozzles. For the heating valve and stirrer, we specify the composition of the interfaces according to the initial data and open questions. The type designations are the working designations of the example, not the names of the finished FB.
 
-According to the results of these works, we check the division into types. If it is advisable to implement valves with different composition of end caps with one adjustable type, we justify this decision and return it to the information of step 2.
+According to the results of these works, we check the division into types. If it is advisable to implement valves with different composition of limit switches with one adjustable type, we justify this decision and return it to the information of step 2.
 
 For the assembled type `DOSECM`, we describe the basic commands of the measuring container, states of filling and emptying, interaction with two valves, diagnostics and the method of reporting the fact of the completed portion. Next, we separately define contracts for the use of `EMDozators` by two Units: request and release of a shared resource, parameter of the number of portions, direction of supply, result and interruption. For two units, we are working out the performance of the party according to the recipe. We clearly agree with the owner of the switch valve commands.
 

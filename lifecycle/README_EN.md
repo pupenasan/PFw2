@@ -44,7 +44,7 @@ One person can perform several roles. For a specific project, it is enough to cl
 The following processes are combined in the development:
 
 - **Technical:** requirements generation, design, implementation, integration, verification of compliance with requirements and confirmation of suitability for the task, deployment and support.
-- **Management of works:** planning of iterations, allocation of responsibilities and resources, control of execution and approval of changes.
+- **Work planning:** planning of iterations, allocation of responsibilities and resources, control of execution and approval of changes.
 - **Ensuring consistency:** version and configuration management, masterdata and documentation management, audit results accounting.
 
 These processes are repeated as the system develops. One iteration covers the work required for its task, such as adding a mechanism from signal refinement to verification on HMI (Fig. 1).
@@ -103,4 +103,4 @@ The rows of the table are navigation by types of work: we select the necessary w
 
 Masterdata artifacts are accumulated already during analysis and design; section 4 summarizes them. Late changes bring us back to validating data and implementation. The data contract is given in [masterdata/](../masterdata/README_EN.md), equipment rules — in [Equipment models](../general/equipment_hierarchy_EN.md) and descriptions [LVL2](../cm/lvl2_en.md) and [LVL1](../cm/lvl1_en.md), procedures — in [proc/](../proc/README_EN.md). Detailed checks are stored in [tests/](../tests/README_EN.md).
 
-Landmarks for working out the management of the residential complex — [processes and informational results of software engineering](../general/references_EN.md#software-development-life-cycle-and-management). This description adapts them to work with PFw2; the specific plan of the project is agreed upon by its participants.
+See the [software engineering processes and information products](../general/references_EN.md#software-development-life-cycle-and-management) used as the basis for lifecycle management. This guide adapts them to PFw2. Project participants agree on the project plan.

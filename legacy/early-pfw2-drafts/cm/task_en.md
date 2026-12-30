@@ -50,7 +50,7 @@ Table 1. Structure and variable TASK
 | name          | type/bit                  | descr                                                        |      | note                        |
 | ------------- | ------------------------- | ------------------------------------------------------------ | ---- | --------------------------- |
 | ID            | UINT                      | The unique number of the task, the same number in the array of tasks. It is set in `PLCFN` at the first scan of the main task. <br />0 is the main cyclic/periodic task in which `PLCFN` is started, the others are chosen arbitrarily | M    |                             |
-| STA           | ARRAY [0...A] of TASK_STA | A bit set of type TASK_STA                                    | M    | `A` = `кількість зон` - `1` |
+| STA           | ARRAY [0...A] of TASK_STA | A bit set of type TASK_STA                                    | M    | `A` = `number of areas` - `1` |
 |               | BLK                       | =1 – there is at least one blocked VM for the entire PAC, issued from `PLCFN` |      |                             |
 |               | ALDIS                     | =1 – there is at least one disabled alarm for the entire PAC, issued from `PLCFN` |      |                             |
 |               | DBLCKALL                  | =1 - all drives are unlocked for the entire PAC, issued from `PLCFN` |      |                             |
@@ -159,7 +159,7 @@ Table 3. 1 First scan test
 | 2    | run PLC (simulator)                |                                                              |
 | 3    | check the variables                       | `TST.C_TSKS[0]` increases, `TST.C1_TSKS=1, TST.NB_TSK=1`  |
 | 4    | stop the PLC                            | counters will freeze                                      |
-| 5    | start the PLC                           | `TST.C_TSKS[0]` increases, `TST.C1_TSKS=2, TST.NB_TSK=значення при зупинці + 1` |
+| 5    | start the PLC                           | `TST.C_TSKS[0]` increases, `TST.C1_TSKS=2, TST.NB_TSK=value at shutdown + 1` |
 
 ### 2 Bit pulse test
 

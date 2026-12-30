@@ -8,7 +8,7 @@
 
 equipment of the same type has the same signal roles: for example, start command, operation confirmation and readiness. Table `eqio` defines these roles, the types of the corresponding process variables and their contents. One line describes one interface signal of one type of equipment.
 
-Table table describes a type interface, not a list of specific tags or physical channels. Specific variables belong to `tag`; their bindings to instances of equipment and its interface are elaborated in the description of this table. The entry in `eqio` itself does not create a type handler.
+The table describes a type interface, not a list of specific tags or physical channels. Specific variables belong to `tag`; their bindings to instances of equipment and its interface are elaborated in the description of this table. The entry in `eqio` itself does not create a type handler.
 
 ## Mandatory fields
 

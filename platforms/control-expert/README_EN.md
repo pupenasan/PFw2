@@ -31,7 +31,7 @@ This is the working composition of a specific platform set, not the final defini
 
 At the request of the author, three types based on the old Unity Pro demo project should be included in the set:
 
-- **Discrete "open/close" valve.** Historical landmark — `VLVD1` / `VLVDFN`; examples are intake and drain valves. Provide variants with two end caps and with no position signal through an agreed dummy mechanism.
+- **Discrete "open/close" valve.** Historical landmark — `VLVD1` / `VLVDFN`; examples are intake and drain valves. Provide variants with two limit switches and with no position signal through an agreed dummy mechanism.
 - **Control valve.** Historical landmark — `VLVA1` / `VLVAFN`; example — a tank heating valve with the task of opening 0...100 %.
 - **Agitator drive with discrete start and analog speed assignment.** Historical reference — `DRVS1` / `DRVFN`; example — mixers T1/T2 with reverse operation signal.
 

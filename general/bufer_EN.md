@@ -95,7 +95,7 @@ Hash and tokens check the consistency of transport data within this algorithm. T
 
 The full texts of the checksum and its auxiliary function are given in [a separate document](../cm/f_eqbuf_hash_en.md). All R_PRM's need to ensure that the numeric conversion is valid before the checksum is calculated, not just check the range of the variable after.
 
-## An example of implementation of the parameter handler
+## Implementation example of the parameter handler
 
 Below is a training handler for one parametric word `ObjectPrm`. It shows read-write symmetry, but does not set the universal LVL2 parameter set. In this example, all bits of the word are valid; the real type may require additional masks, ranges, and application conditions.
 
@@ -174,4 +174,4 @@ Once written, the parameter does not become non-volatile automatically. Its pres
 
 ## Verification
 
-[Plan clipboard checks](../tests/lvl2_common_en.md#parameter-exchange). The document contains a contract and an example, not a compilation or execution protocol on PLC.
+[Parameter buffer test plan](../tests/lvl2_common_en.md#parameter-exchange). The document contains a contract and an example, not a compilation or execution protocol on PLC.

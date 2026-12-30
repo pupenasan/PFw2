@@ -32,7 +32,7 @@ In the tested application, the main loop handles inputs, routes, phases, interlo
 
 Call all independent phases without the condition of their activity. Nested calls of grouping programs and auxiliary functions do not mean nested execution of equipment by role hierarchy. The same instance should not be received by two loop owners. Various tasks/PLC require an explicit exchange with a check of the relevance and delivery of the commands.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 

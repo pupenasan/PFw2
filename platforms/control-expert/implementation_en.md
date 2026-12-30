@@ -25,7 +25,7 @@ Table 1. Presentation of components in the platform library.
 | Auxiliary calculations, which in another implementation are formatted as FUNCTION | DFB with output parameter `RESULT` if the result is required by the consumer |
 | I/O main program and bindings | ST-task sections; the composition of the copies depends on the project |
 
-Standard functions and blocks of Control Expert are used without unnecessary shells. For the first library, we do not introduce dependencies on the development of our own EFB. DFB with `RESULT` is called by a separate statement; it is not substituted into an expression as a function. For example, the previous step `MachEngFN` returns through the exit `RESULT`, and the current one remains in `CORE.STEP1`.
+Standard functions and blocks of Control Expert are used without unnecessary shells. For the first library, we do not introduce dependencies on the development of our own EFB. DFB with `RESULT` is called by a separate statement; it is not substituted into an expression as a function. For example, the previous step `MachEngFN` returns through the output `RESULT`, and the current one remains in `CORE.STEP1`.
 
 We save the names of contract types and handlers if they are valid and do not conflict with the Control Expert directory. Local instances of service handlers have separate names, such as `PFW_PLCFN`, rather than changing the type name.
 

@@ -31,21 +31,21 @@ Table 2. Fields PATH_REQ.
 
 | field | type | Contents |
 | --- | --- | --- |
-| START | BOOL | Request START to the specialized executor of the old mechanism. |
-| OPEN | BOOL | Request OPEN to the specialized executor of the old mechanism. |
-| CLOSE | BOOL | Request CLOSE to the specialized executor of the old mechanism. |
-| STOP | BOOL | Request STOP to the specialized executor of the old mechanism. |
-| ABORT | BOOL | Request ABORT to the specialized executor of the old mechanism. |
+| START | BOOL | Request START to the dedicated handler of the old mechanism. |
+| OPEN | BOOL | Request OPEN to the dedicated handler of the old mechanism. |
+| CLOSE | BOOL | Request CLOSE to the dedicated handler of the old mechanism. |
+| STOP | BOOL | Request STOP to the dedicated handler of the old mechanism. |
+| ABORT | BOOL | Request ABORT to the dedicated handler of the old mechanism. |
 
 ## Behavior
 
-Before execution, PATH_CTRL clears REQ and again forms the necessary requests based on the states of the two automata. PATH_ALLOC_CTRL when allocation is lost clears both structures. The current passive model does not get a mandatory executor of these requests just because of the presence of the fields.
+Before execution, PATH_CTRL clears REQ and again forms the necessary requests based on the states of the two automata. PATH_ALLOC_CTRL when allocation is lost clears both structures. The current passive model does not get a mandatory handler of these requests just because of the presence of the fields.
 
 ## Application rules
 
 For the current approach, the phase or ROUTE sequencer transmits commands directly to the CM. Do not create a new PATH command level without a separate justification. Do not remove existing declarations without checking for dependencies and approval.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 

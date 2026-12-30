@@ -32,7 +32,7 @@ When T_PREV=0, the increment is assumed to be zero; otherwise it is TQMS-T_PREV.
 
 Call once per cycle for one CFG. Changing the step to another non-zero is not automatically recognized: the transition algorithm must reset the time. Do not confuse this memory with the start marks of the old PATH_CTRL.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 

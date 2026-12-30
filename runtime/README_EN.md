@@ -5,6 +5,7 @@
 This section describes the program execution context, common PLC services and aggregation mechanisms. They serve framework objects but are not CM in the equipment role hierarchy.
 
 - [TASKFN and PLCFN](plcfn_en.md) — task services, area snapshots, controller coordination and HMI exchange.
+- [Previous PLCFN block in Machine Expert](plcfn_example_en.md) — parameterized block, data types and code before separation of responsibilities.
 - [EQ_TO_PLCSTAT](eq_to_plcstat_en.md) — one equipment contribution to its area.
 - [PLC statistics and state](plc_statistics_en.md) — counter, group-flag and snapshot semantics.
 

@@ -41,7 +41,7 @@ For example, `16#0005` can mean two bits are set. What states they represent is 
 
 See the [LVL1 tests](../tests/lvl1_en.md) for sampling, forcing and quality checks.
 
-## An example of implementation
+## Implementation example
 
 Below is the data structure and full text of the `WIFN` handler in the ST language. Common types and auxiliary functions (`VAR_STA`, `VARHMI`, `VARSTA_TO_HMI`) are listed in [to the general description of LVL1](lvl1_en.md#common-elements-of-implementation-examples). In an environment with separate editors for declarations and function bodies, the corresponding parts of the text are entered separately.
 

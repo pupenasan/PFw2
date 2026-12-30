@@ -20,15 +20,15 @@ The [development guide](../lifecycle/README_EN.md) explains practical work organ
 - [Identification of objects](#identification-of-objects)
 - [Task context and PLC exchange](#task-context-and-plc-exchange)
 - [LVL1: Process Variables](#lvl1-process-variables)
-- [ENBL, DUMMY and variable involvement](#enbl-dummy-and-variable-involvement)
+- [ENBL, DUMMY and variable involvement](#enbl-dummy-and-signal-participation)
 - [LVL2: equipment](#lvl2-equipment)
-- [LVL2 interface and plugs](#lvl2-interface-and-plugs)
+- [LVL2 interface and dummy signals](#lvl2-interface-and-dummy-signals)
 - [Commands and output ownership](#commands-and-output-ownership)
-- [HMI-structures LVL2](#hmi-structures-lvl2)
+- [HMI-structures LVL2](#cm-lvl2-hmi-structures)
 - [Buffer exchange](#buffer-exchange)
-- [alarm and blocking](#alarm-and-blocking)
+- [alarm and blocking](#alarms-and-blocking)
 - [Command codes](#command-codes)
-- [State automata](#state-automata)
+- [State machines](#state-machines)
 - [drive and inverter](#drive-and-inverter)
 - [Simulation](#simulation)
 - [Persistent parameters](#persistent-parameters)
@@ -223,7 +223,7 @@ LVL1 can perform:
 LVL1 must not contain:
 
 - technological alarm;
-- prescription settings;
+- recipe settings;
 - equipment logic;
 - specific process algorithms;
 - project extensions that belong to a specific LVL2-object.
@@ -242,11 +242,11 @@ Figure 4. LVL1 processing and service signal display
 
 Each PLC can have an array like `VPLCx.HMI[0..2000] OF VARHMI`. The index in this array is generated during the formation of the PLC function call code and must be unique within PLC. This index does not replace `ID` equipment.
 
-## ENBL, DUMMY and variable involvement
+## ENBL, DUMMY and signal participation
 
 In PFw2, it is important not to confuse two different concepts: a dummy variable and an idle real variable.
 
-`STA.DUMMY = TRUE` means that this is not a real variable and not a real channel, but a template stub. Such a stub is used when the interface of the functional block provides a signal, but the specific object does not have it. For example, a valve may have an interface for two terminations, but a particular implementation has only one. In this case, a plug variable of the same type is connected instead of the missing signal.
+`STA.DUMMY = TRUE` means that this is not a real variable and not a real channel, but a template stub. Such a stub is used when the interface of the functional block provides a signal, but the specific object does not have it. For example, a valve may have an interface for two terminations, but a particular implementation has only one. In this case, a dummy variable of the same type is connected instead of the missing signal.
 
 The owner of the technological variable sets `STA.ENBL`. When `STA.ENBL = FALSE`, all consumers, including the owner, exclude the variable from process logic. Project-specific code enforces this rule.
 
@@ -289,7 +289,7 @@ Figure 5. Sequential processing of multiple objects by one local FB
 
 Local variables of the type `bRDY`, `bRUN`, `cmdStart`, `cmdStop` should be perceived as calculated values of the current call, and not as equipment memory.
 
-## LVL2 interface and plugs
+## LVL2 interface and dummy signals
 
 A LVL2 function block can have a maximum set of possible LVL1 variables. This makes the interface stable and allows the same unit to support different hardware variants. If there is no specific signal, a dummy variable of the corresponding type is connected.
 
@@ -307,7 +307,7 @@ For drive objects, the `CSTRT` physical startup output is the equipment command 
 
 Local signals of type `LRUN` should not be mixed directly into the PLC output command. They can be used for diagnostics, indication, a separate bypass rule or coordinated local mode logic.
 
-## HMI-structures LVL2
+## CM LVL2 HMI structures
 
 HMI in PFw2 is a compact contract, not a copy of the internal `EQCFG`. For each LVL2-object, the HMI must provide the operator and external systems with enough information for monitoring, control and diagnostics, but not transfer all the service memory of the PLC.
 
@@ -369,7 +369,7 @@ Writing from the buffer must be symmetric to reading. If `READ` returns `R_PRM[0
 
 When counting persistent memory, all `*_CFG` fields cannot be counted as configuration fields. Only those parameters that are actually transmitted or planned to be transmitted through `PRM[]` and `R_PRM[]` are counted. Runtime-states, statistics, `ID`, current values, timers and internal memory do not belong to the persistent-configuration only because they physically lie in the `EQCFG` structure.
 
-## alarm and blocking
+## Alarms and blocking
 
 In PFw2, technological alarms belong to LVL2 and above. The LVL1 can generate channel quality or fault indications, such as the `ALBAD`, but should not make technological decisions such as "the current is too high for this conveyor" or "the valve did not open within the specified time". Such solutions depend on the equipment and its logic.
 
@@ -380,7 +380,7 @@ A typical arrangement for aggregates:
 - `AL3` - service or channel errors;
 - `BLCK` - actual blocking equipment.
 
-`AL3` is a channel/service unreliability aggregate and can be reset each cycle before being re-generated from the current states of the slave variables. Separate technological alarms that must block equipment must be latched bits: they are set when a condition occurs and are reset only when explicitly unblocked or acknowledged.
+`AL3` is a channel and service fault aggregate and can be reset each cycle before being re-generated from the current states of the slave variables. Separate technological alarms that must block equipment must be latched bits: they are set when a condition occurs and are reset only when explicitly unblocked or acknowledged.
 
 For LVL1 service errors, a latched flag such as `ALBADL` can be used if it is necessary not to lose a short-term channel error that occurred during blocking or between reception cycles SCADA. LVL2 decides what exactly to do with this feature: to take into account in `AL3`, blocking, statistics or only in diagnostics.
 
@@ -424,17 +424,17 @@ Table 1. Command codes
 
 This map shouldn't prevent equipment types from having their own internal commands, but it's better to keep the general actions unified.
 
-## State automata
+## State machines
 
 PFw2 makes extensive use of state-oriented control. For LVL2, this is especially important, because equipment has not only signal values, but also logical states: stopped, starting, running, stopping, open, closed, moving, in intermediate position, blocked, etc.
 
-A good practice is to separate the driver of the state machine from the control logic of the equipment. The automaton must observe the conditions of transitions and determine the state, and not arbitrarily tell itself where to go. This approach makes the code more transparent and allows you to better see ambiguous situations.
+Separate the state machine handler from the equipment control logic. Evaluate the transition conditions explicitly so that conflicting transitions are easy to detect.
 
 For valves and dampers with limit switches, the states "open", "closed", "opening", "closing", "intermediate/indeterminate position" are typical. If the equipment did not reach the end stop within the specified time, it is necessary to generate a corresponding alarm of lack of reaction or failure to reach the position. If equipment is between terminators when powered on, this may be a normal initial undefined state, not necessarily a crash.
 
 For positional mechanisms with position feedback, the state can be determined not only by limit switches, but also by approaching the given position within the limits of insensitivity. If 100 % is set, the mechanism should go to the opening limiter; if 0 % - to the end of the closing; intermediate values ​​can be controlled by analog position.
 
-## drive and inverter
+## Drive and inverter
 
 For a drive with a frequency converter, it is worth highlighting a typical internal logic that can be reused in various LVL2 objects. At the same time, the universal profile management function, for example based on CiA402, should not be tied to PFw2-structures. It can accept a status word and Boolean commands, and return a command word and simple Boolean status symbols.
 
@@ -446,9 +446,9 @@ For IF mechanisms, the `MAN/AUTO` mode should not automatically determine the sp
 
 Emulation in PFw2 is not only needed for demonstration. It allows debugging PLC and HMI without physical equipment, checking state machines, commands, blocking and alarm.
 
-It is desirable to move the simulator to a separate function or mirror block. It should look at commands, outputs, feedback, position and time, not at the internal state of the main automaton, if there is enough external information to simulate.
+Use a separate simulator that mirrors the equipment interface. Derive its response from commands, outputs, feedback, position and elapsed time where these signals suffice.
 
-For example, for a valve with two limit switches, the simulator can look at `COPN`, `CCLS`, the current limit switches, and the travel time. For the position damper, it can increase or decrease the `POS` depending on the command and the time of the full movement, and the end caps can be formed from the position.
+For a two-position valve, use `COPN`, `CCLS`, the limit switches and the travel time. For a positioning damper, update `POS` from the movement command and full-stroke time. Derive the limit switches from the resulting position.
 
 In the earlier example below, SYS.PLCCFG supplies timing. For simple motion simulations, it is worth using single-cycle pulses, for example `TASK_CFG.PLS.P500MS`, and counting the step as a fraction of a full stroke in 0.5 s:
 
@@ -539,7 +539,7 @@ PFw2 is still being formed, so some of the decisions remain subject to clarifica
 
 This document should be read as the first compiled version of the manual. Current short rules for AI agents are stored in `codex-skills/pfw2-development`, and detailed design facts should be checked in the masterdata, generator and native artifacts of a specific implementation.
 
-## procedural control
+## Procedural control
 
 procedural control coordinates technological actions through commands and equipment states. Hardware elements are processed cyclically and independently, and their life cycle is separated from the technological logic steps. Procedure mode does not override CM mode, and using equipment by a procedure does not automatically change its classification.
 

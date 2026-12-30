@@ -14,7 +14,7 @@ Table 1. Subjects of the description of the program structure.
 
 | Level | What needs to be defined | Where it is described in more detail |
 | --- | --- | --- |
-| Application and tasks | Execution contexts, periods, data owners and task interaction | This document, [PLCFN](../runtime/plcfn_en.md) |
+| Application and tasks | Execution contexts, periods, data owners and task interaction | This document, [TASKFN and PLCFN](../runtime/plcfn_en.md) |
 | Task cycle | Order of calls and moment of availability of data, commands and snapshots | This document |
 | A separate handler | Interface, working memory, algorithm sections and dependencies between them | [LVL1](../cm/lvl1_en.md), [LVL2](../cm/lvl2_en.md), [procedural elements](../proc/program_entities_en.md) |
 | Organization of sources | Libraries, programs, frameworks, files, and platform adapters | Implementation-specific documentation |

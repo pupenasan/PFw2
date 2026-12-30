@@ -1,4 +1,4 @@
-# Machines state equipment
+# Equipment state machines
 
 [English](FSM_EN.md) | [Українська](FSM.md)
 
@@ -15,7 +15,7 @@ For example, a Unit uses two pumps for circulation. On a circulation request, th
 
 ## Functional elements and general condition
 
-After [decomposition equipment](equipment_decomposition_EN.md) for each type mean interface and functional elements. A functional element has clear responsibilities and interacts with other elements through agreed data. His automaton is in one of the states defined for him at each moment of time.
+After [decomposing the equipment](equipment_decomposition_EN.md), define each type’s interface and functional elements. Each element has a specific responsibility and exchanges agreed data with other elements. At any instant its state machine occupies one of its defined states.
 
 One object can have several interconnected automata: operating function, separate alarm, control source selection, communication. Such a functional decomposition within a type does not itself create new objects of the hierarchy.
 
@@ -24,11 +24,11 @@ Table 1. Examples of equipment state components
 | Composite | What reflects | An example |
 | --- | --- | --- |
 | Operational status | Performance of a physical function | Stopped, started, running, stopped |
-| Control mode and source | Rules for accepting teams | Manual or automatic; local or remote control |
+| Control mode and source | Rules for accepting commands | Manual or automatic; local or remote control |
 | Alarm status | The life cycle of a specific fault | There is no reason, the reason is active, the alarm is fixed |
 | Communication status | Ability to receive up-to-date data | The data is current or the connection is lost |
 
-The totality of these states forms the general state of equipment. Therefore, the status word can contain the signs "stopped", "manual mode" and "blocked" at the same time. Mutual exclusivity is established for the states of one automaton, not for all bits of `EQ_STA`. Each bit represents a separate state or an explicitly described combination of states. Not every Boolean feature needs its own automaton with memory: some features are calculated directly.
+The states of the individual elements determine the overall equipment state. A status word can simultaneously indicate "stopped", "manual mode" and "blocked". Mutual exclusion applies within a single state machine.
 
 Operating automaton CM LVL2 does not mean its own procedural control ISA-88. The procedure sets the sequence of technological actions, sends commands to the equipment and waits for its states. The machine CM serves the physical function of this equipment. Procedure state lists should not be automatically transferred to CM; see [procedural control](../proc/README_EN.md).
 
@@ -60,9 +60,9 @@ For a type, it is explicitly described which commands are accepted in each mode,
 
 The shared transition driver does not control physical outputs. Actions are performed by the type handler. For types where output is held by a job request, it should not be self-caught via `STRTING` or `STRTD`: otherwise the observed result supports its own cause. If the type involves actions in the states, they are described explicitly along with the effects of request cancellation, blocking, and loss of readiness.
 
-One-time login actions require a token of actual transition. Staying in a state for multiple cycles should not repeat that action. Handling login and logout actions is not an automatic capability of any engine.
+One-time entry actions require a token of actual transition. Staying in a state for multiple cycles should not repeat that action. Handling login and logout actions is not an automatic capability of any engine.
 
-## An example of the operating automaton drive
+## Example of a drive state machine
 
 An example is ready [driveFB](../cm/drv_en.md), the matrix of which is checked with the implementation. The graph describes only the operational state. Automatic modes, alarm and other functional elements are not included in it.
 
@@ -82,7 +82,7 @@ Table 3. States of the driveFB operating machine
 
 Figure 1. Machine of the operating state of the finished drive driveFB
 
-Table 4. Transitions of the driveFB operating automaton
+Table 4. Transitions of the driveFB operational state machine
 
 | Rib | transition | condition |
 | --- | --- | --- |
@@ -125,9 +125,9 @@ The behavior can be implemented by computing the state based on the current cond
 
 For [MachEngFN](../cm/machengfn_en.md) a specific contract is valid: the current state is in `STEP1`, the conditions are in `TRANS`, and the state time is in `T_STEP1`. At most one transition to states 1–7 is performed per call; if several targets are allowed, the first one in order of increasing number is chosen. Transition to the same state is skipped. The return value is the previous state number, and the new one is read from the kernel after the call. State 0 has special initialization behavior; a full description is given in the engine document.
 
-Table table of transitions of the type must agree with the order of selection of the driver or provide already mutually exclusive conditions. Constraints 1–7 and numerical priority belong to this mechanism, not to the general equipment model. Clearing conditions and login actions cannot be assumed by default.
+The table of transitions of the type must agree with the order of selection of the driver or provide already mutually exclusive conditions. Constraints 1–7 and numerical priority belong to this mechanism, not to the general equipment model. Clearing conditions and entry actions cannot be assumed by default.
 
-Public signs of states and HMI data are generated from the agreed calculation phase so that the consumer does not receive a new state number with old bits. The simulator forms a reaction through feedback signals, rather than forcibly establishing a successful state of the main automaton.
+Public signs of states and HMI data are generated from the agreed calculation phase so that the consumer does not receive a new state number with old bits. The simulator forms a reaction through feedback signals, rather than forcibly establishing a successful state of the main state machine.
 
 ## Verification and methodical basis
 

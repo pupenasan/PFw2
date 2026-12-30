@@ -20,7 +20,7 @@ Table 1. Interface `PATH_CAN_ALLOCATE`.
 
 | Direction | The argument | type |
 | --- | --- | --- |
-| Entrance | `OWNER_ID` | `UINT` |
+| Input | `OWNER_ID` | `UINT` |
 | IN_OUT | `PATH` | `PATH_CFG` |
 
 Nominal result: `BOOL`. The content and applicability of the result is explained below; `IN_OUT` means change of transferred data.
@@ -33,7 +33,7 @@ TRUE is returned for non-zero OWNER_ID when PATH.OWNER_ID=0 or equal to requeste
 
 OWNER_ID stands for ROUTE.ID, not the phase number. Prior to the inspection, the service of the allocation period must be completed; an expired non-zero owner will otherwise still appear busy. After verification, the actual result of the allocation must still be verified.
 
-## An example of implementation
+## Implementation example
 
 The example reproduces the corresponding mechanism of the proven basis of Machine Expert. Comments shortened, design of ST agreed; technological names in adapted fragments are conditional. This text is not a compilation or execution protocol. Dependencies on types and services must be provided by the application.
 

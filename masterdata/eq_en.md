@@ -6,7 +6,7 @@
 
 > **Deferred.** Final agreement on [the scope of master data and generation](README_EN.md) is pending.
 
-Table table represents specific equipment objects. One line connects the technological designation of the object with its engineering name, description and type. Additional information may describe the property's ownership, characteristics, equipment, and documentation.
+The table represents specific equipment objects. One line connects the technological designation of the object with its engineering name, description and type. Additional information may describe the property's ownership, characteristics, equipment, and documentation.
 
 ## Mandatory fields
 

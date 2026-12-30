@@ -117,7 +117,7 @@ IF EQC.ALM.AL3 AND NOT albad_prev THEN
 END_IF
 ```
 
-The equipment model supplies `MACHCORE`; PLC services supply `PLC_CFG` and the global `SYS.PLCCFG`. Call the handler after calculating equipment states in the same main cycle that begins with `PLCFN`. PLC data examples and call order are in the [PLCFN description](plcfn_en.md).
+The equipment model supplies `MACHCORE`; PLC services supply `PLC_CFG` and the global `SYS.PLCCFG`. Call the handler after calculating equipment states in the same main cycle that begins with `PLCFN`. PLC data examples and call order are in the [PLCFN description](plcfn_example_en.md).
 
 ## Testing
 
@@ -127,7 +127,7 @@ Initial conditions, actions and expected results are in the [separate EQ_TO_PLCS
 
 ## Current implementation limits
 
-- The handler only accumulates data; `PLCFN` clears and publishes it.
+- The previous parameterized `PLCFN` block publishes and clears accumulators. The contract assigns this work to `TASKFN`.
 - A new event is activation of a group, not each individual bit within an already active group.
 - This algorithm does not collect `ALDIS`, `SMLALL` or sound-signalling requests.
 - The hardcoded `SYS.PLCCFG` binding requires adaptation for separate tasks or `AREA` regions. Creating another handler instance alone does not implement that extension. In multitask mode, pass the `PLC_CFG` instance of the task running the equipment handler explicitly as a parameter to `EQ_TO_PLCSTAT`.
