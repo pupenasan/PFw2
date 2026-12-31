@@ -6,6 +6,7 @@
 
 This directory holds concrete procedures, test artifacts and actual verification results for the [Control Expert package](../README_EN.md). Shared criteria and platform-independent scenarios remain in the [general testing section](../../../tests/README_EN.md).
 
+- [TASKFN, PLCFN and T1/T2 acceptance](acceptance_en.md) — new scenarios CE01–CE05. The remaining material describes the previous bench.
 - [Environment](control_expert_environment_en.md) — setup, compilation, local simulator, OPC UA and actual results within recorded limits.
 - [PLCFN testing](plcfn_control_expert_en.md) — platform plan and implementation approach; shared contract plan: [PLCFN](../../../tests/plcfn_en.md).
 - [Test agent](plcfn_agent/README_EN.md) — ST sections, import, runners and client checks.

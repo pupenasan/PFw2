@@ -8,7 +8,7 @@
 
 Agreed objects, interfaces and design data receive programmatic and operator representation.
 
-**Status: working structure. [Machine Expert](../platforms/machine-expert/README_EN.md) is the first platform selected for reproducing the shared example; its self-contained package and imports are still in preparation.**
+The original package draws on [Machine Expert](../platforms/machine-expert/README_EN.md). The [Control Expert plan](../platforms/control-expert/plan_en.md) covers verification of the updated core on this plant.
 
 ## Input data
 

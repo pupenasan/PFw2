@@ -61,6 +61,6 @@ The diagram shows the physical ingredient paths. The current model can test rout
 
 ## Limits of the current description
 
-[Machine Expert](../platforms/machine-expert/README_EN.md) is the first reproduction platform; the process task remains shared across platforms. Physical I/O, all software-object names and operator-screen scope still need clarification. The recipe fields are set above; the permissible limits of their values ​​have yet to be defined. The installation description alone does not mean ready classification of tanks and dispensers as CM or EM. For this we use [model Equipment PFw](../general/equipment_hierarchy_EN.md) and consider their duties in [example models](02_equipment_model_en.md).
+The original package draws on [Machine Expert](../platforms/machine-expert/README_EN.md). The [Control Expert plan](../platforms/control-expert/plan_en.md) covers verification of the updated core on this plant. Physical I/O, all software-object names and operator-screen scope still need clarification. The recipe fields are set above; the permissible limits of their values ​​have yet to be defined. The installation description alone does not mean ready classification of tanks and dispensers as CM or EM. For this we use [model Equipment PFw](../general/equipment_hierarchy_EN.md) and consider their duties in [example models](02_equipment_model_en.md).
 
 The next job is [analysis of the task and formation of requirements](01_requirements_en.md).

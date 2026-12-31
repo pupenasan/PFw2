@@ -65,7 +65,7 @@ The [overview of models and software elements](general/models_working_EN.md) exp
 ### Implementation and verification
 
 - [Masterdata representation](masterdata/README_EN.md)—the agreed list of worksheets and gradual definition of required fields and relationships.
-- [Platform implementations](platforms/README_EN.md)—libraries and examples for individual environments; [Control Expert](platforms/control-expert/README_EN.md) contains tasks for the base library and three simple LVL2 types.
+- [Platform implementations](platforms/README_EN.md) · [Getting started with Control Expert and T1/T2](platforms/control-expert/plan_en.md).
 - [Verification](tests/README_EN.md)—testing rules, component test plans, procedures, acceptance criteria, and test-code examples.
 
 ### External models and integration

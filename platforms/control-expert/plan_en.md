@@ -1,19 +1,29 @@
-# PFw2 implementation plan on Control Expert
+# Implementing PFw2 in Control Expert
 
 [English](plan_en.md) | [Українська](plan_uk.md)
 
+## Starting point
 
+The target is a reproducible [T1/T2 demonstration](demo_en.md) in Control Expert 16.4 for M580 BME P58 3040 / 04.60 on the local simulator. Use the [platform decisions](implementation_en.md) with the [core contract](../../runtime/plcfn_en.md). The contract takes precedence over older exports. Check the [artifact inventory](artifacts_en.md) before reusing files.
 
+**First assignment for a new agent.** Create a minimal PFw2 project with MAST and one area. Prepare the DDTs, coordinator section, task DFB and a probe object with a known area contribution. Trace one command and one snapshot using [CE01](tests/acceptance_en.md). Keep new sources separate from existing exports. Deliver a reproducible import, build log and observed values by scan. This verifies only the first integration step.
 
-The agreed direction of work from 2026-11-25. The Control Expert project is called **PFw2**. The agent performs implementation, compilation and tests on a virtual machine; the Control Expert editor with the working project must be visible to the author. We work in iterations: implementation → compilation → runtime check → fixation of the result.
+## Prerequisites
 
-1. **Environment preparation — performed 2026-11-25.** Project `PFw2` already created by the author was used; the author has enabled Data dictionary. Checked VM, Control Expert 16.4, engineering MCP, compilation (0 errors, 0 warnings), transfer to local simulator, RUN and reading via OPC UA MCP. The author confirmed the visibility of the editor. [Inspection protocol and limits](tests/control_expert_environment_en.md). Test records through OPC UA have not yet been tested; a separate list of allowed test variables is required before the relevant scenarios.
-2. **Platform Solutions - Fixed 2026-11-25.** [Implementation description](implementation_en.md): DDT/DFB, result via output, object memory, initial time adapter, order MAST and component import files. Compilation and runtime verification of the components themselves belong to the following stages; the accuracy of the time adapter has not yet been confirmed.
-3. **PLCFN - Started.** Created [DDT, shell DFB and instance](src/README_EN.md); import and compilation checked 2026-11-25. The service algorithm has not yet been implemented. Next, implement services and check startup, restart, pulses, counters, diagnostics, and overflow.
-4. **LVL1.** Sequentially implement discrete, analog and numerical variables with common dependencies; check quality, filters, scaling, forcing and dummy.
-5. **Common components of LVL2.** Implement kernel, state machine, commands, ACK, signal representation and aggregation PLC.
-6. **Parametric and service exchange.** Check addressing, read/write, checksum and rejection of incorrect requests.
-7. **Examples LVL2.** Discrete valve, control valve, agitator drive; normal modes, failures and recoveries.
-8. **Library Kit.** Check import into clean project, integration and prepare deployment instructions.
+- Read the [PFw2 skill](../../codex-skills/pfw2-development/SKILL.md) and [Control Expert reference](../../codex-skills/pfw2-development/references/example-control-expert.md). The repository is sufficient for design and ST drafting without private projects or chat history.
+- For automated engineering, provide the separate `control-expert` skill and Control Expert MCP/UDE. Remote operation also needs configured access and the `virtual-machine-access` skill. Manual import and full builds can use the Control Expert editor. Keep the VM editor visible to the developer.
+- Execution needs Control Expert, the simulator and a project with Data dictionary enabled. For symbolic exchange configure OPC UA and a local client following the [environment checks](tests/control_expert_environment_en.md). Recheck connectivity. Keep endpoints, keys and credentials outside Git.
+- Work on a project copy. Verify the local simulator target before transfer. Without a bench, prepare sources and check file structure. Record compilation and runtime as unverified.
 
-Code, import files, and platform descriptions are placed in this directory. Detailed procedures and protocols — in [tests](../../tests/README_EN.md). Machine addresses, local paths, sessions, and work records remain in the non-public local context of the project. Separately, we fix the compilation, actually executed runtime tests and unresolved limitations.
+## Work sequence and completion criteria
+
+1. **Exchange and context.** Complete the first assignment above. Pass CE01 and reproduce the import without the previous library.
+2. **Task and area services.** Implement timing, first scan, diagnostics, commands, aggregation and acknowledgment. Run [core checks](../../tests/plcfn_en.md) and CE02. Verify that counts do not accumulate twice.
+3. **LVL1.** Connect simulated signals, discrete and analog I/O and numeric variables. Check quality, scaling, forcing and simulation using the [LVL1 plan](../../tests/lvl1_en.md).
+4. **LVL2.** Implement shared handlers, valves and the drive. Check [common behavior](../../tests/lvl2_common_en.md), independence of two instances, feedback, faults and recovery. Test parameter exchange and signal inspection separately against the [library scope](README_EN.md).
+5. **T1/T2 integration.** Connect the simulator, equipment and application sequence. Run CE03–CE04. Record assumptions made for the model. Recipe automation and generic routing remain deferred.
+6. **Reproducible deployment.** Preserve components, import order, task configuration and dependency versions. Run CE05 in a clean project. Add a report to [platform tests](tests/README_EN.md).
+
+### Multitasking considerations
+
+**Untested.** After single-task validation, check multiple contexts, inter-task exchange and multiple areas separately. A FAST clock alone does not exercise this architecture.

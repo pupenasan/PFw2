@@ -77,7 +77,7 @@ PFw2 означує спільні поняття, контракти та пр�
 
 ## Платформні матеріали
 
-- [Control Expert](control-expert/README.md) — завдання на розроблення базової бібліотеки та простих прикладів LVL2.
+- [Control Expert](control-expert/README.md) — [план реалізації нового ядра й T1/T2](control-expert/plan_uk.md).
 - [Machine Expert](machine-expert/README.md) — виділена бібліотека 0.1.0: 23 DUT, 23 POU та SYS, цілісний імпорт і читабельні ST. Статичні перевірки виконано; IDE/runtime ще не перевірені.
 
 Правила для агентів: [пакети імплементації](../codex-skills/pfw2-development/references/implementation-packages.md).

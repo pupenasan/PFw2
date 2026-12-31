@@ -10,7 +10,7 @@
 
 From 2026-11-25, a shell DFB `PLCFN` is created with two parameters IN_OUT: `PLC : PLC_CFG`, `PLCHMI : PLC_HMI`. The service algorithm has not yet been implemented. Added its instance `PFW_PLCFN` and call to `MAST → PFw2_Main`.
 
-Data types migrated from current [description PLCFN](../../../runtime/plcfn_en.md): `PLC_STA`, `PLC_ALM1`, `PLS`, `PLC_CFG`, `PLC_HMI`. Their presence does not mean that all fields are processed.
+The types `PLC_STA`, `PLC_ALM1`, `PLS`, `PLC_CFG` and `PLC_HMI` reproduce the old interface. For the new core see the [inventory](../artifacts_en.md) and [plan](../plan_en.md).
 
 ## Import
 

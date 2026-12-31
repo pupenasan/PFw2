@@ -8,7 +8,7 @@
 
 This catalog will develop a set of PFw2 library components for Control Expert and an example of their application on an installation with T1/T2 tanks and D1/D2 dispensers.
 
-**Status from 2026-11-25: development started.** Stand checked; [shell PLCFN with DDT and instance](src/README_EN.md) imported and compiled. The library algorithms and their runtime checks have not yet been performed. The following names indicate the components to adapt; specific interfaces are worked out at implementation time.
+**Start here** → [Plan and first assignment](plan_en.md) · [Platform decisions](implementation_en.md) · [Artifact status](artifacts_en.md) · [T1/T2](demo_en.md) · [Acceptance](tests/acceptance_en.md)
 
 ## The planned structure of the base library
 
@@ -16,7 +16,7 @@ Sequence of implementation and checks — [work plan](plan_en.md). The name of t
 
 Representation of data and handlers, time services, execution order and library format — [platform solutions](implementation_en.md).
 
-1. PLC services: `PLC_CFG`, `PLC_HMI`, `PLC_STA`, `PLC_ALM1`, `PLS`, `PLCFN` and platform provision of time data and execution diagnostics.
+1. Task and PLC services. `TASKFN` serves `TASK_CFG` and `TASK_HMI`. The `PLCFN` coordinator exchanges data with external `PLC_HMI`. Start with one `AREA[0]`.
 2. Common components of LVL1: `VAR_STA`, `VARHMI`, `VARSTA_TO_HMI`, `SCALEIN`, `SCALEOUT`, `A_FLTR`.
 3. LVL1 types and handlers: `DIVAR/DIFN`, `DQVAR/DQFN`, `AIVAR/AIFN`, `AQVAR/AQFN`, `WIVAR/WIFN`, `WQVAR/WQFN`, `DWIVAR/DWIFN`.
 4. LVL2 Common Core: `EQ_STA`, `EQ_CMD`, `EQ_ALM`, `MACHCORE`, `MachEngFN`.
@@ -25,7 +25,7 @@ Representation of data and handlers, time services, execution order and library 
 7. Signal Service Review: Selection and Publication `VARHMI`; the specific mechanism and necessity of `DYNVARREC/DYNVARREQUEST` still need to be agreed.
 8. Integration Pattern: Instances, Initialization, Execution Order, I/O Static Binding, Quality Passing, and an example of the named Device interface type.
 
-This is the working composition of a specific platform set, not the final definition of the mandatory core of all PFw2 implementations. Basic descriptions: [PLCFN](../../runtime/plcfn_en.md), [LVL1](../../cm/lvl1_en.md), [LVL2](../../cm/lvl2_en.md), [parameter exchange](../../general/bufer_EN.md), [Device](../../general/device_model_EN.md).
+This is the working composition of a specific platform set, not the final definition of the mandatory core of all PFw2 implementations. Basic descriptions: [TASKFN / PLCFN](../../runtime/plcfn_en.md), [LVL1](../../cm/lvl1_en.md), [LVL2](../../cm/lvl2_en.md), [parameter exchange](../../general/bufer_EN.md), [Device](../../general/device_model_EN.md).
 
 ## Simple mechanisms LVL2 for example
 
@@ -41,6 +41,6 @@ Historical sources: [manual deployment](https://github.com/pupenasan/PACFramewor
 
 ## The result of development
 
-Working document of the automation of checks — [implementation of PLCFN tests](tests/plcfn_control_expert_en.md). Each test is agreed and implemented separately; the proposed scheme is not yet a ready-made test set.
+The previous [test agent](tests/plcfn_agent/README_EN.md) targets the old block. See the [acceptance plan](tests/acceptance_en.md) for the new contract.
 
 Prepare an imported library kit, a minimal test project, and manual and automated deployment instructions. Keep concrete plans, procedures, test code and results in [Control Expert tests](tests/README_EN.md), with shared criteria in [tests](../../tests/README_EN.md); leave navigation here. Confirm readiness with actual checks for the selected Control Expert version and target PLC/emulator.

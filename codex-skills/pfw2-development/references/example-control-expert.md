@@ -2,17 +2,17 @@
 
 ## Scope and documentation
 
-This reference describes the initial PFw2 adaptation for Control Expert 16.4 / M580. Its platform choices do not change portable PFw2 contracts or establish compatibility with other controller families and versions.
+Use Control Expert 16.4, M580 BME P58 3040 / 04.60 and the local simulator for the new T1/T2 verification work. Keep Machine Expert as the source for the original package. These are platform decisions.
 
-The documentation repository maintains the [platform decisions](https://github.com/pupenasan/PFw2/blob/main/platforms/control-expert/implementation_uk.md), [implementation plan](https://github.com/pupenasan/PFw2/blob/main/platforms/control-expert/plan_uk.md) and [package overview](https://github.com/pupenasan/PFw2/blob/main/platforms/control-expert/README.md). Use the relevant artifact instructions before importing a component; distinguish prepared source files, compiled components and runtime evidence.
+Start with the [implementation plan](https://github.com/pupenasan/PFw2/blob/main/platforms/control-expert/plan_en.md). In a checkout use the local files in `platforms/control-expert/`: `implementation_en.md`, `artifacts_en.md`, `demo_en.md` and `tests/acceptance_en.md`. Follow `runtime/plcfn_en.md` over older exports. The external control-expert skill and MCP/UDE support automated engineering. Remote access and OPC UA configuration stay local. Without a bench report only offline checks.
 
 ## Data, handlers and execution
 
 - Use native DDT for object and exchange data. Preserve signedness, widths, array bounds, CFG/HMI separation and object identity semantics; `DWIVAR.V` carries DINT.
 - Implement handlers as ST DFBs. Adapt function-style return values to an explicit `RESULT` output when needed; call the DFB as a statement. Do not treat unassigned legacy BOOL returns as operation acknowledgements. Built-in functions remain available without custom EFB development.
 - A reusable DFB may sequentially handle several objects only with per-object state, timing and history in the corresponding external data. Initialize scratch values and outputs on every relevant call path. PLCFN has a dedicated MAST service instance.
-- Pass execution context explicitly to reusable handlers. The initial adaptation has one MAST equipment context; it is not an isolated multi-task/AREA implementation.
-- MAST order: PLCFN publishes previous aggregation and clears accumulators; initialize on SCN1; acquire inputs/quality and process input LVL1; form application requests; run LVL2 and current aggregation; process output LVL1 and publish outputs. ACK to an already processed input LVL1 is consumed on its next invocation. Define latency explicitly.
+- Start with a single MAST context, TASK_CFG.ID = 0, one default AREA[0], and separate TASK_HMI and PLC_HMI instances. Use AREA_CFG in TASK_CFG and AREA_HMI in both interfaces. Count alarms by area. Pass the local context explicitly.
+- First implement CE01. Run parameterless PLCFN (proposed MAST ST section) before the task-specific TASKFN DFB. PLCFN copies the last completed snapshot out and commands in. TASKFN accepts commands, updates time and diagnostics, publishes local statistics and clears accumulators. Initialize on SCN1, process inputs, application requests, equipment and outputs. Contributions in scan k reach TASK_HMI in k+1 and PLC_HMI in k+2. Multiple areas and multitasking require separate verification.
 - Begin with symbolic OPC UA access and Data dictionary. Do not assume memory overlays or inherit fixed `%MW` addresses from older examples.
 - Keep native per-component `.xdd`/`.xdb`/`.xst` sources and later assemble an aggregate `lib.xst`. Project hardware, security settings and instance lists are outside the reusable library. Preserve native protected settings when choosing an export/import workflow.
 
@@ -20,17 +20,17 @@ The discrete valve, modulating valve and mixer drive are example types in this p
 
 ## Time adapter and artifact status
 
-The initial time adapter uses one FAST owner to increment a private UDINT clock by a configured 5 ms period with explicit rollover handling. PLCFN snapshots it into TQMS once per MAST pass. MAST initialization must not reset FAST-owned time. This is nominal-period integration, not a proven accurate clock. Availability, missed activations, restart behavior, rollover and error require verification against an independent reference. Calendar conversion and MAST diagnostics are separate platform services.
+The old FAST clock is a candidate time source. Verify its nominal 5 ms period, rollover, drift and restart behavior. TASKFN updates TASK_CFG.TQMS on every task call. A FAST helper does not validate multiple independent equipment tasks.
 
-The [PLCFN scaffold](https://github.com/pupenasan/PFw2/blob/main/platforms/control-expert/src/README.md), version 0.01, was imported and compiled with zero errors/warnings. That result validates the five DDTs, DFB interface, instance and MAST binding only; the scaffold does not implement service behavior.
+**Historical evidence only.** The [PLCFN scaffold](https://github.com/pupenasan/PFw2/blob/main/platforms/control-expert/src/README.md), version 0.01, was imported and compiled with zero errors/warnings. That result validates the five DDTs, DFB interface, instance and MAST binding only; the scaffold does not implement service behavior.
 
 The [version 0.02 import package](https://github.com/pupenasan/PFw2/blob/main/platforms/control-expert/import/README.md) contains an initial algorithm and FAST integration. Its compilation and runtime validation are not established by the scaffold build or the command-test result below. Its interval pulses and counters use elapsed TQMS; `NOWns` is zero because calendar resolution is one second, and task maximum follows the system MAST maximum.
 
-That import still detects calendar hour/day changes, including RTC corrections. The agreed contract permits one `NEWHR`/`NEWDAY` pulse within the first calendar minute of the corresponding period; combining `P60S` with zero calendar minute or hour/minute conditions is the agreed simplification. The import has not yet been updated to that decision. Keep artifact behavior separate from the [PLCFN contract](https://github.com/pupenasan/PFw2/blob/main/runtime/plcfn_uk.md).
+The old import still detects calendar hour/day changes, including RTC corrections. The agreed contract permits one `NEWHR`/`NEWDAY` pulse within the first calendar minute of the corresponding period; combining `P60S` with zero calendar minute or hour/minute conditions is the agreed simplification. The import has not yet been updated to that decision. Keep artifact behavior separate from the [PLCFN contract](https://github.com/pupenasan/PFw2/blob/main/runtime/plcfn_uk.md).
 
-## PLCFN test integration
+## Previous PLCFN test integration
 
-The current test-agent design attaches one `PLCFN_TEST_AGENT` DFB to the application, called at BEGIN before PLCFN and END after application/aggregation. It makes no extra PLCFN invocation. `PLC`, `HMI`, `CTRL` and `REPORT` are INOUT, including the deliberate writes of active tests. Each test has its own internal ST section; common sections handle requests, phase order and report publication. An isolated PLCFN instance is needed only where the particular scenario requires one, such as testing the first invocation of a fresh instance. Restarting a runner does not reset private DFB memory or imply a production Reset input.
+The earlier test-agent design attaches one `PLCFN_TEST_AGENT` DFB to the application, called at BEGIN before PLCFN and END after application/aggregation. It makes no extra PLCFN invocation. `PLC`, `HMI`, `CTRL` and `REPORT` are INOUT, including the deliberate writes of active tests. Each test has its own internal ST section; common sections handle requests, phase order and report publication. An isolated PLCFN instance is needed only where the particular scenario requires one, such as testing the first invocation of a fresh instance. Restarting a runner does not reset private DFB memory or imply a production Reset input.
 
 The initial agent implements command transport, not a suite scheduler or equipment command execution. Its test code defaults to zero, which is rejected; `0001` and `7007` are also rejected. Select a neutral code after checking application consumers rather than adding a new framework command.
 

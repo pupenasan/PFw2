@@ -77,7 +77,7 @@ At this stage, define the package and its boundaries. Code extraction and the fi
 
 ## Platform materials
 
-- [Control Expert](control-expert/README_EN.md) — the task of developing the basic library and simple examples LVL2.
+- [Control Expert](control-expert/README_EN.md) — [new core and T1/T2 implementation plan](control-expert/plan_en.md).
 - [Machine Expert](machine-expert/README_EN.md) — extracted library 0.1.0: 23 DUTs, 23 POUs and SYS, whole import and readable ST. Offline checks passed; IDE/runtime unverified.
 
 Agent guidance: [implementation packages](../codex-skills/pfw2-development/references/implementation-packages.md).
