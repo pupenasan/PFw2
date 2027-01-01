@@ -45,7 +45,7 @@ In the simplified model, `16#2004` acknowledges alarms and resets latched alarm 
 
 IN_OUT EQCORE : MACHCORE; BOOL result is not assigned. Clears exactly SPD, NSTRT, NSTP, USTP, LSAH, LSAL, LSA4, CURHH, ZSAH, ZSAL, SNSR, LSH, PSA, BPS, FLWBLCK, HAL, NOPN, NCLS, NATSRT, NATSTP, UATS, then sets CMD.ACK TRUE.
 
-Does not clear group AL1/2/3, STA.BLCK, CURH or arbitrary type-specific alarm structures. Caller handles unblocking, additional latches and current-cause reevaluation. ACK is not START or a mode change. Deliver it with all intended EQCMD_TO_VAR calls before clearing; LVL1 may process it on its next invocation. Active faults can remain/reappear. Unblocking is a separate command. Acknowledgement alone does not clear the block. Codes `16#2007` and `16#7007` request local and broadcast unblocking respectively.
+Does not clear group AL1/2/3, STA.BLCK, CURH or arbitrary type-specific alarm structures. Caller handles unblocking, additional latches and current-cause reevaluation. ACK is not START or a mode change. Deliver it with all intended EQCMD_TO_VAR calls before clearing; LVL1 may process it on its next invocation. Active faults can remain/reappear. Unblocking is a separate command. Acknowledgement alone does not clear the block. `16#2007` requests local unblocking. Current broadcast unblocking uses relative-mask bit 2 of `16#7010..16#7017`, with `16#7014` requesting that action alone; acknowledgment requires its own bit 1. Code `16#7007` belongs only to the earlier implementation and is unsupported by the current contract.
 
 ## EQ_TO_PLCSTAT
 
@@ -53,7 +53,7 @@ Use [alarms-and-blocking.md](alarms-and-blocking.md) and the human component des
 
 Call once per object per aggregation pass, after computing current groups. TASKFN snapshots/clears the common accumulators; this helper does not. Group counters count equipment, not bits. A new cause inside an already active group is not a new group rising edge. Separate task/AREA contexts require adaptation of the global target. Do not duplicate the existing component documentation or its test plan.
 
-Accepted extension pending implementation: also OR EQC.STA.DSBL into the context's TASK_CFG.AREA[AREAID].STA.DSBL. TASKFN publishes that aggregate at packed state bit 3 and clears it for the next sweep. DSBL indicates real LVL1 variables excluded from equipment logic, not individually disabled alarms; it replaces the legacy PLC ALDIS field. The checked helper body above does not yet perform this contribution. See alarms-and-blocking.md for participation semantics and the distinction from VAR_STA.DISAL.
+Accepted extension pending implementation: also OR EQC.STA.DSBL into the context's TASK_CFG.AREA[AREAID].ACC.DSBL. TASKFN publishes that aggregate at packed state bit 1 and clears it for the next sweep. DSBL indicates real LVL1 variables excluded from equipment logic, not individually disabled alarms; it replaces the legacy PLC ALDIS field. The checked helper body above does not yet perform this contribution. See alarms-and-blocking.md for participation semantics and the distinction from VAR_STA.DISAL.
 
 ## EQ_BUF and parameter handling
 

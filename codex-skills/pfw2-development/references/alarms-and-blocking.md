@@ -2,7 +2,7 @@
 
 ## Signal participation and DSBL
 
-The accepted mechanism disables a real LVL1 variable's participation in equipment logic through ENBL=FALSE, rather than disabling an individual alarm. Exclude value/quality-dependent technological alarms and blocking from that variable while retaining independent causes and basic LVL1 processing. Equipment C.STA.DSBL is the OR of NOT ENBL over real, non-dummy signals. The general aggregation handler must OR equipment DSBL into TASK_CFG.AREA[AREAID].STA.DSBL; TASKFN publishes it at STA_PERM.3 / AREA_HMI.STA.3 and clears the accumulator for the next sweep. It is a service status, not an alarm or a new counter. Replace legacy PLC_STA.ALDIS with DSBL without shifting packed bit positions. The checked example still has ALDIS copy/clear with no TRUE producer, and EQ_TO_PLCSTAT lacks DSBL aggregation; these are pending adaptations, not proof of implemented behavior. VAR_TO_EQSTAIO's unconditional ALBADL contribution also needs integration verification; do not hide it behind the new contract. VAR_STA.DISAL is not removed or renamed by this decision.
+The accepted mechanism disables a real LVL1 variable's participation in equipment logic through ENBL=FALSE, rather than disabling an individual alarm. Exclude value/quality-dependent technological alarms and blocking from that variable while retaining independent causes and basic LVL1 processing. Equipment C.STA.DSBL is the OR of NOT ENBL over real, non-dummy signals. The general aggregation handler must OR equipment DSBL into TASK_CFG.AREA[AREAID].ACC.DSBL; TASKFN publishes it at AREA_HMI.STA.1 and clears the accumulator for the next sweep. It is a service status, not an alarm or a new counter. Replace legacy PLC_STA.ALDIS with DSBL using bit 1 of AREA_HMI.STA. The checked example still has ALDIS copy/clear with no TRUE producer, and EQ_TO_PLCSTAT lacks DSBL aggregation; these are pending adaptations, not proof of implemented behavior. VAR_TO_EQSTAIO's unconditional ALBADL contribution also needs integration verification; do not hide it behind the new contract. VAR_STA.DISAL is not removed or renamed by this decision.
 
 Technological alarms belong to LVL2 and above. LVL1 carries signal/channel quality such as `ALBAD` and may latch diagnostic evidence such as `ALBADL` if the project uses that pattern.
 
@@ -48,11 +48,11 @@ as an analogue of local:
 EQHMI.CMD = 16#2007
 ```
 
-In the implementation example the unblock branch also calls `EQALM_ACK`. The caller clears `EQCFG.C.STA.BLCK` and handles additional latches. Broadcast unblocking must not start or stop equipment or change `MAN/AUTO` mode.
+In the earlier implementation example the unblock branch also calls `EQALM_ACK`. In the new broadcast group, do not infer acknowledgment from unblocking: execute acknowledgment only for relative-mask bit 1 and unblocking only for bit 2. The caller clears `EQCFG.C.STA.BLCK` and handles additional latches. Broadcast unblocking must not start or stop equipment or change `MAN/AUTO` mode.
 
 ## PLC siren
 
-In the current simplified model, PLC-wide alarm acknowledgement also clears the siren requests `BELLALM`, `BELLWRN` and `BELLBAD`. Command `16#0001` silences the siren independently without acknowledging alarms. Local and group unblocking leave PLC-wide siren requests unchanged. After a reset, a new `NWALM`, `NWWRN` or `NWBAD` event sets the corresponding request again. Projects may separate alarm acknowledgement from silencing the siren. In that case, PLC-wide acknowledgement leaves the siren requests unchanged. The example combines PLC-wide acknowledgement with unblocking. `PLCFN` checks `16#0001` and PLC-wide `16#7007` for siren reset.
+The current TASKFN/AREAFN contract uses `16#7010..16#7017`. Relative-mask bit 0 requests silence from the signaling consumer, bit 1 requests equipment acknowledgment and bit 2 unblocking. These actions are independent: 7011 silences, 7012 acknowledges, 7014 unblocks, and combinations request only their selected actions. The signaling consumer clears sound requests before applying NWALM/NWWRN/NWBAD, so a new event wins over a simultaneous reset. Codes 0001 and 7007 are historical and unsupported; no compatibility aliases are required. The earlier code shown above is source evidence, not a template for current command decoding.
 
 ## PLC Aggregation
 
@@ -64,7 +64,7 @@ In the implementation example, CM LVL1 does not update PLC statistics directly. 
 
 When two CM LVL2 objects use one CM LVL1 variable, only its owner includes `STA.ALBADL` in its `ALM.AL3` group. The other CM LVL2 may use signal quality in its logic without counting the same fault again in `CNTBAD`.
 
-Aggregate a shared equipment alarm in every unit it affects, regardless of current allocation. For example, if an `AL1` alarm on pump P1 affects Unit1 and Unit2, both units have `STA.ALM = TRUE`. P1 contributes one to `TASK_CFG.AREA[AREAID].CNTALM` in the pump’s own area. Neither unit adds the pump alarm to its own alarm groups.
+Aggregate a shared equipment alarm in every unit it affects, regardless of current allocation. For example, if an `AL1` alarm on pump P1 affects Unit1 and Unit2, both units have `STA.ALM = TRUE`. P1 contributes one to `TASK_CFG.AREA[AREAID].ACC.CNTALM` in the pump’s own area. Neither unit adds the pump alarm to its own alarm groups.
 
 When debugging unexplained counts, inspect where `EQ_TO_PLCSTAT` is called and whether previous/current alarm values are captured before the intended resets.
 

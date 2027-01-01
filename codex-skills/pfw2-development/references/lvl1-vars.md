@@ -42,7 +42,7 @@ LVL1 functions should process variables fully for commissioning/debug even when 
 
 `STA.ENBL` means the owning LVL2 object uses the variable in technological logic. It must not automatically disable basic LVL1 processing.
 
-Disabling means removing the real LVL1 variable's participation in equipment logic, not disabling an individual alarm. Its value/quality must not contribute dependent technological alarms or blocking; independent causes remain valid and raw LVL1 processing/diagnostics continue. Real NOT ENBL signals contribute equipment C.STA.DSBL; dummy signals do not. Aggregate this state into TASK_CFG.AREA[AREAID].STA.DSBL, replacing the legacy ALDIS concept/name at PLC level. This decision does not remove or rename the separately used VAR_STA.DISAL field.
+Disabling means removing the real LVL1 variable's participation in equipment logic, not disabling an individual alarm. Its value/quality must not contribute dependent technological alarms or blocking; independent causes remain valid and raw LVL1 processing/diagnostics continue. Real NOT ENBL signals contribute equipment C.STA.DSBL; dummy signals do not. Aggregate this state into TASK_CFG.AREA[AREAID].ACC.DSBL, replacing the legacy ALDIS concept/name at PLC level. This decision does not remove or rename the separately used VAR_STA.DISAL field.
 
 The owner sets STA.ENBL for the entire LVL1 instance. When FALSE, every consumer including the owner must exclude its value and quality from process logic. Enforce this in project-specific application code, without adding a library access gate or per-consumer ENBL flags. Preserve basic processing and service diagnostics.
 

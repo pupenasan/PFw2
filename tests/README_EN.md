@@ -24,7 +24,8 @@ This folder holds shared verification plans, acceptance criteria and platform-in
 
 - [CM LVL1](lvl1_en.md) — seven variable types, quality, modes, scaling, time processing, outputs and service representation.
 
-- [TASKFN and PLCFN](plcfn_en.md) — task timing, commands, snapshots and external publication.
+- [TASKFN](taskfn_en.md) — TFN scenarios: task context, timing services, commands and local area snapshots.
+- [PLCFN coordinator](plcfn_en.md) — PFN scenarios: external publication and command distribution; RTI: interaction with TASKFN and scan order.
 - [Legacy PLCFN test review](plcfn_legacy_review_en.md) — all 10 old checks, platform sources, completeness, defects and migration decisions.
 - [PLCFN test implementation for Control Expert](../platforms/control-expert/tests/plcfn_control_expert_en.md) — working document for discussing each test; [agent and import](../platforms/control-expert/tests/plcfn_agent/README_EN.md), [first live command-transport PASS](../platforms/control-expert/tests/plcfn_agent/validation_en.md) through a direct Python OPC UA client in the author's corrected project. A complete export of these corrections has not yet been reconciled.
 - [EQ_TO_PLCSTAT](eq_to_plcstat_en.md) — area contributions and interaction with TASKFN and PLCFN.

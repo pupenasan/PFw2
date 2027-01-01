@@ -97,6 +97,14 @@ LVL2 represents complete control objects: motors, pumps, valves, control loops, 
 
 The required LVL2 types are defined by the application's needs. The model does not require a single fixed catalog of classes for all production systems. Rules for constructing software elements are provided in [the PFw2 guide](../guide/README_EN.md).
 
+### Service boxes and control cabinets
+
+An object describing a separate service box or control cabinet may be represented as CM LVL2 with its own functions, state, interface and LVL1 signals. It need not be a process mechanism: it may service power monitoring, service buttons and audible/visual signaling.
+
+For audible/visual signaling, distinguish requests from actuator-output control. Equipment, procedures and framework services generate requests; the cabinet object services its owned signals and outputs through its type interface. A verified example passes a siren command and sounding duration to the cabinet handler. This does not establish a universal sounding pattern, priority policy or set of indicator lights for all cabinets.
+
+Do not automatically equate a cabinet object with the PLC, the PLCCFG system context or the PLCFN coordinator. Hardware configuration belongs to the Device model; service-equipment functions and operator representation belong to the Equipment model.
+
 ### Technological variables (VARS)
 
 Technological variables represent signals that equipment objects use for control and monitoring. These may be measured quantities, state confirmations, or control commands. They form the lowest level of the Equipment model. In Figure 2, the valve represents a CM LVL2, while the open and closed limit signals and the solenoid opening command are its technological variables. The labels name the corresponding sensors and actuator; VARS represent their signals.
@@ -117,7 +125,7 @@ An `AREA` is an operator's zone of responsibility. Configure `N ≥ 1` areas. Th
 
 Assign an area explicitly at Unit level or above. A Unit without an assignment inherits its parent's area, for example from its Process Cell. An explicit zero selects the default even under a parent in another area. Without an inherited assignment the default is zero. All subordinate equipment inherits its owner's area. Each object belongs to exactly one area. A pump serving multiple units contributes only to its own area's counters. A CM LVL1 variable inherits the area of its sole owner, regardless of other consumers.
 
-`EQ_TO_PLCSTAT` counts each source once in `TASK_CFG.AREA[AREAID]`. The default area's alarm count, for example, is `TASK_CFG.AREA[0].CNTALM`. Publish each area's counters and states in `TASK_HMI.AREA[AREAID]` and then `PLC_HMI.AREA[AREAID]`. Each area processes its commands and generates its own `BELLALM`, `BELLWRN` and `BELLBAD` requests. The project maps requests to physical sounders.
+`EQ_TO_PLCSTAT` counts each source once in `TASK_CFG.AREA[AREAID]`. The default area's alarm count, for example, is `TASK_CFG.AREA[0].ACC.CNTALM`. Publish each area's counters and states in `TASK_HMI.AREA[AREAID]` and then `PLC_HMI.AREA[AREAID]`. The signaling consumer handles sound requests for its assigned areas and maps them to physical sounders.
 
 **Status.** AREA is part of the baseline design. Its operation has not yet been tested.
 
@@ -202,7 +210,7 @@ These positions apply to equipment summaries. Individual CM and PLC bit maps ret
 
 Record an alarm at its source. Use the aggregated `STA.ALM`, `STA.WRN` and `STA.BAD` flags of higher-level equipment exclusively for control logic and HMI display. Do not use these flags to register subordinate alarms again or to compile PLC statistics. A higher-level object that generates its own process alarm accounts for it in its own alarm group. See [EQ_TO_PLCSTAT](../runtime/eq_to_plcstat_en.md) for CM LVL1 fault accounting.
 
-Aggregate a shared equipment alarm in every unit it affects, regardless of current allocation. For example, if an `AL1` alarm on pump P1 affects Unit1 and Unit2, both units have `STA.ALM = TRUE`. P1 contributes one to `TASK_CFG.AREA[AREAID].CNTALM`. Neither unit adds the pump alarm to its own alarm groups.
+Aggregate a shared equipment alarm in every unit it affects, regardless of current allocation. For example, if an `AL1` alarm on pump P1 affects Unit1 and Unit2, both units have `STA.ALM = TRUE`. P1 contributes one to `TASK_CFG.AREA[AREAID].ACC.CNTALM`. Neither unit adds the pump alarm to its own alarm groups.
 
 ### Equipment group commands
 
@@ -212,7 +220,7 @@ Composite CM LVL2 objects, EMs, Units and Process Cells follow the same group co
 
 Acknowledgement `16#2004` and unblocking `16#2007` addressed to a composite object extend to the subordinates designated for each action. The same applies to separate reset `16#2005` if implemented. For example, acknowledging T1 includes alarms on its subordinate valves without unblocking them or affecting T2.
 
-For example, `16#7001` addressed to tank T1 applies to forcing on its subordinate equipment. Forcing on T2 equipment remains unchanged. Group unblocking with `16#7007` does not request a PLC-wide sound reset. See the [command catalog](CMD_EN.md) for codes and verification limits.
+For example, `16#7001` addressed to tank T1 applies to forcing on its subordinate equipment. Forcing on T2 equipment remains unchanged. Group unblocking with `16#7014` does not request a PLC-wide sound reset. See the [command catalog](CMD_EN.md) for codes and verification limits.
 
 ## Own status flags of EMs, Units and Process Cells
 

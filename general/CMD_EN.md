@@ -5,7 +5,6 @@
 SCADA/HMI normally writes `CMD` once. The consumer clears the field on acceptance. Other clients may overwrite a pending command. Check the target `STA` for the result. It cannot identify which client issued a command. PFw2 provides no built-in client arbitration.
 
 ## 16#0xxx universal commands
-- `16#0001` — silence the PLC siren without acknowledging alarms.
 - 16#0010: read configuration
 - 16#0011: Write configuration
 - 16#0012: write the default value
@@ -85,15 +84,27 @@ An incoming write can overwrite a pending command. Clearing a field indicates tr
 For a group command, use the interface of a composite CM LVL2, EM, Unit or Process Cell. Only [subordinate objects](equipment_hierarchy_EN.md#equipment-group-commands) designated for the action are recipients in that case.
 
 - `16#7001` — clear forcing for all recipients.
-- `16#7007` — unblock all recipients. Active blocking conditions continue to be evaluated.
 
-In the simplified model, PLC-wide alarm acknowledgement silences the siren. The example combines this action with PLC-wide unblocking `16#7007`. Local and group unblocking do not silence the PLC siren.
+In the current `16#7010..16#7017` group, acknowledgment, silencing and unblocking are independent actions. Set the corresponding bits to combine them; active blocking conditions continue to be evaluated.
 
-**Note.** Projects may separate alarm acknowledgement from silencing the siren. In that case, PLC-wide acknowledgement leaves the siren requests unchanged.
+Select combinations through the code: `16#7012` acknowledges without silencing, while `16#7013` acknowledges and silences. There is no implicit dependency between these actions.
 
 The codes come from the PLC command list. [PLCFN, section 6.1](../runtime/plcfn_en.md) describes the processing confirmed by inspection. Group delivery has not been verified.
 
 **Note.** The AREA design has not yet been tested.
+
+### CMDHMI independent-action group
+
+The agreed group `CMDHMI = BASE + ACTIONS` has three relative-mask bits: bit 0 silences the siren, bit 1 acknowledges alarms and bit 2 unblocks equipment. Eight masks cover every combination of these independent actions; removing forcing is outside this group. Decode task-wide and area commands separately before combining their action masks. The agreed offset is `BASE = 16#7010`, with the eight codes listed below. The group still requires implementation and validation. Earlier `16#0001` and `16#7007` are removed from the current contract and remain only in historical examples, without support or aliases in new handlers. See the [TASKFN, AREAFN and PLCFN contract](../runtime/plcfn_en.md#64-cmdhmi-groups-with-independent-actions) for details.
+
+- `16#7010` — Zero mask: no actions from this group.
+- `16#7011` — Silence without acknowledgment or unblocking.
+- `16#7012` — Acknowledge alarms without silencing or unblocking.
+- `16#7013` — Silence and acknowledge alarms.
+- `16#7014` — Unblock without silencing or acknowledgment.
+- `16#7015` — Silence and unblock.
+- `16#7016` — Acknowledge alarms and unblock.
+- `16#7017` — Silence, acknowledge alarms and unblock.
 
 ### Multitasking considerations
 

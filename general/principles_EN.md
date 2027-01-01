@@ -46,6 +46,8 @@ For example, a list of valves of the same type can drive the generation of PLC v
 
 ## 5. Run independently. Coordinate through data.
 
+Across all PFw2 components and platforms, generate each single-cycle pulse exclusively in the task that consumes it. Never pass the pulse itself between tasks. If several tasks need the same event, each generates its own pulse from shared data or a received event notification.
+
 Call each independent handler separately. Describe their interaction in terms of the data each reads and writes. Identify who updates each value and when.
 
 For example, a filling procedure sends an open command to the inlet valve. On its own call, the valve handler checks whether opening is permitted and updates the valve state. The procedure checks the result by reading that state. If the procedure runs first in the scan, it sees the updated state on its next call.

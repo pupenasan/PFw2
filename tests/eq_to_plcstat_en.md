@@ -4,7 +4,7 @@
 
 ## Addition: agreed DSBL aggregation
 
-OR `EQC.STA.DSBL` into `TASK_CFG.AREA[AREAID].STA.DSBL`. Test both traversal orders. A clear input must not cancel another contribution. Verify isolation of `AREA[0]` and `AREA[1]`, bit 3 in the local snapshot after `TASKFN`, external publication after the next `PLCFN` and a clear result after a pass without contributions. Dummy signals must not set DSBL. The earlier code does not yet implement this check.
+OR `EQC.STA.DSBL` into `TASK_CFG.AREA[AREAID].ACC.DSBL`. Test both traversal orders. A clear input must not cancel another contribution. Verify isolation of `AREA[0]` and `AREA[1]`, bit 1 in the local snapshot after `TASKFN`, external publication after the next `PLCFN` and a clear result after a pass without contributions. Dummy signals must not set DSBL. The earlier code does not yet implement this check.
 
 Purpose, interface and code are in the [EQ_TO_PLCSTAT description](../runtime/eq_to_plcstat_en.md). General rules are in [tests/README.md](README_EN.md).
 

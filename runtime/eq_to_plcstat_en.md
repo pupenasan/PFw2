@@ -11,13 +11,14 @@ The [PLC statistics description](plc_statistics_en.md) explains counters and com
 Overall-state collection consists of two related parts:
 
 - `EQ_TO_PLCSTAT` is called while processing each object and accumulates its contribution;
-- `TASKFN` snapshots and clears each area. `PLCFN` moves the completed local result to the external HMI interface on its next call.
+- `AREAFN` publishes local totals in `TASK_HMI.AREA[i]` and clears the six counters, `ACC.DSBL` and `ACC.EMCYSTP`.
+- When an event occurs set its `ACC.NW*` bit. Otherwise perform no write. Conditional assignment of TRUE avoids restoring a cleared bit after preemption. Only `PLCFN` collects and clears `ACC.NW*`, then sets the corresponding `RCV.NW*` in every task for the same area. At scan start `TASKFN` captures events from its own `RCV` in `STA`. Repeats before clearing merge. Two consecutive TRUE scans in `STA` mean two events. Events are absent from `PLCHMI`. See [task exchange rules](plcfn_en.md#distributing-events-across-tasks).
 
 The interface and code below illustrate the previous combined implementation.
 
 `EQ_TO_PLCSTAT` receives the equipment's `MACHCORE` and previous alarm-group values. It increments the corresponding `SYS.PLCCFG.CNT*` counters and sets new-alarm flags when a group changes from `FALSE` to `TRUE`.
 
-**Agreed extension.** OR `EQC.STA.DSBL` into `TASK_CFG.AREA[AREAID].STA.DSBL`. `TASKFN` publishes bit 3 and clears the accumulator. The example below still needs adaptation.
+**Agreed extension.** OR `EQC.STA.DSBL` into `TASK_CFG.AREA[AREAID].ACC.DSBL`. `TASKFN` publishes bit 1 and clears the accumulator. The example below still needs adaptation.
 
 Table 1. Purpose and place in the framework
 
@@ -48,9 +49,11 @@ When two CM LVL2 objects use one CM LVL1 variable, only its owner includes `STA.
 
 Run the statistics handler once per object per pass. Calling it again for the same object doubles its contribution.
 
-Aggregate a shared equipment alarm in every unit it affects, regardless of current allocation. For example, if an `AL1` alarm on pump P1 affects Unit1 and Unit2, both units have `STA.ALM = TRUE`. P1 contributes one to `TASK_CFG.AREA[AREAID].CNTALM`. Neither unit adds the pump alarm to its own alarm groups.
+Aggregate a shared equipment alarm in every unit it affects, regardless of current allocation. For example, if an `AL1` alarm on pump P1 affects Unit1 and Unit2, both units have `STA.ALM = TRUE`. P1 contributes one to `TASK_CFG.AREA[AREAID].ACC.CNTALM`. Neither unit adds the pump alarm to its own alarm groups.
 
 See [TASKFN and PLCFN](plcfn_en.md) for publication and the task context.
+
+Before each increment, `EQ_TO_PLCSTAT` checks the `UINT` limit and leaves `65535` unchanged. See the [statistics contract](plc_statistics_en.md) for saturation. The earlier example below lacks this check.
 
 ## Call example
 
@@ -127,7 +130,7 @@ Initial conditions, actions and expected results are in the [separate EQ_TO_PLCS
 
 ## Current implementation limits
 
-- The previous parameterized `PLCFN` block publishes and clears accumulators. The contract assigns this work to `TASKFN`.
+- The previous parameterized `PLCFN` block publishes and clears accumulators. Under the current contract `AREAFN` publishes local totals and `PLCFN` consumes and clears `ACC.NW*`.
 - A new event is activation of a group, not each individual bit within an already active group.
 - This algorithm does not collect `ALDIS`, `SMLALL` or sound-signalling requests.
 - The hardcoded `SYS.PLCCFG` binding requires adaptation for separate tasks or `AREA` regions. Creating another handler instance alone does not implement that extension. In multitask mode, pass the `PLC_CFG` instance of the task running the equipment handler explicitly as a parameter to `EQ_TO_PLCSTAT`.
@@ -141,7 +144,7 @@ An `AREA` is an operator's zone of responsibility. Configure `N ≥ 1` areas. Th
 
 Assign an area explicitly at Unit level or above. A Unit without an assignment inherits its parent's area, for example from its Process Cell. An explicit zero selects the default even under a parent in another area. Without an inherited assignment the default is zero. All subordinate equipment inherits its owner's area. Each object belongs to exactly one area. A pump serving multiple units contributes only to its own area's counters. A CM LVL1 variable inherits the area of its sole owner, regardless of other consumers.
 
-`EQ_TO_PLCSTAT` counts each source once in `TASK_CFG.AREA[AREAID]`. The default area's alarm count, for example, is `TASK_CFG.AREA[0].CNTALM`. Publish each area's counters and states in `TASK_HMI.AREA[AREAID]` and then `PLC_HMI.AREA[AREAID]`. Each area processes its commands and generates its own `BELLALM`, `BELLWRN` and `BELLBAD` requests. The project maps requests to physical sounders.
+`EQ_TO_PLCSTAT` counts each source once in `TASK_CFG.AREA[AREAID]`. The default area's alarm count, for example, is `TASK_CFG.AREA[0].ACC.CNTALM`. Publish each area's counters and states in `TASK_HMI.AREA[AREAID]` and then `PLC_HMI.AREA[AREAID]`. The signaling consumer handles sound requests for its assigned areas and maps them to physical sounders.
 
 **Status.** AREA is part of the baseline design. Its operation has not yet been tested.
 

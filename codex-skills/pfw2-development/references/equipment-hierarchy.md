@@ -30,6 +30,10 @@ PFw retains the ISA-88 Control Module (CM) interpretation for both **CM LVL2** a
 
 The old **CM LVL0** channel layer was removed; CM LVL1 and CM LVL2 remain. Nesting depth does not assign a new LVL. Aggregation alone does not make a composite CM an Equipment Module (EM); do not introduce a generic aggregation tier above LVL2. Keep EM/procedural-control semantics separate and verify a concrete object's control responsibility before classifying it.
 
+## Service boxes and control cabinets
+
+When the modeled object is a separate box or cabinet, represent its service functions as a CM LVL2 with owned LVL1 signals, state and interface. Such functions may include power monitoring, service buttons and audible/visual signaling; CM LVL2 is not restricted to process mechanisms. Distinguish framework/equipment signaling requests from the cabinet's actuator-output control. Passing a siren command and duration to the cabinet handler is a verified example, not a universal pattern or lamp configuration. Do not equate a cabinet object with the physical PLC, PLCCFG or PLCFN. Keep Device hardware configuration separate from the Equipment representation. The exact Equipment/HMI role of PLC itself remains under discussion; a separate PLCHMI equipment template does not alone settle it.
+
 ## Semantics and boundaries
 
 For deciding and justifying object boundaries, applying decomposition criteria and recording type/instance results, read [equipment-decomposition.md](equipment-decomposition.md).
@@ -64,9 +68,9 @@ For composite CM LVL2, EM, Unit and Process Cell, aggregate STA bits 0–7 in th
 
 Record an alarm at its source. Use the aggregated `STA.ALM`, `STA.WRN` and `STA.BAD` flags of higher-level equipment exclusively for control logic and HMI display. Do not use these flags to register subordinate alarms again or to compile PLC statistics. A higher-level object that generates its own process alarm accounts for it in its own alarm group. See [alarm accounting](alarms-and-blocking.md) for the CM LVL1 example.
 
-Aggregate a shared equipment alarm in every unit it affects, regardless of current allocation. For example, if an `AL1` alarm on pump P1 affects Unit1 and Unit2, both units have `STA.ALM = TRUE`. P1 contributes one to `TASK_CFG.AREA[AREAID].CNTALM` in the pump’s own area. Neither unit adds the pump alarm to its own alarm groups.
+Aggregate a shared equipment alarm in every unit it affects, regardless of current allocation. For example, if an `AL1` alarm on pump P1 affects Unit1 and Unit2, both units have `STA.ALM = TRUE`. P1 contributes one to `TASK_CFG.AREA[AREAID].ACC.CNTALM` in the pump’s own area. Neither unit adds the pump alarm to its own alarm groups.
 
-Group commands on composite CM LVL2, EM, Unit and Process Cell apply only to designated subordinate equipment. Define recipients, propagation depth and execution conditions per command. Use PLC broadcast meanings within the group: 16#7001 clears forcing and 16#7007 unblocks. Do not broadcast to the whole PLC or reset PLC-wide sound requests for a group action. Group delivery is unverified. Full-depth aggregation does not imply full-depth command propagation or procedural capability.
+Group commands on composite CM LVL2, EM, Unit and Process Cell apply only to designated subordinate equipment. Define recipients, propagation depth and execution conditions per command. Use PLC broadcast meanings within the group: 16#7001 clears forcing and 16#7014 unblocks. Do not broadcast to the whole PLC or reset PLC-wide sound requests for a group action. Group delivery is unverified. Full-depth aggregation does not imply full-depth command propagation or procedural capability.
 
 When a composite CM LVL2, EM, Unit or Process Cell receives `16#2004` (acknowledge), `16#2007` (unblock) or `16#2005` (separate reset, if implemented), propagate the action to subordinate equipment under the group command rules. The project specifies recipients, propagation depth and execution conditions for each action.
 

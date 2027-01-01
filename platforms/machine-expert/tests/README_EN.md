@@ -28,4 +28,6 @@ Table 1. Initial platform verification plan
 
 For each execution, add a concrete procedure and record source/import/data/tool revisions, IDE/runtime versions, conditions, expected/actual values and deviations. Creating files does not change Planned to PASS.
 
-Shared criteria: [PLCFN](../../../tests/plcfn_en.md), [LVL1](../../../tests/lvl1_en.md), [LVL2 helpers](../../../tests/lvl2_common_en.md), [aggregation](../../../tests/eq_to_plcstat_en.md), [plant model](../../../tests/simulation/plant_en.md). Do not duplicate shared detailed scenarios here.
+Shared criteria: [TASKFN](../../../tests/taskfn_en.md), [PLCFN](../../../tests/plcfn_en.md), [LVL1](../../../tests/lvl1_en.md), [LVL2 helpers](../../../tests/lvl2_common_en.md), [aggregation](../../../tests/eq_to_plcstat_en.md), [plant model](../../../tests/simulation/plant_en.md). Do not duplicate shared detailed scenarios here.
+
+[Historical TS_PLCFN example](plcfn_previous_example_en.md) is retained for the earlier parameterized block; it does not validate TFN, PFN or RTI scenarios.

@@ -1,212 +1,114 @@
-# Testing TASKFN and PLCFN
+# Platform-independent PLCFN coordinator tests
 
 [English](plcfn_en.md) | [Українська](plcfn_uk.md)
 
-The [TASKFN and PLCFN contract](../runtime/plcfn_en.md) describes responsibilities and data structures. This document contains verification plans and test code. General organization rules are in [tests/README.md](README_EN.md).
+## 1. Scope
 
-Platform-specific automation and result recording are discussed separately in [PLCFN for Control Expert](../platforms/control-expert/tests/plcfn_control_expert_en.md). That is a working proposal, not an executed-test report.
+Verify the new physical-PLC coordinator: a public project POU called as `PLCFN();`. Its configuration identifies local TASK_HMI structures, the external PLC_HMI and areas. It aggregates completed snapshots and delivers commands. It does not generate task pulses, initialize every task or clear local counters. It clears only accepted `ACC.NW*` bits in task accumulators.
 
-## 1. Conditions and verification tools
+Scenarios follow the [TASKFN/PLCFN contract](../runtime/plcfn_en.md), [statistics rules](../runtime/plc_statistics_en.md) and [TASKFN tests](taskfn_en.md). This plan replaces the mixed suite covering the old FB and new coordinator together. The [historical TS_PLCFN](../platforms/machine-expert/tests/plcfn_previous_example_en.md) is preserved separately.
 
-The method adapts PACFramework v1 to the current interface. No separate `TS_PLCFN` was found in the checked current `plc_template.xml`. This plan does not report executed tests.
+Status: platform-independent scenarios prepared for discussion and implementation, not evidence of multi-task or AREA runtime readiness. This plan introduces no interface fields, command queue, task-liveness supervision or alternative API.
 
-Use an isolated test context, separate variables, observations before/after calls and an independent time reference. Also verify timing accuracy on the target PLC under final load. Perform clock changes, restarts and output control only in an agreed test environment.
+## 2. Fixture and observations
 
-## 2. Tests and acceptance criteria
+For isolated tests seed controlled completed TASK_HMI snapshots instead of running equipment. The platform adapter maps project structure names to the agreed roles; PLCFN remains a parameterless POU. Record source snapshots, external/local commands, post-call results and invocation count.
 
-Table 1. 2. Tests and acceptance criteria
+Run with one task/one area, one task/multiple areas and several tasks with different periods. Example multi-task IDs are 0, 7 and 11; a nonzero-ID task can host the coordinator. The profile specifies periods and coherent snapshot/command transfer. Isolated-test sources remain stable throughout a call; concurrency is checked separately.
 
-| No. | Check | Expected result |
-| --- | --- | --- |
-| 1 | First instance invocation | `SCN1` active for one call; `TQ`, `TQMS` initialized; subsequent calls do not repeat initialization |
-| 2 | Restart modes | STOP/RUN, download, resets and power-loss behavior recorded separately |
-| 3 | RTC and BCD | `NOW` matches system time with configured fixed offset |
-| 4 | `TQ` and `TQM` | Correct increment/start state; `TQ` wraps across UDINT maximum without saturation; `TQM` behavior/retention checked separately |
-| 5 | `TQMS` | Millisecond units; implementation-defined update method/increment; startup reset and near-overflow time difference checked |
-| 6 | Pulses and square waves | Correct nominal periods; pulses last one cycle; error and missed events assessed |
-| 7 | Hour/day start | One event in the respective first minute, accounting for actual `P60S` algorithm |
-| 8 | Aggregation | Counts match objects with corresponding flags; no duplicate collection |
-| 9 | Snapshots and clearing | Defined HMI/`*_PERM` fields retain the result before clearing; accumulators cleared |
-| 10 | New alarms | Group-edge event; additional bit within an active group documented |
-| 11 | Commands | Code transferred to `CMDHMI`, input cleared; consumers process one pass for one write |
-| 12 | Audible signaling | `BELLALM`, `BELLWRN` and `BELLBAD` latch in the appropriate area and are readable immediately after `TASKFN`. |
-| 13 | Task diagnostics | `TSK_LTIME` belongs to the target task; `TSK_MAXTIME` updates/resets by its algorithm |
-| 14 | Time-base error | Measured `TQMS` increment error against an independent reference meets project tolerance |
-| 15 | `TQMS` wraparound | Crossing `UDINT` maximum and modular difference preserve interval measurement on the target runtime |
+Table 1. Test responsibilities
 
-## 3. Verification procedures
+| Suite | Responsibility |
+| --- | --- |
+| TFN-* | Local services, area publication/clearing and local command intake |
+| PFN-* | Completed-snapshot transfer/aggregation and delivery to local interfaces |
+| RTI-* | Combined coordinator, TASKFN and test-consumer sequence |
 
-For every test, set initial conditions, perform actions, compare against criteria and record deviations. Test first scan on a newly initialized instance; begin other tests after its startup pass.
+## 3. Coordinator scenarios
 
-**First scan.** Increment a test cycle counter before each call. After the call, when `SCN1` is true, increment its occurrence counter and retain cycle number. A newly initialized instance must have one occurrence on cycle 1. Repeat separately for each restart mode.
+### Data
 
-**Restart modes.** Separately test STOP/RUN, download, platform reset types and recovery after power loss. Record `SCN1`, `TQ`, `TQM`, `TQMS` and latched sound state before/after each experiment. Record retention settings and whether instance memory was reinitialized. Do not generalize one startup mode to others.
+**PFN-001. One task, one area.** Prepare a completed TASK_HMI.AREA[0] with known six counts and defined stable bits. Invoke PLCFN. External area 0 contains the result; the local snapshot remains intact. Repeating the call without a new snapshot yields the same result rather than doubled sums.
 
-**Calendar time.** Compare `NOW[0..3]` against the project's chosen UTC/local representation. For Machine Expert account for fixed `LocalTime_ofset`. Check seconds and minute/day/month/year transitions; after setting test time, read again on later calls. For example, 14:35 requires `NOW[1] = 16#1435`. For fractional time, account separately for `NOWns` in the [implementation notes](../runtime/plcfn_example_en.md).
+**PFN-002. Source and write boundaries.** Give completed TASK_HMI and working TASK_CFG accumulators different values. External results come from local HMI. Verify that the coordinator clears only accepted NW* bits in ACC. DSBL, EMCYSTP, working counts, time fields and SCN1 are unchanged. Command fields follow their separate rules; snapshot preservation does not prohibit command delivery.
 
-**Seconds/minutes counters.** For pulse-based implementations, observe the source counters for `TQ` increments on seconds pulses and `TQM` on minute pulses. Calls without pulses must not increment them. After restart, compare initial `TQ` and continuation of `TQM` when retained. In isolation, test `TQ` across `16#7FFF_FFFF → 16#8000_0000` and `16#FFFF_FFFE → 16#FFFF_FFFF → 0 → 1`; saturation is prohibited. An interval consumer must obtain 5 s for `16#FFFF_FFFD → 2`. Do not require the same lifecycle for `TQM`: its limits/retention follow a separate contract. Record old example TQ saturation as a deviation, not a passing result. Compare accuracy against independent time, not just the pulses counted.
+**PFN-003. Sums by matching AREAID.** Apply table 2 to one of the six counters, initially zeroing the others. External results are `(5, 10, 6)` for areas 0, 1, 2. Repeat independently for CNTALM, CNTWRN, CNTBAD, CNTFRC, CNTMAN and CNTBLCK. Include each task contribution once.
 
-**Millisecond time.** Identify producer, method and update increment. Verify millisecond meaning and implementation-defined progression. For the example, check `TQMS` program binding to `T5MS` at 5 ms and increment by 5; other implementations use their own mechanism. Separately check startup clearing and consumers at different call periods. Use the following procedures for error and overflow.
+Table 2. Controlled vector for one counter
 
-**Time signals.** Count each pulse over an authorized test interval while measuring independent time. Check both totals and absence of two consecutive active cycles for one pulse. Do not assess `P1S` accuracy solely through `TQ`, which counts that same signal.
+| Source | AREA[0] | AREA[1] | AREA[2] |
+| --- | --- | --- | --- |
+| Task 0 | 2 | 4 | 0 |
+| Task 7 | 3 | 0 | 5 |
+| Task 11 | 0 | 6 | 1 |
+| Expected PLC_HMI | 5 | 10 | 6 |
 
-**External NEWMIN field.** In isolation set `PLS.NEWMIN=TRUE` before the first TASKFN call; TRUE must remain afterward. Repeat with FALSE on the next call and TRUE on a normal pass. TASKFN must preserve the supplied value in every case. This verifies noninterference, not calendar-event generation. Check an external producer/reset separately if present.
+**PFN-004. Area and snapshot independence.** Change only task 7 AREA[1] from 0 to 2. The next aggregation yields `(5, 12, 6)` with other areas unchanged. Area 0 is not a total of all zones. Until a task publishes another snapshot, use its latest completed snapshot without adding it repeatedly to the existing output.
 
-**External NEWSHIFT field.** Repeat TRUE/FALSE preservation for `PLS.NEWSHIFT` on first/subsequent calls. TASKFN must not modify it. Check scheduling/event generation/reset separately only if an external handler exists.
+**PFN-005. Area states.** Distribute bits 0–3 (BLCK, DSBL, FRC, MAN) among tasks. Verify OR in PLCHMI.AREA[i].STA and matching PLCCFG.AREA[i] flags. Removing the last contribution clears each flag without affecting other areas.
 
-Over 120 s, nominal pulse counts are 1200 for `P100MS`, 600 for `P200MS`, 240 for `P500MS`, 120 for `P1S`, 60 for `P2S`, 24 for `P5S`, 12 for `P10S` and 2 for `P60S`. Account for start/end phase, execution quantization and specified tolerance. A long task may miss short periods; record this limitation. For `M1S` and `M2S`, measure both level durations and the period rather than watching slow HMI flashing.
+**PFN-006. Area alarms.** Inject ALM, WRN, BAD, EMCYSTP individually from different tasks. Expect PLCHMI.AREA[i].ALM values 1, 2, 4, 8 respectively and 15 together. Check matching PLCCFG flags. Without contributions or project indication expect zero. Bits 5–15 always clear.
 
-**Hour/day start.** Set test time before the boundary and separately count `NEWHR` and `NEWDAY`. Expect one active cycle within the first calendar minute of the hour, or for `NEWDAY` the day. Any second, including 25 or 59, is acceptable; do not require exact `00` seconds or special `P60S` phase alignment. The checked example's approximately 30th-second phase is implementation-specific, not a general criterion. Verify no further events in subsequent minutes.
+**PFN-007. Simulation.** Supply agreed PLC-wide SMLALL and verify external PLC_HMI.STA bit 8. Do not introduce task-specific simulation selection. Artificial disagreement between local copies of the shared mode requires a project decision; baseline arbitration is not defined. Toggle PLCCFG.PLCERR on and off. Verify PLCHMI.STA.14 independently of bit 8 with no contribution to area 0.
 
-**Tasks with different periods.** Trace tasks with periods of 10 and 50 ms. Verify that `P1S` lasts one local scan in each task. The edges need not coincide. At midnight, verify that both tasks assert `NEWHR` and `NEWDAY` once each for one local scan within the first minute of the same day.
+### Commands
 
-**Time-base error.** Project requirements define accuracy/tolerance. At observation start/end, record `TQMS` and independent-reference readings. Compute wrapping `TQMS` increment and signed error:
+**PFN-008. Nonzero global command.** Write one PLC_HMI.CMD code and pre-seed different local incoming values. After PLCFN, every target TASK_HMI.CMD contains the new code regardless of its previous content; external CMD is zero. Local area-command fields are not substituted by this operation.
 
-```text
-error, ms = TQMS increment, ms − reference interval, ms
-```
+**PFN-009. Zero preserves a pending command.** With external CMD = 0, leave a nonzero pending code in a task that has not run TASKFN. Reinvoke PLCFN: the local code remains. Repeat for an area field. This differs from local TASKFN replacing its CMDHMI with zero on the next pass without a new command.
 
-Record observation duration, reference source, task periods, load, measured error and tolerance. Repeat under representative project conditions. Reference accuracy and timestamp capture must support the tolerance. Neither `TQMS` nor a derived counter is independent; a calendar clock sharing the hardware source does not prove absolute PLC clock accuracy. Exclude/account for calendar corrections. This is a method, not execution evidence.
+**PFN-010. Area delivery.** For every index, including 0, write nonzero PLC_HMI.AREA[i].CMD. The matching local area inputs of target tasks receive it and the source is cleared. Other areas and global inputs remain unchanged. For a task without equipment in that zone, check configured target relationships rather than requiring absent equipment to execute.
 
-For long process delays, repeat the comparison over a representative long interval for the selected seconds counter too. For `TQ`, record `error, s = TQ increment, s − reference interval, s`, accounting for seconds resolution and sampling phase. Establish suitability for the actual project duration, not merely a short experiment.
+**PFN-011. Simultaneous global and area writes.** Submit global A and area B together. Both are delivered independently with the area index preserved. If A = B both source fields may hold the code; consumer deduplication is tested by TFN-019 or RTI-003, not by inventing coordinator-side suppression.
 
-The [legacy PLCFN method](https://github.com/pupenasan/PACFramework/blob/master/cm/2_plcfn.md) compares `TQ` with a calendar clock and rechecks pulses on the real PLC after application completion. [DIVAR testing](https://github.com/pupenasan/PACFramework/blob/master/cm/2_divar.md) similarly compares millisecond step time with a clock and checks `TQMS` overflow. These provide a testing basis, not a universal numeric tolerance; project requirements define allowed error.
+**PFN-012. Replacement and outcome.** Execute two different nonzero external writes and two PLCFN calls without TASKFN between them. The local input contains the second code. Do not expect a queue or guaranteed first-command execution. A client checks target state; repetition follows command semantics. Repeated input clearing is not execution confirmation.
 
-**Area snapshots.** After `TASKFN` in scan `k` contribute one alarm to `AREA[0]` and two warnings to `AREA[1]`. After `TASKFN` in `k+1` verify `CNT*_PERM`, packed flags, cleared working counters and the local `TASK_HMI.AREA[i]`. `PLC_HMI` must still hold the preceding snapshot. Make no further contributions. In `k+2` verify 1 and 2 externally after `PLCFN`, then zero locally after `TASKFN`.
+**PFN-013. Responsibility boundary.** PLCFN does not reinitialize TASKFN, generate its pulses, alter externally owned NEWMIN/NEWSHIFT or create independent task simulation modes. A physical siren is not an output of this HMI-aggregation test.
 
-**Equipment contributions and new alarms.** Use the [EQ_TO_PLCSTAT procedure](eq_to_plcstat_en.md) for contribution integration. Section 5's local `PLCFN` test checks publication of already prepared accumulators.
+**PFN-014. Aggregation saturation.** For each counter in one area, supply two task snapshots with `65534 + 1`, `65534 + 2` and `65535 + 65535`. Expect `65535` in each case. In the next aggregation supply `2 + 3` and expect `5`.
 
-**Commands.** Write a nonzero `PLC_HMI.AREA[0].CMD` before `PLCFN`. Check transfer and clearing. Only area 0 receives the command for one pass. Test simultaneous controller and area codes. Identical actions execute once per recipient. Independent actions both execute within their scopes.
+## 4. Combined execution scenarios
 
-**Reserved ALM bits.** Check active groups at bits 0, 3 and 6. Verify that the HMI does not interpret bits 2, 5 and 8 as acknowledgment flags and the coordinator excludes them from cross-task aggregation.
+**RTI-001. Single-task publication delay.** Execute `PLCFN → TASKFN → test contribution`. Initially both local and external counts are zero. Inject one contribution only at the end of k and none afterwards. Verify table 3 at defined structure-observation points rather than through an asynchronously polled SCADA screen.
 
-**Area sounders.** Trigger `NWALM`, `NWWRN` and `NWBAD` separately. Read the corresponding requests in `AREA_CFG.ALM` immediately after `TASKFN`. Check retention and clearing on the command scan.
+Table 3. Single contribution across cycles
 
-**Previous implementation.** **Sound signalling.** Contribute `NWALM` or `NWBAD`; verify latching and retention without new events. Issue reset and observe internal bits/`ALM2_PERM` with operation order accounted for. Test the physical siren separately from `PLCFN` logic.
+| Point | Working count after point | Local TASK_HMI | External PLC_HMI |
+| --- | --- | --- | --- |
+| End of k, after contribution | 1 | 0 | 0 |
+| After PLCFN in k+1 | 1 | 0 | 0 |
+| After TASKFN in k+1 | 0 | 1 | 0 |
+| After PLCFN in k+2 | 0 | 1 | 1 |
+| After TASKFN in k+2 without contributions | 0 | 0 | 1 |
+| After PLCFN in k+3 | 0 | 0 | 0 |
 
-**`TQMS` wraparound.** In a controlled environment, place the time base near maximum and initialize consumer previous timestamps consistently. Check `16#FFFF_FFFD + 5 → 2` and `16#FFFF_FFFD → 2 = 5 ms`. Duration processing must continue without a jump/lost time. Separately test consumers comparing differences directly to setpoints. Step-time saturation and arbitrary time-base reset are separate cases. Record expected/actual values and target runtime; this method is not an executed-test report.
+**RTI-002. Different task periods.** Execute a controlled fast/slow task schedule, with PLCFN before local TASKFN in the coordinator task. At every fold record the test-snapshot version completed by each task; versions are fixture labels, not new contract fields. Results match the latest completed snapshots. Do not require identical physical timestamps, task-stoppage supervision or guaranteed delivery of one-cycle task events.
 
-**Task diagnostics.** Compare `TSK_LTIME` with diagnostics of the owning task; verify system `dwCycleTime` units on target runtime. Change load under control and observe `TSK_MAXTIME`. Separately check startup reset and the existing reset condition above 3000. Do not substitute call interval for execution duration without checking system-indicator meaning.
+**RTI-003. Delivery to consumers.** Write global and area commands before PLCFN. Its local TASKFN receives them during that cycle; other tasks receive them on their subsequent invocations. Consumers check both CMDHMI fields, perform one action for matching codes and both independent actions for different codes. Without new writes the next pass does not repeat the previous action. Cover area 0 and area 1 consumers.
 
-### Multitasking considerations
+**RTI-004. Cross-task consistency.** In the platform adapter verify that completed-snapshot copying and command read/clear do not lose a new write due to unaccounted preemption. Record synchronization and permitted update points. Verify implementation of the contract without prescribing a mutex, interrupt suppression or buffer format. This does not guarantee retention of all commands: PFN-012 replacement remains accepted behavior.
 
-**Planned, untested.** Use two cyclic or periodic tasks with different periods. Run `PLCFN` only before the coordinator task’s `TASKFN`. Check area totals from the latest snapshots without double counting faster scans. A zero external command must leave pending local commands intact.
+**RTI-005. Shared-siren handler task.** In a multitask configuration, replace the physical siren output with an observable test result. Record the task executing PLCFN and the project-specific shared-siren handler in the fixture trace. Both must execute in the same coordinator task. Verify that the handler is not additionally called from another task. Call markers belong to the fixture, not new contract fields. This scenario checks the agreed execution location, not the still-unagreed exact order or request-collection algorithm. After aggregation before publication set BELLON for area 1 alone. With all four states active expect ALM = 31 and then 15 on the next scan without project assignment. Other areas remain unchanged.
 
-**Staggered task startup.** In a multitask implementation, start task A and let it run for several scans before starting task B. Verify that each task asserts `SCN1` once on its own first scan. When B starts, the occurrence count for A must remain 1 and the shared PLC clock must continue without a reset.
+**RTI-006. Aggregate state.** Add one alarm in area 1 in the fast task. After propagation both tasks see STA.ALM in area 1 only. PLCHMI.AREA[1].CNTALM stays 1 across repeated folds, with zero slow-task contribution. Clearing the cause clears both flags and the total after propagation. Swap task roles.
 
-For PLC-wide counters, compare each task’s `TQ` and `TQM` with the source at context refresh. Starting another task must neither reset the counters nor add an extra increment. For task-local counters, test each task independently.
+**RTI-007. Area delivery.** For each of the five flags separately set a contribution in fast-task `ACC` for area 1. Run two more scans without contributions before collection. The bit must persist and source `STA` stay FALSE. After `PLCFN` the `ACC` bit clears and every task’s `RCV` bit is set for area 1. Each task including the source sees one TRUE then FALSE. Other areas and flags remain unchanged. Swap task roles.
 
-For each task, compare its invocations with refresh events for `TQMS` in its own `TASK_CFG`. Verify at least one refresh per scan. If clock readings repeat, use the execution trace to verify the read.
+**RTI-008. Coalescing.** Repeat the same event before collection and contribute it from two tasks. Check that both sources clear. Before one task consumes its bit, run an empty fold, then repeat the event and fold again. Expect one reception in that task and two in a task that consumed the first event before the repeat.
 
-## 4. Recording results
+**RTI-009. Preemption.** At both stages inject a set after a FALSE read. The event must remain pending for the next reception. A repeat between a TRUE read and clear merges with that reception. Set another bit while clearing one and check both outcomes. Verify atomic writes on the platform.
 
-For `DSBL` set `TASK_CFG.AREA[i].STA.DSBL = TRUE`. Verify local snapshot bit 3 and clearing after `TASKFN`, external bit 3 after the next `PLCFN` and a cleared local bit after a pass without contributions. The old ALDIS example needs adaptation.
+## 5. Results and open questions
 
-Record artifact version, runtime/controller, task periods, startup conditions, expected/actual values, result and deviations. Historical passing v1 tests do not establish PFw2 operation.
+For each PFN-* and RTI-* record revision, tasks/areas, call schedule, input snapshots, expected and actual values and PASS, FAIL, NOT RUN or BLOCKED. Passing single-task tests does not count as executing multi-task scenarios.
 
-## 5. Test program for the previous implementation
+Table 4. Questions affecting complete acceptance
 
-The program tests a dedicated `PLCFN` instance with its own `PLC_CFG` and `PLC_HMI`. It calls no equipment, does not write `SYS.PLCCFG` and connects no test requests to a physical siren. It is a test-application example, not an executed-verification report.
+| Question | Current test boundary |
+| --- | --- |
+| Coherent asynchronous client reads | Observe completed structures; whole-HMI read transactionality is not guaranteed |
+| Task suspension | Calendar events following suspension are covered by the TASKFN plan |
+| Stopped-task behavior | Task-liveness monitoring is outside baseline PLCFN duties; test a project extension separately |
+| Conflicting command priority | Test matching and independent commands only; add no arbitration |
 
-POU declaration:
-
-```pascal
-PROGRAM TS_PLCFN
-VAR
-    FN: PLCFN; // окремий тестовий екземпляр; не SYS.PLCFN
-    CFG: PLC_CFG; // локальні дані тестового контексту
-    HMI: PLC_HMI; // локальний тестовий інтерфейс без зовнішнього записувача
-    CYCLES: UDINT;
-    SCN1_COUNT: UDINT; // має залишатися рівним 1 після старту
-    SCN1_CYCLE: UDINT; // номер проходу, у якому спрацював SCN1; очікується 1
-    P1S_COUNT: UDINT;
-    PREV_P1S: BOOL; // пам’ять для перевірки одноциклової тривалості імпульсу
-    RUN_CASE: BOOL; // одноразовий запуск перевірки статистики та команди
-    DO_CASE: BOOL; // ознака контрольного проходу після початкового скану
-    CASE_COUNT: UDINT; // кількість фактично виконаних контрольних проходів
-    FAIL_FIRST: BOOL; // запам’ятоване порушення першого скану
-    FAIL_PULSE: BOOL; // імпульс P1S був активний два проходи поспіль
-    FAIL_CASE: BOOL; // запам’ятована помилка публікації або очищення статистики
-    FAIL_CMD: BOOL; // запам’ятована помилка перенесення або очищення команди
-END_VAR
-```
-
-Body:
-
-```pascal
-(* Відомий внесок попереднього проходу; не на першому скані. *)
-DO_CASE := RUN_CASE AND (CYCLES > 0);
-RUN_CASE := FALSE;
-IF DO_CASE THEN
-    CFG.CNTALM := 2;
-    CFG.CNTWRN := 1;
-    CFG.CNTBAD := 3;
-    CFG.CNTFRC := 1;
-    CFG.CNTMAN := 2;
-    CFG.CNTBLCK := 4;
-    CFG.ALM1.NWALM := TRUE;
-    HMI.CMD := 16#1234; (* Лише перевірка перенесення коду *)
-END_IF
-CYCLES := CYCLES + 1;
-FN(PLC := CFG, PLCHMI := HMI);
-
-IF CFG.STA.SCN1 THEN
-    SCN1_COUNT := SCN1_COUNT + 1;
-    SCN1_CYCLE := CYCLES;
-END_IF
-IF (SCN1_COUNT <> 1) OR (SCN1_CYCLE <> 1) THEN
-    FAIL_FIRST := TRUE;
-END_IF
-IF CFG.PLS.P1S THEN
-    P1S_COUNT := P1S_COUNT + 1;
-END_IF
-IF CFG.PLS.P1S AND PREV_P1S THEN
-    FAIL_PULSE := TRUE;
-END_IF
-PREV_P1S := CFG.PLS.P1S;
-
-IF DO_CASE THEN
-    CASE_COUNT := CASE_COUNT + 1;
-    IF (HMI.CNTALM <> 2) OR (HMI.CNTWRN <> 1)
-        OR (HMI.CNTBAD <> 3) OR (HMI.CNTFRC <> 1)
-        OR (HMI.CNTMAN <> 2) OR (HMI.CNTBLCK <> 4) THEN
-        FAIL_CASE := TRUE;
-    END_IF
-    IF (CFG.CNTALM_PERM <> 2) OR (CFG.CNTWRN_PERM <> 1)
-        OR (CFG.CNTBAD_PERM <> 3) OR (CFG.CNTFRC_PERM <> 1)
-        OR (CFG.CNTMAN_PERM <> 2) OR (CFG.CNTBLCK_PERM <> 4) THEN
-        FAIL_CASE := TRUE;
-    END_IF
-    IF NOT HMI.STA.2 OR NOT HMI.STA.7 OR NOT HMI.STA.9
-        OR NOT HMI.ALM.0 OR NOT HMI.ALM.1
-        OR NOT HMI.ALM.3 OR NOT HMI.ALM.6 THEN
-        FAIL_CASE := TRUE;
-    END_IF
-    IF CFG.CMDHMI <> 16#1234 THEN
-        FAIL_CMD := TRUE;
-    END_IF
-ELSE
-    IF CFG.CMDHMI <> 0 THEN
-        FAIL_CMD := TRUE;
-    END_IF
-END_IF
-IF (CFG.CNTALM <> 0) OR (CFG.CNTWRN <> 0)
-    OR (CFG.CNTBAD <> 0) OR (CFG.CNTFRC <> 0)
-    OR (CFG.CNTMAN <> 0) OR (CFG.CNTBLCK <> 0)
-    OR CFG.ALM1.NWALM THEN
-    FAIL_CASE := TRUE;
-END_IF
-IF HMI.CMD <> 0 THEN
-    FAIL_CMD := TRUE;
-END_IF
-```
-
-Verification order:
-
-1. Create a test application with types/`PLCFN` from the [implementation example](../runtime/plcfn_example_en.md), configure dependencies and compile. Create `TS_PLCFN` and call once per test-task cycle, for example every 10 ms.
-2. Begin with newly initialized POU data. `CYCLES` must increase, `SCN1_COUNT` and `SCN1_CYCLE` must equal 1, and `FAIL_FIRST` must remain `FALSE`.
-3. Observe `P1S_COUNT` increments and absence of `FAIL_PULSE`. This detects two consecutive active cycles, not accurate period; use section 3's independent reference for accuracy.
-4. After cycle 1 set `RUN_CASE := TRUE` once. `CASE_COUNT` must increase by 1; `FAIL_CASE` and `FAIL_CMD` remain `FALSE`. This checks statistics publication, clearing and command transfer. `16#1234` is an arbitrary test code, not a new framework command.
-5. Let later cycles execute without another command write. `CMDHMI` must become zero; `CASE_COUNT` must not increase. `FAIL_*` flags latch violations. A full rerun requires reinitializing the entire test instance/counters.
-
-The program does not advance local `CFG.TQMS` or verify RTC accuracy, all periods, nonvolatile retention, sound logic or system diagnostics. Use section 3's procedures for those services. Contribution integration is covered in the [separate EQ_TO_PLCSTAT description](eq_to_plcstat_en.md).
+Platform programs, imports and execution reports belong under `platforms/<platform>/tests/` and refer to these stable scenario IDs. Reusing old results without verifying the new contract is invalid.

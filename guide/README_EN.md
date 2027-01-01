@@ -189,7 +189,7 @@ The relationship between `EQTNAME` and `EQTID` plays an important role in master
 
 Even in a single-task application, `TASKFN` owns the task context `TASK_CFG` and local interface `TASK_HMI`. External clients, including peer PLCs, use one `PLC_HMI` per physical controller. They do not normally access local task structures.
 
-Call the public, parameterless project POU `PLCFN();` once at the start of the scan, then call `TASKFN`. The coordinator publishes the last completed task snapshot and delivers incoming commands. The task handler accepts those commands, updates time and diagnostics, saves the previous pass's area totals in `*_PERM` and `TASK_HMI`, and clears the working accumulators. Input processing, equipment and output processing follow. A contribution from scan `k` reaches `TASK_HMI` in `k+1` and `PLC_HMI` in `k+2`. Client polling adds its own delay.
+Call the public, parameterless project POU `PLCFN();` once at the start of the scan, then call `TASKFN`. The coordinator publishes the last completed task snapshot and delivers incoming commands. The task handler accepts those commands, updates time and diagnostics, saves the previous pass's area totals in `TASK_HMI`, and clears the working accumulators. Input processing, equipment and output processing follow. A contribution from scan `k` reaches `TASK_HMI` in `k+1` and `PLC_HMI` in `k+2`. Client polling adds its own delay.
 
 The earlier parameterized Machine Expert block `PLCFN` combines both roles in one `PLC_CFG` with a flat `PLC_HMI`. Its code illustrates the previous implementation.
 
@@ -384,7 +384,7 @@ A typical arrangement for aggregates:
 
 For LVL1 service errors, a latched flag such as `ALBADL` can be used if it is necessary not to lose a short-term channel error that occurred during blocking or between reception cycles SCADA. LVL2 decides what exactly to do with this feature: to take into account in `AL3`, blocking, statistics or only in diagnostics.
 
-CM LVL2 handlers support local unblocking through `EQHMI.CMD = 16#2007` and broadcast unblocking through code `16#7007` in `TASK_CFG.CMDHMI` or `TASK_CFG.AREA[i].CMDHMI`. Follow the [command scope rules](../general/CMD_EN.md). Unblocking must not start or stop equipment or change `MAN/AUTO`.
+CM LVL2 handlers support local unblocking through `EQHMI.CMD = 16#2007` and broadcast unblocking through code `16#7014` in `TASK_CFG.CMDHMI` or `TASK_CFG.AREA[i].CMDHMI`. Follow the [command scope rules](../general/CMD_EN.md). Unblocking must not start or stop equipment or change `MAN/AUTO`.
 
 ## Command codes
 

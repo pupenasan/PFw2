@@ -130,7 +130,7 @@ A type handler can have a full interface of possible signals, and a concrete obj
 
 A real idle signal continues basic processing and diagnostics on [LVL1](lvl1_en.md). LVL2 decides whether it is needed by its technological logic, alarm and statistics; the engagement configuration is stored in data LVL2. Not all signals should have a shutdown parameter: a constructively mandatory input requires an explicit decision about the permissible scheme of operation in its absence.
 
-For a real signal, `STA.ENBL = FALSE` excludes dependent alarms and blocking while preserving independent causes. OR the disabled states of real signals into `C.STA.DSBL`. Dummy signals do not contribute. `DSBL` is a status flag. [TASKFN](../runtime/plcfn_en.md) publishes the area aggregate from `TASK_CFG.AREA[AREAID].STA.DSBL`.
+For a real signal, `STA.ENBL = FALSE` excludes dependent alarms and blocking while preserving independent causes. OR the disabled states of real signals into `C.STA.DSBL`. Dummy signals do not contribute. `DSBL` is a status flag. [TASKFN](../runtime/plcfn_en.md) publishes the area aggregate from `TASK_CFG.AREA[AREAID].ACC.DSBL`.
 
 An idle output must not receive hidden process control. Its safe value and the possibility of explicit service forcing must be agreed with the LVL1 processing and the I/O adapter. Redundant signals can remain available for debugging without creating an artificial technological object.
 

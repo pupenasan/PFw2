@@ -23,7 +23,7 @@ This is an explicit list, not a cleanup operation of the entire structure. The f
 
 ## Procedure for use
 
-Unblocking is a separate command. Codes `16#2007` and `16#7007` request local and broadcast unblocking respectively.
+Unblocking is a separate action. `16#2007` requests local unblocking; the current broadcast group uses relative-mask bit 2 in `16#7010..16#7017` (`16#7014` for unblocking alone). Code `16#7007` in the example below belongs to the earlier implementation and is unsupported by the new contract. See the [command catalog](../general/CMD_EN.md) for combinations.
 
 **Note.** In the simplified model, unblocking may also acknowledge alarms. Acknowledgement alone does not clear the block. In this example the unblock handler also calls `EQALM_ACK`.
 

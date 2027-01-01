@@ -114,7 +114,7 @@ Table 4. Drive control in call EQ_ALM_MOTOR
 | SPD | STRTD, T_STEP1 > 5000 ms, no bSPDC; in this example bSPDC=TRUE |
 | LSAH | STRTING or STRTD and bLSA; in this example, bLSA=FALSE |
 
-The exact time limit is `>`, not `>=`. The timer is taken from the operational state, not from the added separate "fault proof" timer. Drops the reasons [EQALM_ACK](eqalm_ack_en.md) with unblock command `16#2007` or general command `16#7007`. After that, current conditions can set the cause again in the same call.
+The exact time limit is `>`, not `>=`. The timer is taken from the operational state, not from the added separate "fault proof" timer. Drops the reasons [EQALM_ACK](eqalm_ack_en.md) with unblock command `16#2007` or general command `16#7007`. After that, current conditions can set the cause again in the same call. This describes the earlier source shown below. The new contract selects broadcast acknowledgment and unblocking through independent bits 1 and 2 of `16#7010..16#7017`; `16#7007` is unsupported.
 
 MTHR increments by one per pulse P1S in state STRTD: field units — seconds despite the name. STRSCNT is incremented upon actual entry into state 2; this is not the number of button presses START. Overflow, nonvolatility, and the full reset interface are not set by these operators.
 

@@ -6,7 +6,7 @@
 
 Even in a single-task application, `TASKFN` owns the task context `TASK_CFG` and local interface `TASK_HMI`. External clients, including peer PLCs, use one `PLC_HMI` per physical controller. They do not normally access local task structures.
 
-Call the public, parameterless project POU `PLCFN();` once at the start of the scan, then call `TASKFN`. The coordinator publishes the last completed task snapshot and delivers incoming commands. The task handler accepts those commands, updates time and diagnostics, saves the previous pass's area totals in `*_PERM` and `TASK_HMI`, and clears the working accumulators. Input processing, equipment and output processing follow. A contribution from scan `k` reaches `TASK_HMI` in `k+1` and `PLC_HMI` in `k+2`. Client polling adds its own delay.
+Call the public, parameterless project POU `PLCFN();` once at the start of the scan, then call `TASKFN`. The coordinator publishes the last completed task snapshot and delivers incoming commands. The task handler accepts those commands, updates time and diagnostics, saves the previous pass's area totals in `TASK_HMI`, and clears only the six counters, `ACC.DSBL` and `ACC.EMCYSTP`. Input processing, equipment and output processing follow. A contribution from scan `k` reaches `TASK_HMI` in `k+1` and `PLC_HMI` in `k+2`. Client polling adds its own delay.
 
 The [previous Machine Expert block](plcfn_example_en.md) has a different interface and execution order.
 
@@ -27,7 +27,7 @@ Table 1. 1.1. Services at the HAL boundary
 | Service | Representation | Purpose |
 | --- | --- | --- |
 | First execution cycle | `STA.SCN1` | Initial object setup in the task context |
-| Calendar date and time | `NOW`, additional field `NOWns` | Calendar timestamps; the particular behavior of `NOWns` is described in [the Machine Expert example](plcfn_example_en.md) |
+| Calendar date and time | `NOW` | Calendar timestamps |
 | Millisecond time base | `TQMS` | Measuring durations and intervals between calls |
 | Operating-second and operating-minute counters | `TQ`, `TQM` | Operating-time accounting and periodic actions |
 | Periodic square waves | `PLS.M1S`, `PLS.M2S` | Signals with constant nominal active and inactive intervals |
@@ -45,14 +45,14 @@ The task handler provides the following services.
 
 - detects the first scan and produces a flag for initial setup of other objects;
 - produces bit pulses and square waves for use in the same task cycle;
-- tracks operating time since the last start in seconds (`TQ`) and accumulated operating time in minutes (`TQM`);
+- exposes operating time since the last start in seconds (`TQ`) and accumulated operating time in minutes (`TQM`);
 - provides access to the current calendar time `NOW` in BCD format;
 - produces hour-start and day-start pulses;
 - reports the current and maximum task-cycle time;
 - collects state flags and counts per area;
 - saves collected states and counters before clearing them;
 - accepts controller and area commands from `TASK_HMI` for one scan;
-- updates latched sound requests for each area;
+- provides equipment with the aggregated states of all areas;
 - publishes the local snapshot to `TASK_HMI` for the coordinator.
 
 Refresh `TQMS` at least once per task invocation. The implementation depends on the platform.
@@ -72,7 +72,7 @@ For example, use `M` for manual mode, `F` for forcing, `W` for warnings, `A` for
 
 The general indication helps identify a condition but does not replace the alarm list or the individual equipment page. The component should provide navigation to the objects contributing to the corresponding summary.
 
-Read the completed `PLC_HMI.AREA[i]` snapshots. Working counters are incomplete during collection.
+Read `PLCHMI.AREA[i]` for display and `TASK_CFG.AREA[i].STA` for equipment logic. Local contributions are incomplete while equipment is being processed.
 
 To display a stopped or unavailable PLC, also monitor communication on the HMI or gateway side. A stopped program cannot update its own stopped-state flag. Display simulation and other additional modes only when their aggregation and transfer have been implemented in the project.
 
@@ -80,9 +80,13 @@ Use `STA` to confirm command results. A cleared command field alone does not est
 
 ## 2. Data model and interface
 
+On every PFw2 platform, each physical PLC has one shared system context declared as `PLCCFG : PLC_CFG;`. It holds shared settings, time and working data for the `PLCFN` coordinator. Platform-specific fields depend on the implementation. Each `TASKFN` reads shared data through its `PLC` parameter and updates its own `TASK_CFG`. Local states and area accumulators remain in the tasks.
+
+On every platform, the single external interface instance of a physical PLC is named `PLCHMI` and declared as `PLCHMI : PLC_HMI;` regardless of the number of tasks or areas. Each task has a separate local instance of type `TASK_HMI`.
+
 ### 2.1. Handler interfaces
 
-`PLCFN();` invokes a public project POU without parameters. The coordinator accesses the configured `PLC_HMI` and `TASK_HMI` directly. It never reads or clears working equipment accumulators.
+`PLCFN();` invokes a public project POU without parameters. The coordinator accesses the configured `PLC_HMI` and `TASK_HMI` directly. For events it also accesses `ACC.NW*` and `RCV.NW*` in each task context directly.
 
 `TASKFN` services its task’s `TASK_CFG` and `TASK_HMI`.
 
@@ -102,11 +106,44 @@ An `AREA` is an operator's zone of responsibility. Configure `N ≥ 1` areas. Th
 
 Assign an area explicitly at Unit level or above. A Unit without an assignment inherits its parent's area, for example from its Process Cell. An explicit zero selects the default even under a parent in another area. Without an inherited assignment the default is zero. All subordinate equipment inherits its owner's area. Each object belongs to exactly one area. A pump serving multiple units contributes only to its own area's counters. A CM LVL1 variable inherits the area of its sole owner, regardless of other consumers.
 
-`EQ_TO_PLCSTAT` counts each source once in `TASK_CFG.AREA[AREAID]`. The default area's alarm count, for example, is `TASK_CFG.AREA[0].CNTALM`. Publish each area's counters and states in `TASK_HMI.AREA[AREAID]` and then `PLC_HMI.AREA[AREAID]`. Each area processes its commands and generates its own `BELLALM`, `BELLWRN` and `BELLBAD` requests. The project maps requests to physical sounders.
+`EQ_TO_PLCSTAT` counts each source once in `TASK_CFG.AREA[AREAID]`. The default area's alarm count, for example, is `TASK_CFG.AREA[0].ACC.CNTALM`. Publish each area's counters and states in `TASK_HMI.AREA[AREAID]` and then `PLC_HMI.AREA[AREAID]`.
 
 **Status.** AREA is part of the baseline design. Its operation has not yet been tested.
 
-`TASKHAL` denotes the platform-specific part of `TASKFN` responsible for time and diagnostics. It need not be a separate POU. Consider a reusable `AREAFN` for processing one area, called once per area from `TASKFN`.
+`TASKHAL` denotes the platform-specific part of `TASKFN` responsible for time and diagnostics. It need not be a separate POU.
+
+`AREAFN` is mandatory on all platforms. One call serves one area in one task. Equipment contributes to `TASK_CFG.AREA[i].ACC`. At the start of the next scan `AREAFN` publishes the local totals directly to `TASK_HMI.AREA[i]` before clearing only the six counters, `ACC.DSBL` and `ACC.EMCYSTP`. The contract has no separate `*_PERM` fields.
+
+`EQ_TO_PLCSTAT` contributes one object; `AREAFN` services the local area totals; `TASKFN` services the task context and arranges area calls; `PLCFN` services shared PLC data, delivers external commands and folds completed task snapshots. `AREAFN` does not traverse equipment or drive the physical siren output. The primary AREAFN form is a function, with the platform exception described below. Mandatory availability does not establish a completed implementation on every platform.
+
+Implement `AREAFN` as a function (`FUNCTION`). Only if the platform cannot implement a function with the agreed interface and behavior may it use a `FUNCTION_BLOCK`. In that case, use one FB instance per task to process all its areas sequentially. This exception does not permit private area state in the FB; all agreed rules for working through `ZONE` and `ZONE_HMI` remain in effect.
+
+### AREAFN interface
+
+The agreed interface basis for a normal pass is:
+
+```st
+VAR_INPUT
+    GLOBAL_CMD : UINT; (* Accepted task-wide command *)
+END_VAR
+
+VAR_IN_OUT
+    ZONE     : AREA_CFG; (* Area data in the current task *)
+    ZONE_HMI : AREA_HMI; (* Local exchange for this area *)
+END_VAR
+```
+
+`TASKFN` passes its accepted task-wide `CMDHMI`, an element of its own `TASK_CFG.AREA[i]`, and the corresponding `TASK_HMI.AREA[i]`. `AREAFN` reads `GLOBAL_CMD`, accepts the area command from `ZONE_HMI.CMD` into `ZONE.CMDHMI`, clears the input, and publishes results in the same local interface. `ZONE_HMI` is not the external `PLCHMI`.
+
+Time, task ID and the shared `PLC_CFG` context are not needed for this processing. AREAFN needs no separate startup branch: normal data and command processing applies after RUN. No first-scan flag is therefore added to this interface. The platform exception allowing an FB does not change the three agreed parameters.
+
+### AREAFN memory and sequential area processing
+
+`AREAFN` uses `ZONE` and `ZONE_HMI`. Local variables are temporary. No private area state survives between calls.
+
+One TASKFN can service all its areas sequentially through the same AREAFN. If a function cannot be implemented and the permitted FB fallback is used, use one instance per task. With identical initial data and commands, each area's result is independent of which other area was processed before it. A repeated call for the same area remains a new pass with normal command acceptance, snapshot formation and accumulator clearing.
+
+This rule covers sequential use within one task, not concurrent calls of one instance from different tasks. The primary form is FUNCTION; one FB per task is permitted only as the platform exception described above.
 
 ## 3. Call organization
 
@@ -119,7 +156,7 @@ Call `PLCFN();` first, then `TASKFN` before equipment.
 ### 3.2. Program execution sequence
 
 1. `PLCFN` publishes the previous local snapshot and delivers commands.
-2. `TASKFN` updates task services, accepts commands and publishes the previous scan’s area results locally before clearing the accumulators.
+2. `TASKFN` captures events from `RCV` in `STA`, updates task services, accepts commands and calls `AREAFN` for each area.
 3. Equipment processes the commands and contributes to the next area results.
 
 An equipment change in scan `k` reaches `TASK_HMI` in scan `k+1` and `PLC_HMI` in scan `k+2`. SCADA polling adds its own delay.
@@ -132,7 +169,7 @@ The purpose, interface, call order, code, and testing are given in the [separate
 
 ### 3.4. Data owners and access rules
 
-- Equipment contributes to the working totals of its own area. Only its task handler snapshots and clears them.
+- Only `PLCFN` clears `ACC.NW*`. Only the receiving `TASKFN` clears its `RCV.NW*`. The local `AREAFN` clears the six counters, `ACC.DSBL` and `ACC.EMCYSTP`.
 - The external client writes commands to `PLC_HMI`. `PLCFN` transfers commands to `TASK_HMI` and returns the latest completed state.
 - `TASKFN` maintains time, diagnostics and local single-scan pulses.
 
@@ -140,11 +177,19 @@ The purpose, interface, call order, code, and testing are given in the [separate
 
 ### 4.1. First scan and initialization
 
-Each `TASKFN` instance independently sets `STA.SCN1 = TRUE` in its own `TASK_CFG` on its first call after initialization. Starting another task later does not retrigger `SCN1` in a running task or reset the shared PLC clock.
+In every PFw implementation, after each PLC transition to RUN, each task sets `STA.SCN1 = TRUE` for its first cycle only, regardless of instance memory retention. It remains `FALSE` on subsequent cycles until the next transition to RUN. Starting another task later does not retrigger `SCN1` in a running task or reset the shared PLC clock.
 
 An instance's first call and a PLC restart are not equivalent in every environment mode. Verify behavior after STOP/RUN, reset, download, and power loss with the actual memory settings.
 
+Use normal processing on the first RUN scan. Publish available contributions before clearing them without an additional reset on `SCN1`.
+
+On the first scan after RUN, accept commands under the normal rules. Transfer a nonzero value retained or received in a local HMI input to the corresponding `CMDHMI` for one pass, then clear the input. A zero input replaces the corresponding `CMDHMI` with zero, so a previously accepted value does not repeat. Entering RUN does not discard a command awaiting acceptance. This applies to task-wide and area commands and does not require retaining or restoring reinitialized memory.
+
+The agreed area processing therefore has no separate startup branch. The three agreed AREAFN parameters `GLOBAL_CMD`, `ZONE` and `ZONE_HMI` suffice; these functions require no additional first-scan flag. `STA.SCN1` remains a TASKFN service for other consumers.
+
 ### 4.2. Timing pulses and square waves
+
+Under the general PFw2 rule, the consuming task generates all single-cycle `PLS` pulses locally. `TASKFN` uses `TQMS` for periodic pulses and `NOW` for `NEWHR` and `NEWDAY`. Optional handlers in that same task generate `NEWMIN` and `NEWSHIFT` when needed. Tasks need not align their pulse phases. In the Control Expert draft, each instance keeps its own phase in the private variable `PHASE_MS`. The coordinator aggregates status, alarms and counters by area for the HMI. Local `PLS` pulses are excluded from aggregation.
 
 The service provides pulses `P100MS`, `P200MS`, `P500MS`, `P1S`, `P2S`, `P5S`, `P10S`, `P60S` at their respective nominal periods. Their generation depends on the platform; consumers use the prepared signals without selecting system bits or library timers.
 
@@ -156,7 +201,9 @@ Synchronize `NEWHR` and `NEWDAY` across tasks using a common calendar. Each task
 
 **Agreed contract note:** `NEWHR` is a single-cycle pulse within the hour's first calendar minute; `NEWDAY` is a single-cycle pulse within the day's first calendar minute. Any second of that minute is acceptable, including the 25th or 59th. Triggering exactly at `HH:00:00` or `00:00:00` is not required. With normal calendar-time progression and task execution, one event is required per corresponding period.
 
-A simple implementation combines `P60S` with zero calendar minutes for `NEWHR` and zero hours and minutes for `NEWDAY`. It needs no memory of the previous hour, date, or year. The phase of `P60S` need not coincide with the calendar minute's zero second. Particulars of the verified example are given in [the Machine Expert example](plcfn_example_en.md); another consumer's need for an exact calendar boundary is a separate requirement, not a requirement of these signals.
+After a forward clock adjustment, do not replay missed `NEWHR` or `NEWDAY` events. If the clock moves back across an hour or day boundary, emit the corresponding pulse again when time crosses that boundary forward. An adjustment within the first minute without another boundary crossing must not duplicate an earlier pulse.
+
+During normal clock progression, an implementation can combine `P60S` with zero calendar minutes for `NEWHR` and zero hours and minutes for `NEWDAY`. This condition alone cannot suppress duplicates if a clock adjustment places two `P60S` pulses in the same first minute. The phase of `P60S` need not coincide with the calendar minute's zero second. Particulars of the verified example are given in [the Machine Expert example](plcfn_example_en.md); another consumer's need for an exact calendar boundary is a separate requirement, not a requirement of these signals.
 
 Single-cycle signals serve consumers in the same task cycle. Accuracy and missed intervals depend on the task period and delays.
 
@@ -166,7 +213,7 @@ Single-cycle signals serve consumers in the same task cycle. Accuracy and missed
 
 ### 4.3. Time counters TQ, TQM, and TQMS
 
-By default, `TQ` counts seconds since PLC startup and `TQM` accumulates PLC operating minutes. Each `TASK_CFG` instance exposes both PLC-wide counters. The first scan of an individual task does not reset the shared counters. Projects may use task-local counters instead.
+On every PFw2 platform, each physical PLC has one pair of counters shared by all tasks. `TQ` counts seconds since PLC startup and `TQM` accumulates PLC operating minutes. Only the `PLCFN` coordinator updates both counters using elapsed time between its calls. At the start of each cycle, each task copies their values into its own `TASK_CFG`. Individual `TASKFN` instances do not recompute them. Starting an individual task does not reset the shared counters.
 
 `TQMS` provides time in **milliseconds**. Its generation depends on the platform implementation: a system time base or a software counter may be used. The service must support duration measurement with accuracy sufficient for project tasks while preserving the defined overflow and startup behavior.
 
@@ -211,7 +258,7 @@ After the calculation, save the current value for the next call. Another method 
 
 This approach frees an algorithm from assuming a predetermined task period. If 30 ms rather than 10 ms elapsed between calls, the calculation must use the actual measured interval. However, completion of a delay is detected only on the next execution, and changing the processing frequency may affect filtering or another discrete algorithm.
 
-A single-cycle `BOOL` does not convey the number of missed periods. Accurate duration accounting should use a time base; preserving every event requires a separate delivery mechanism. Current `TQ` and `TQM` count observed pulses, while `TQMS` is generated with a fixed increment in an auxiliary task. Therefore, independence from execution delays and missed runs cannot automatically be attributed to all timing mechanisms.
+A single-cycle `BOOL` does not convey the number of missed periods. Accurate duration accounting should use a time base; preserving every event requires a separate delivery mechanism. In the previous example, `TQ` and `TQM` count observed pulses, while `TQMS` is generated with a fixed increment in an auxiliary task. Therefore, independence from execution delays and missed runs cannot automatically be attributed to all timing mechanisms.
 
 ### 4.4. Calendar time NOW
 
@@ -232,11 +279,13 @@ Table 3. 4.4. Calendar time NOW
 
 BCD representation is convenient for transferring date and time as individual decimal digits. For example, at 14:35, `NOW[1]` contains `16#1435`. Convert such a value to an ordinary number before arithmetic operations.
 
-The additional field `NOWns` is retained in the structure for the fractional part of time. Its current calculation is discussed in [the Machine Expert example](plcfn_example_en.md).
+On all PFw2 platforms, `PLCFN` produces a common calendar timestamp for all tasks. Each task uses the latest complete snapshot in `TASK_CFG.NOW`. Its `TASKFN` derives local `NEWHR` and `NEWDAY` pulses from that snapshot. The timestamp has one-second resolution. Applications that need fractional seconds can provide them through a platform-specific extension.
 
 ### 4.5. Task execution diagnostics
 
-`TSK_LTIME` reports the current task-cycle time in milliseconds, while `TSK_MAXTIME` stores the greatest observed value. This helps assess load and detect increased cycle time after adding logic.
+`TSK_LTIME` reports the execution duration of the last completed task scan in milliseconds. The interval between task invocations is not an execution time measurement. `TSK_MAXTIME` retains the greatest observed execution duration in milliseconds since that task was initialized. For MAST and FAST in Control Expert, the system maximum since the last PLC cold start is also accepted. There is no separate reset command.
+
+**Note.** PFw deliberately keeps `TSK_LTIME` and `TSK_MAXTIME` in each task-specific `TASK_CFG` and excludes them from the standard HMI exchange through `TASK_HMI` and `PLC_HMI`. If the HMI needs these values, the application programmer implements their transfer and display for each relevant task.
 
 Retrieving system diagnostics and converting their units to the framework interface depend on the platform. The method used by this example and particulars of resetting the maximum are given in [the Machine Expert example](plcfn_example_en.md).
 
@@ -250,15 +299,15 @@ General flags follow an “at least one” principle. For example, each blocked 
 
 Clearing before the next collection ensures that the summary reflects the current state. Once an actuator is unblocked, it no longer increments the counter; the general count automatically decreases after the next complete pass. There is no need to track each released blocking condition separately and subtract it from the previous total.
 
-Alarm-presence flags in `ALM_PERM` are produced from `CNTALM > 0`, `CNTWRN > 0`, `CNTBAD > 0`. Blocking, forcing, and manual-mode flags in `STA_PERM` come from `CNTBLCK > 0`, `CNTFRC > 0`, `CNTMAN > 0`.
+See section 5.2 for flag sources and accumulator fields.
 
-Form `EQCFG.C.STA.DSBL` from real disabled signals. OR each contribution into `TASK_CFG.AREA[AREAID].STA.DSBL`. At the next pass publish bit 3 of the area `STA_PERM` and `TASK_HMI.AREA[AREAID].STA` before clearing the accumulator. This replaces `ALDIS` without shifting other bits or adding a counter.
+A disabled real LVL1 variable (`ENBL = FALSE`) contributes to `ACC.DSBL` through its equipment. Dummy signals do not.
 
-### 4.7. Producing and retaining *_PERM snapshots
+### 4.7. Local and aggregate states
 
-Snapshot `STA_PERM`, `ALM_PERM` and all six `CNT*_PERM` fields in each area before clearing the working values. These snapshots are scan results. They do not imply nonvolatile storage.
+Equipment contributes to `TASK_CFG.AREA[i].ACC`. At the start of the next scan `AREAFN` publishes the local totals directly to `TASK_HMI.AREA[i]` before clearing only the six counters, `ACC.DSBL` and `ACC.EMCYSTP`. The contract has no separate `*_PERM` fields.
 
-For three blocked mechanisms in one area, `CNTBLCK_PERM` is 3 and bit 2 of the area state is set. The working count restarts at zero.
+For each index `PLCFN` combines the latest completed task snapshots and publishes eight flags in `PLCCFG.AREA[i]`. Before calling `AREAFN` for that index each `TASKFN` reads a coherent snapshot through `PLC` and copies those flags to `TASK_CFG.AREA[i].STA`. Equipment sees them throughout the scan even in a task with no sources for that area. Never feed the aggregate back into `ACC`. The six numeric totals are available in `PLCHMI.AREA[i]`.
 
 ### 4.8. Exchange with PLC_HMI
 
@@ -272,19 +321,32 @@ Only a nonzero external command triggers delivery. A zero leaves a pending local
 
 ### 4.10. Audible signaling flags and requests
 
-Blocking contributes to `CNTBLCK` through `STA.BLCK`. The equipment handler decides whether the condition also activates its `ALM.AL1` group. An active group contributes once to `CNTALM`. A rising group edge sets `NWALM`. There is no separate `NWBLCK` event.
+**Area events.** `NWALM`, `NWWRN` and `NWBAD` indicate a new alarm, warning and bad quality respectively. `NWMANSTRT` and `NWPRCSTRT` indicate initiation of a manual start and a procedure start. Neither confirms signaling or permission to start.
 
-A controller module with no enabled channels can fail while all process values remain valid. Thus `BAD = FALSE` does not rule out a controller fault. Map platform diagnostics to `AREA_CFG.ALM.PLCERR`, normally in area 0. The project assigns emergency stops to areas.
+#### Distributing events across tasks
 
-The area holds `ALM` and its packed snapshot `ALM_PERM`. Do not carry over `ALM1`, `ALM2`, `ALM2_PERM`, `NWBLCK` or `CONHIERR`. `PLCERR` represents project-defined controller faults beyond equipment quality faults (`BAD`), normally in area 0. Define its source and contribution to alarm counts explicitly. The project also supplies `EMCYSTP`.
+A fast task can finish processing an event before the coordinator runs. Each task therefore retains events separately for each area at both stages of the exchange. `ACC` collects equipment contributions, `RCV` holds events for this task and `STA` presents them to all its consumers for one scan.
 
-`NWALM`, `NWWRN` and `NWBAD` latch `BELLALM`, `BELLWRN` and `BELLBAD` respectively. Read the requests directly from `AREA_CFG.ALM` immediately after `TASKFN`, without another snapshot. Requests survive the cause clearing. In the simplified design, general acknowledgment also silences requests. `16#0001` silences without acknowledgment. Projects may separate these operations. Unblocking remains a separate command. Local and group unblocking do not silence the controller. A new group event can set the request again.
+Apply these rules separately to each area index in every task.
 
-**Note.** Projects may separate alarm acknowledgement from silencing the siren. In that case, PLC-wide acknowledgement leaves the siren requests unchanged.
+1. Equipment through `EQ_TO_PLCSTAT` or another source sets the relevant `ACC.NW*` only when an event occurs. Otherwise it performs no write. An unconditional assignment such as `ACC.NWALM := ACC.NWALM OR event` can restore a bit already cleared by the coordinator during preemption.
+2. In the slowest task, `PLCFN` checks each event type in **every** task’s `ACC` even after finding TRUE in another task. It ORs the contributions and clears only bits observed TRUE. A FALSE read causes no write. Each fold starts with an empty event result.
+3. For each TRUE result the coordinator sets the corresponding `RCV.NW*` for that area in every task, including the source. A fold with no events leaves pending deliveries untouched.
+4. At scan start `TASKFN` copies each of its own `RCV` bits into the matching `STA.NW*`, including FALSE. It clears the corresponding `RCV` bit only if the copied value was TRUE. `STA.NW*` stays stable for the rest of the scan. There is no direct path from `ACC` to `STA`.
+
+At each stage repeated events of the same type in one area merge until the corresponding bit clears, including repeats between reading TRUE and clearing it. Each TRUE in `STA` means one reception. Two consecutive TRUE scans mean two events. Consumers test the value directly without edge detection. Each task generates its own pulses.
+
+For example, an alarm occurs in area 2 after FAST has called `TASKFN`. Even if the cause clears before the next `PLCFN` call, `ACC.NWALM` stays set. The coordinator delivers the event through `RCV.NWALM` to FAST as well. Since the event and current state follow different paths, `STA.NWALM = TRUE` and `STA.ALM = FALSE` can occur in the same scan.
+
+Setting or clearing each bit must be atomic and leave adjacent flags unchanged even under preemption. Verify this on the target platform. Declaring separate `BOOL` fields alone does not guarantee it. `PLCHMI` does not publish `NW*` events.
+
+The signaling consumer latches requests from alarm events, retains them after the cause clears and handles silence. It clears requests before applying new events. Entering RUN alone does not clear retained requests. Restoring erased memory is not required. Run the shared siren handler in the coordinator task. `AREAFN` neither stores requests nor drives outputs.
+
+Audible/visual signaling may be implemented through a separate [cabinet or service-box CM LVL2](../general/equipment_hierarchy_EN.md#service-boxes-and-control-cabinets). Project logic supplies a request to that object, whose handler controls its owned actuator outputs. This cabinet function does not make the PLC, PLCCFG or PLCFN the same object. The cabinet type contract describes the specific arrangement of pattern generation and output control.
 
 ### 4.11. Resetting accumulators before the next cycle
 
-After publication, `TASKFN` clears each area’s working counters and per-scan flags. Snapshots and latched sound requests persist.
+After publication `AREAFN` clears only the six counters, `ACC.DSBL` and `ACC.EMCYSTP`. It leaves `ACC.NW*`, `RCV` and `STA` intact.
 
 ## 5. Structure descriptions
 
@@ -295,78 +357,63 @@ Table 4. Task context TASK_CFG
 | Field or bit | Purpose |
 | --- | --- |
 | `ID` (`UINT`) | Unique within a PLC. 0 identifies the default task, 1…65535 the remaining tasks |
-| `STA.SCN1`, `STA.SMLALL`, `STA_PERM` | First scan, controller-wide simulation and published snapshot |
-| `PLS`, `TQ`, `TQM`, `TQMS`, `NOW`, `NOWns` | Task timing services |
+| `STA.SCN1`, `STA.SMLALL`, `STA.PLCERR` | First scan, simulation and system fault |
+| `PLS`, `TQ`, `TQM`, `TQMS`, `NOW` | Task timing services |
 | `TSK_LTIME`, `TSK_MAXTIME` | Task cycle diagnostics |
 | `CMDHMI` | Controller-wide command for one scan |
 | `AREA[0..N-1]` | One `AREA_CFG` per area |
 
 ### 5.2. Areas and state snapshots
 
-Table 5. Data for one AREA_CFG
+Table 5. AREA_CFG context
 
-| Field or bit | Purpose |
-| --- | --- |
-| `STA.DSBL`, `STA_PERM` | Disabled LVL1 variables and area state snapshot |
-| `CNTALM`, `CNTWRN`, `CNTBAD` | Active alarm groups by category |
-| `CNTFRC`, `CNTMAN`, `CNTBLCK` | Forcing, manual mode and blocking |
-| `CNT*_PERM` | Snapshots of all six counters |
-| `ALM`, `ALM_PERM` | Working flags and packed snapshot |
-| `CMDHMI` | Area command for one scan |
+| Field | Purpose |
+|---|---|
+| `ACC : AREA_ACC` | Local contributions and events pending collection |
+| `RCV : AREA_RCV` | Incoming events for this task. Five `BOOL` fields — `NWALM`, `NWWRN`, `NWBAD`, `NWMANSTRT`, `NWPRCSTRT` |
+| `STA : AREA_STA` | Area states and events |
+| `CMDHMI : UINT` | Area command for one scan |
 
-Table 6. STA_PERM bits and corresponding HMI STA bits
+`AREA_ACC` contains seven `BOOL` fields (`NWALM, NWWRN, NWBAD, DSBL, EMCYSTP, NWMANSTRT, NWPRCSTRT`) and six `UINT` counters (`CNTALM, CNTWRN, CNTBAD, CNTFRC, CNTMAN, CNTBLCK`). OR `DSBL` and `EMCYSTP`. Event sources only set `NW*` when an event occurs. Counters saturate at 65535. Nonzero counts give `ALM, WRN, BAD, FRC, MAN, BLCK` respectively. Collect `DSBL` from equipment `EQC.STA.DSBL` for real variables and `EMCYSTP` from emergency stop sources assigned to the area.
 
-| Field or bit | Purpose |
-| --- | --- |
-| `TASK_CFG` · 8 | `STA.SMLALL` for the entire PLC |
-| `AREA_CFG` · 2 | `CNTBLCK > 0` |
-| `AREA_CFG` · 3 | `STA.DSBL` |
-| `AREA_CFG` · 7 | `CNTFRC > 0` |
-| `AREA_CFG` · 9 | `CNTMAN > 0` |
+`AREA_STA` has 13 `BOOL` fields. The first eight (`BLCK, DSBL, FRC, MAN, ALM, WRN, BAD, EMCYSTP`) describe the entire area. The remaining five (`NWALM, NWWRN, NWBAD, NWMANSTRT, NWPRCSTRT`) represent events in the consuming task.
 
-`SCN1` stays local to the task. Simulation is a controller-wide test mode.
+Table 6. Task and PLC states
 
-### 5.3. AREA_CFG.ALM
+| Field | Purpose |
+|---|---|
+| `TASK_CFG.STA.SCN1` | First task scan after RUN |
+| `TASK_CFG.STA.SMLALL` | Global simulation, PLCHMI.STA.8 |
+| `TASK_CFG.STA.PLCERR` | System fault, PLCHMI.STA.14 |
 
-`AREA_CFG.ALM` contains working flags. `AREA_CFG.ALM_PERM` holds the packed snapshot. The previous example uses `PLC_CFG.ALM1` and `PLC_CFG.ALM1_PERM`.
+In `PLCHMI.STA` bit 8 represents `SMLALL` and bit 14 represents `PLCERR`. All remaining bits are reserved and zero. Project diagnostics set `PLCCFG.PLCERR`. `TASKFN` copies `PLC.PLCERR` to `CFG.STA.PLCERR` and `PLCFN` publishes it in `PLCHMI.STA.14`. Neither clears the source. A faulty module with no enabled channels can cause `PLCERR` without `BAD`.
 
-All fields have type `BOOL` and initial value `FALSE`.
+Table 7. Area flags in AREA_HMI.STA
 
-Table 7. Area alarm flags
+| Field | Purpose |
+|---|---|
+| `0 BLCK` | Blocked |
+| `1 DSBL` | Disabled variable |
+| `2 FRC` | Forcing active |
+| `3 MAN` | Manual mode active |
 
-| Fields | Purpose |
-| --- | --- |
-| `NWALM`, `NWWRN`, `NWBAD` | A new active alarm group has appeared; set by aggregation, cleared by `TASKFN` |
-| `EMCYSTP` | General emergency-stop flag; copied and cleared |
-| `PLCERR` | Project-defined controller fault |
-| `BELLMAN`, `BELLPROCSTRT` | Manual-start and procedure-start signaling requests; copied and cleared |
-| `BELLON` | Audible signaling active flag; copied and cleared |
-| `BELLALM`, `BELLWRN`, `BELLBAD` | Latched alarm, warning and bad-quality sound requests |
+Table 8. Area alarms in PLCHMI.AREA[i].ALM
 
-Copy `ALM_PERM` to `PLC_HMI.AREA[AREAID].ALM` through the local interface.
+| Field | Purpose |
+|---|---|
+| `0 ALM` | Alarm active |
+| `1 WRN` | Warning active |
+| `2 BAD` | Bad quality |
+| `3 EMCYSTP` | Emergency stop |
+| `4 BELLON` | Sound signaling active |
 
-Table 8. Packed area alarm bits
+In `TASK_HMI` and `PLCHMI` bits 0–3 of `AREA[i].STA` are `BLCK, DSBL, FRC, MAN`. External `PLCHMI.AREA[i].ALM` bits 0–3 are `ALM, WRN, BAD, EMCYSTP`. Aggregate state masks are `DWORD#16#000F` and `WORD#16#000F`. Match flags by meaning before OR. Repack local `ALM` bits if their positions differ. All other external area bits except `ALM.4` are zero.
 
-| Bit | Source |
-| --- | --- |
-| 0 | `CNTALM > 0` |
-| 1 | `NWALM` |
-| 2 | Reserved |
-| 3 | `CNTWRN > 0` |
-| 4 | `NWWRN` |
-| 5 | Reserved |
-| 6 | `CNTBAD > 0` |
-| 7 | `NWBAD` |
-| 8 | Reserved |
-| 9 | `EMCYSTP` |
-| 10, 11, 12 | `BELLMAN`, `BELLPROCSTRT`, `BELLON` |
-| 13 | `FALSE` |
-| 14 | `PLCERR` |
-| 15 | Reserved |
+After folding all tasks and before `PLCSTAT_PUBLISH`, project logic in `PLCFN` sets `PLCCFG.PLCSTAT_TMP.AREA[i].ALM.4` to indicate active sound signaling (`BELLON`). Without this assignment the bit remains zero after `PLCSTAT_INIT`. It is excluded from task aggregation.
 
-The default `AREA_CFG.ALM` has no separate flags for unacknowledged alarms. Bits 2, 5 and 8 in `AREA_CFG.ALM_PERM` and the corresponding `ALM` words in `TASK_HMI` and `PLC_HMI` are reserved for extended acknowledgment. Exclude them from cross-task aggregation and HMI indications.
+### 5.3. Equipment contributions
 
-Bits 1, 4 and 7 are copied with the local word. HMI polling cannot reliably capture these one-scan events. The coordinator clears those bits during cross-task aggregation. The previous example used bit 15 for `CONHIERR`. Other bit numbers are unchanged.
+Blocking increments `CNTBLCK`. Equipment logic decides whether it also raises an alarm. A rising edge of group `AL1` sets `ACC.NWALM`. Another alarm within an active group does not produce a new group edge.
 
 ### 5.4. PLS
 
@@ -392,7 +439,7 @@ Table 10. Exchange between TASK_HMI and PLC_HMI
 
 | Field or bit | Purpose |
 | --- | --- |
-| `STA` | Task to PLC. Controller-wide simulation status |
+| `STA` | The task reports SMLALL. The coordinator adds PLCERR from the shared context |
 | `AREA[i].STA`, `AREA[i].ALM`, `AREA[i].CNT*` | Task to PLC. Area state, alarms and six counters |
 | `CMD` | PLC to task for all areas |
 | `AREA[i].CMD` | PLC to task for area `i` only |
@@ -408,11 +455,17 @@ Table 11. Commands and handling
 | Code | Recipient action |
 | --- | --- |
 | `16#0000` | No new command |
-| `16#0001` | Clear sound requests without acknowledging alarms |
 | `16#7001` | Clear forcing at recipients. Handling in the earlier example is unconfirmed |
-| `16#7007` | Unblock recipients. In a simplified application controller-wide unblocking may also acknowledge alarms |
+| `16#7010` | Zero mask: no actions from this group |
+| `16#7011` | Silence without acknowledgment or unblocking |
+| `16#7012` | Acknowledge alarms without silencing or unblocking |
+| `16#7013` | Silence and acknowledge alarms |
+| `16#7014` | Unblock without silencing or acknowledgment |
+| `16#7015` | Silence and unblock |
+| `16#7016` | Acknowledge alarms and unblock |
+| `16#7017` | Silence, acknowledge alarms and unblock |
 
-In the previous example `16#0001` and `16#7007` clear `BELLALM` and `BELLBAD`. [Group commands](../general/CMD_EN.md) apply only to subordinate equipment.
+Earlier codes `16#0001` and `16#7007` are outside the current TASKFN/AREAFN contract, are not aliases of the new commands and require no support. They remain only in historical examples. The agreed new codes are listed above; implementation of their actions is verified separately.
 
 ### 6.2. Command lifecycle
 
@@ -434,17 +487,37 @@ Response monitoring and retries improve interaction reliability, but the current
 
 General unblocking must not by itself start an actuator or change `MAN/AUTO`. An object that does not support the command does not execute it. Describe custom broadcast commands in one place together with their consumers.
 
+### 6.4. CMDHMI groups with independent actions
+
+The agreed coding principle combines a group offset `BASE` with a mask of independent actions in `CMDHMI`. For `N` actions, the group contains `2^N` values from `BASE` through `BASE + 2^N - 1`. Each bit of the relative value `ACTIONS = CMDHMI - BASE` represents one action. A zero mask requests no actions from that group; multiple set bits request their combination. The number of bits is not limited to two, but the group must fit the command type and must not overlap other groups.
+
+The handler checks group membership before subtracting the offset and inspecting bits. Decode the accepted task-wide command passed as `GLOBAL_CMD` and the area command `ZONE.CMDHMI` separately. Combine this group's decoded action masks with OR: execute an identical action once and distinct independent actions together. Do not OR the numeric command codes before group validation and decoding.
+
+This is a rule for interpreting accepted `CMDHMI`, not a declaration that every incoming `CMD` is a universal bit mask. The agreed command transfer and clearing lifecycle remains in effect. `16#7001` remains a separate command for removing forcing. Earlier `16#0001` and `16#7007` are removed from the current contract, with no compatibility support.
+
+The agreed bit assignments in the relative mask `ACTIONS = CMDHMI - BASE` are:
+
+- bit 0, mask `1` — silence the siren;
+- bit 1, mask `2` — acknowledge alarms;
+- bit 2, mask `4` — unblock equipment.
+
+Mask 3 combines silence and acknowledgment, 7 requests all three actions. The signaling consumer handles bit 0. Equipment handles acknowledgment and unblocking independently by their respective bits.
+
+The current group has three agreed independent actions: silence the siren, acknowledge alarms and unblock equipment. It uses three bits and covers eight combinations. Removing forcing is outside this group and remains a separate command. The agreed offset is `BASE = 16#7010`, giving the range `16#7010..16#7017`; the relative mask is `CMDHMI - 16#7010`. These codes are included in the agreed command list. The group is not yet implemented in the reviewed AREAFN draft. Support for earlier codes is unnecessary: these are the first implementations of the new contract. The rule concerns independent actions; it establishes no priority for mutually exclusive actions.
+
 ## 7. Usage examples
 
-A pump belongs to `AREA[1]`. Writing `16#7007` to `PLC_HMI.AREA[0].CMD` targets only the default area and leaves the pump unaffected. Writing the same code to `PLC_HMI.CMD` reaches both areas. If `PLC_HMI.AREA[1].CMD` also carries this code, the pump handler acts once.
+A pump belongs to `AREA[1]`. Writing `16#7014` to `PLC_HMI.AREA[0].CMD` targets only the default area and leaves the pump unaffected. Writing the same code to `PLC_HMI.CMD` reaches both areas. If `PLC_HMI.AREA[1].CMD` also carries this code, the pump handler acts once.
 
 ## 8. Testing
 
-The verification plan, acceptance criteria, procedures, and `TS_PLCFN` example are given in the [separate PLCFN testing document](../tests/plcfn_en.md). Test organization rules are in the [tests directory](../tests/README_EN.md).
+Platform-independent checks are divided into [TASKFN scenarios](../tests/taskfn_en.md) for the task context and [PLCFN coordinator scenarios](../tests/plcfn_en.md) for snapshot folding, commands and task interaction. The sets use stable TFN, PFN and RTI identifiers; unresolved contract questions are identified separately. Test organization rules are in the [tests directory](../tests/README_EN.md).
 
-`TS_PLCFN` exercises the earlier parameterized block. It does not test the coordinator.
+[Historical TS_PLCFN](../platforms/machine-expert/tests/plcfn_previous_example_en.md) exercises the earlier parameterized block. Its results do not validate the new TASKFN or the `PLCFN();` coordinator.
 
 ## 9. Multitasking considerations
+
+Each task reads the latest completed aggregate. Tasks with different periods can observe it at different times.
 
 ### 9.1. Isolated task contexts
 
@@ -452,19 +525,25 @@ The verification plan, acceptance criteria, procedures, and `TS_PLCFN` example a
 
 Each task acts as a virtual PLC sharing physical resources. Give it its own `TASK_CFG`, `TASK_HMI` and `TASKFN`. `TASK_CFG.ID : UINT` is unique within the physical PLC. Zero identifies the default task and grants no coordination privileges. Other IDs range from 1 to 65535. Context service code may differ across tasks. Explicitly pass the owning task's context to every handler and helper using it, for example via `VAR_IN_OUT`. Avoid hard-coded references to `SYS.PLCCFG`. Each equipment instance, including CM LVL1, runs in exactly one task.
 
-Each task has its own `STA.SCN1`, `PLS` and execution diagnostics. Shared values such as `NOW`, `TQ`, `TQM`, `TQMS` and `STA.SMLALL` may be copied into task contexts. Refresh `TQMS` at least once per invocation. Starting a task must not reset the common time base or retrigger another task's first scan.
+Each task has its own `STA.SCN1`, `PLS` and execution diagnostics. Shared values such as `TQMS` and `STA.SMLALL` may be copied into task contexts. Refresh `TQMS` at least once per invocation. Starting a task must not reset the common time base or retrigger another task's first scan.
 
 Run `PLCFN` only once per scan of the slowest task with a guaranteed recurrence interval that meets HMI refresh and command latency requirements. Call it before that task's `TASKFN`. Generate or write the coordinator for the configured tasks and areas, using direct access to their named HMI structures. Local task interfaces normally remain internal. Task scheduling alone cannot guarantee delivery of short events. Handling stopped tasks or checking snapshot freshness is project-specific.
 
 ### 9.2. Coordinator and area snapshots
 
-Use the latest completed snapshot from each task, once per aggregation. Sum `CNTALM`, `CNTWRN`, `CNTBAD`, `CNTFRC`, `CNTMAN` and `CNTBLCK` separately for each matching `AREAID`. Never clear another task's accumulators. A task can serve several areas and an area can span several tasks.
+If the coordinator runs in a slower task, an HMI exchange between MAST scans may occur before aggregation finishes. Before each cross-task aggregation, `PLCFN` clears the status and alarm words and counters in a separate working buffer. While it processes completed task snapshots, `PLCHMI` retains the previous result. After processing all tasks, the coordinator publishes only status, alarms and counters. Publication leaves `PLCHMI.CMD` and `PLCHMI.AREA[i].CMD` untouched. Copying fields does not guarantee an atomic read of the entire snapshot.
 
-For each `PLC_HMI.AREA[i].STA`, OR corresponding task bits 2 (blocked), 3 (`DSBL`), 7 (forced) and 9 (manual). Ignore reserved bits. Controller-wide `SMLALL` appears at bit 8 of `PLC_HMI.STA`.
+The PFw2 contract specifies three functions for cross-task aggregation. The coordinator `PLCFN` calls them in this order.
 
-For `PLC_HMI.AREA[i].ALM`, OR the active group bits 0, 3 and 6. Force single-scan bits 1, 4, 7 to FALSE on each merge. Their local values remain available in `TASK_HMI.AREA[i].ALM`. A client cannot rely on seeing a one-scan event. Use a separate delivery mechanism if lossless event reporting is required.
+1. `PLCSTAT_INIT` clears the status and alarm words and counters in the working buffer for all areas once before aggregation.
+2. `TASK_TO_PLCSTAT` updates the running result once per task using its latest completed `TASK_HMI` snapshot. The first and subsequent tasks follow the same rules. Combine data for matching `AREAID` values as described in this section.
+3. `PLCSTAT_PUBLISH` copies only the aggregated status, alarms and counters to `PLCHMI` once after the last task. It leaves global and area commands unchanged.
 
-OR bits 9 (`EMCYSTP`), 10 (`BELLMAN`), 11 (`BELLPROCSTRT`), 12 (`BELLON`) and 14 (`PLCERR`) independently. This accommodates multiple emergency-stop or sounder buttons. Exclude bit 15. Combine latched sound requests per area independently of the counter calculation.
+These functions are agreed for all platforms. Control Expert implementation and testing are pending.
+
+Use the latest completed snapshot from each task, once per aggregation. Sum `CNTALM`, `CNTWRN`, `CNTBAD`, `CNTFRC`, `CNTMAN` and `CNTBLCK` separately for each matching `AREAID`. Only the coordinator clears accepted `ACC.NW*` bits. Local counters stay with their task. A task can serve several areas and an area can span several tasks. Apply [UINT saturation](plc_statistics_en.md) to every contribution, checking the limit before addition.
+
+Combine area flags by OR for matching area indices. See tables 7 and 8 for bit positions.
 
 ### 9.3. Command and event delivery
 
