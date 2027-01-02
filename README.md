@@ -2,9 +2,11 @@
 
 [English](README.md) | [Українська](README_UA.md)
 
-**Translation status.** The English edition follows the Ukrainian working edition. Editorial review continues. Consult the Ukrainian source if interpretations differ.
+**PFw2 is the second version of PAC Framework.** The previous version, [PAC Framework V1](https://github.com/pupenasan/PACFramework), is no longer maintained. See [what changed in PFw2](PFw2_changes_from_PACFramework_EN.md).
 
-PFw2 (PACFramework V2) is a set of rules, recommendations, data structures, and software components for developing PLC/PAC application software. This repository contains a guide, topic references, examples, and a Codex skill for agents applying PFw2 rules.
+PFw2 provides rules, recommendations, data structures, and software components for developing PLC/PAC application software. This repository contains a guide, topic references, examples, and a Codex skill for agents applying PFw2 rules.
+
+**Translation status.** The English edition follows the Ukrainian working edition. Editorial review continues. Consult the Ukrainian source if interpretations differ.
 
 ## Start here
 
